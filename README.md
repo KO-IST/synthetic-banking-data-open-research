@@ -32,11 +32,10 @@ Data privacy is crucial for protecting sensitive personal information and mainta
 - Scientific Document, a talk and a discussion
 - Target Group: Bachelor (Proseminar) and Master (Seminar) students
 - What will you do?
- - Systematically research a topic
- - Prepare a well-structured document and a talk
- … based on scientific literature (incl. own literature research)
- - Create a conclusion with your own critical opinion
- - Focus on Challenge, Implementation, Application
+  - Systematically research a topic
+  - Prepare a well-structured document and a talk based on scientific literature (incl. own literature research)
+  - Create a conclusion with your own critical opinion
+  - Focus on Challenge, Implementation, Application
 
 ## Process
    
@@ -51,13 +50,13 @@ Data privacy is crucial for protecting sensitive personal information and mainta
 ## Annotated Structure
 
 - Content:
- - Title
- - Planned headings for sections and subsections
- - Short description of planned content for each (sub)section
- - Literature overview
- - Reflects your plan, how you will work on the topic
- - Result of first discussion(s) with your supervisor
- - Use the mandatory template
+  - Title
+  - Planned headings for sections and subsections
+  - Short description of planned content for each (sub)section
+  - Literature overview
+  - Reflects your plan, how you will work on the topic
+  - Result of first discussion(s) with your supervisor
+  - Use the mandatory template
 
 ## Submission (Draft)
 
@@ -72,13 +71,14 @@ possible
 - Mandatory templates (see OpenOlat course)
 
 ## Review Phase
- - All students write 2 reviews for others’ submissions
- - Short summary, what is good, what should be improved?
- - Other students’ assessments in reviews are not used to calculate the final grading
- - Discuss reviews with supervisor
- - All students receive 2 reviews for their own
+
+- All students write 2 reviews for others’ submissions
+- Short summary, what is good, what should be improved?
+- Other students’ assessments in reviews are not used to calculate the final grading
+- Discuss reviews with supervisor
+- All students receive 2 reviews for their own
 submissions from other students
- - Supervisor gives additional feedback on your
+- Supervisor gives additional feedback on your
 submisson
 
 ## Final Version
@@ -89,13 +89,12 @@ submisson
 ## Presentation
 
 - Necessary foundations, brief but all that is necessary
- - 25 (+/-1) minutes + Discussion
- - Slide templates available (usage is optional)
- - Just like the document: Focus on Challenge,Implementation, Application
- - When possible: live demonstration
+  - 25 (+/-1) minutes + Discussion
+  - Slide templates available (usage is optional)
+  - Just like the document: Focus on Challenge,Implementation, Application
+  - When possible: live demonstration
 - Discussion meeting, presence mandatory
- - Physical: beamer and presentation laptop available, or
- - Online: screencasts + 1 su
+  - Physical: beamer and presentation laptop available, or Online: screencasts + 1 su
 
 ## Additional Information
 
