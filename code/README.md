@@ -28,9 +28,9 @@ This will output a csv file e.g. banking_synth_dataset_10000.csv where 10000 is 
 
 ## Important links:
 
-paper: https://tex.uni-koblenz.de/project/68a872ca1841c555e21eb003
+paper: add here the paper project
 
-cloud (literature, results, models,..etc):
+cloud (literature, results, models,..etc): add here the cloud project
 
 
 
