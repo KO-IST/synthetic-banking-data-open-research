@@ -1,0 +1,108 @@
+%JS: In some cases, the type of data we have generated does not match the required data type
+%IA: The current datasets are not final; we should work on improving the code and the dataset
+\subsection{Structure of the data set}
+The data set is tabular and contains five tables. These include data on the applicant, their debts, their securities, and, depending on the case, real estate loans and car loans. The tables are linked via a unique ID for each applicant. The table containing the characteristics of the applicants includes the 26 attributes specified in Table \ref{Attributes of the applicant model data set}. The applicant's securities, if any, are recorded in a separate table containing the name, value, and type of security. The same applies to liabilities. Privacy relevance is defined in accordance with the GDPR \cite{http://data.europa.eu/eli/reg/2016/679/oj}. %JS: Since this is a data set from the German population, I would define privacy here in accordance with the GDPR and DSGVO.
+\begin{table*}[t]
+    \centering
+    \caption{Attributes of the applicant model data set}
+    \label{Attributes of the applicant model data set}
+    \begin{tabular}{cccc}
+        \toprule
+        Attribute & Data type & Description & Privacy relevance\\
+        \midrule
+        name & str & First name of the applicant & personal data\\
+        surname & str & Applicant's last name & personal data\\
+        birthname & str & Applicant's birth name & personal data\\
+        gender & str & Applicant's gender & personal data\\
+        date of birth & date & Date of birth of the applicant & personal data\\
+        place of birth & str & Place of birth of the applicant & personal data\\
+        street & str & Street of the applicant's address & personal data\\
+        housenumber & str & House number of the applicant & personal data\\
+        city & str & City of the applicant's address & personal data\\
+        zip code & str & Zip code of the applicant's address & personal data\\
+        country & str & Country of the applicant's address & personal data\\
+        citizenship & str & Citizenship of the applicant & -\\
+        tax id & int & Tax ID of the applicant & personal data\\
+        income source & str & Source of income of the applicant & -\\
+        job & str & Occupation of the applicant & -\\
+        employer & str & Employer of the applicant & -\\
+        employed since & date & Start of employment of the applicant & -\\
+        fixed term employment & bool & Fixed term of the applicant's employment contract & -\\
+        End of fixed term employment contract & date & End of the applicant's fixed-term employment contract & -\\
+        End of probationary period & date & End of probation period for the applicant & -\\
+        Marital status & str & Marital status of the applicant & -\\
+        Marital property regime	 & str & Separation of property in the applicant's marriage & -\\
+        Married since & date & Date of applicant's marriage & -\\
+        Number of cars in household	 & int & Number of cars in the applicant's household & -\\
+        Income currency	 & - & Currency of the applicant's income & -\\
+        Income from employment & int & Income from the applicant's employment & -\\
+        Income from rent & int & Rental income from the applicant & -\\
+        Income from pension	& int & Income from the applicant's pension entitlements & -\\
+        Income from capital gains & int & Income from capital gains of the applicant & -\\
+        Income from other sources & - & Income from other sources of the applicant & -\\
+        Expenses for cost of living & int & Expenses for the applicant's living costs & -\\
+        Expenses for other loans & int & Expenses for other loans taken out by the applicant & -\\
+        Expenses for rent (Including utilities) & int & Rental expenses of the applicant & -\\
+        Expenses for cars & int & Expenses for the applicant's cars & -\\
+        Other expenses & int & Other expenses of the applicant & -\\
+        Debt proceedings & bool & Applicant already has other debt obligations & \\
+        Securities & - & Securities of the applicant & -\\
+        Liabilities & - & Liabilities of the applicant & -\\
+        \bottomrule
+    \end{tabular}
+\end{table*}
+% JS: What is the data type of the Securities and Liabilities? How do we define the privacy relevance if only one attribute inside the securities is personal data?
+
+The attributes relevant to real estate loans are shown in Table \ref{Attributes of the real estate data set}.
+\begin{table*}[t]
+    \centering
+    \caption{Attributes of the real estate data set}
+    \label{Attributes of the real estate data set}
+    \begin{tabular}{cccc}
+        \toprule
+        Attribute & Data type & Description & Privacy relevance\\
+        \midrule
+        Owner & str & Seller of the real estate & personal data\\
+        Type & str & Type of property (residential/commercial) & -\\
+        Address & str & Location of the real estate & -\\
+        Living Space & int & Living space of the real estate & -\\
+        Property Size & int & Property size of the real estate & -\\
+        Land Value & int & standard land value & -\\
+        Number of Rooms & int & Number of rooms in the real estate & -\\
+        Number of Stories & int & Number of floors in the real estate & -\\
+        Year Built & int & Year of construction of the real estate & -\\
+        Estimated Value & int & Estimated value of the real estate & -\\
+        Usage & str & Real estate use (own/rental) & -\\
+        Rent & int & Current or expected rent for the real estate & -\\
+        Sales Value & int & Sale value of the property & -\\
+        Requested Loan Value & int & Requested loan amount & -\\
+        Loan Term & int & Term of the loan & -\\
+        \bottomrule
+    \end{tabular}
+\end{table*}
+%JS: The description of the loan amount is inconsistent for vehicles and real estate.
+%IA: see my comment above, there is still some work need to be done. the current version is just for the benchmark (they request random data and the mentioned accuracy is not important)
+\begin{table*}[t]
+    \centering
+    \caption{Attributes of the vehicle data set}
+    \label{Attributes of the vehicle data set}
+    \begin{tabular}{cccc}
+        \toprule
+        Attribute & Data type & Description & Privacy relevance\\
+        \midrule
+        Type & str & Type of vehicle (car, motorcycle, truck) & -\\
+        Make & str & Manufacturer of the vehicle & -\\
+        Model & str & Vehicle model & -\\
+        Year Built & int & Year of manufacture of the vehicle & -\\
+        Mileage & int & Mileage of the vehicle & -\\
+        State & str & Condition of the vehicle (new/used) & -\\
+        MSRP & int & List price of the vehicle & -\\
+        Retailer & str & Seller of the vehicle & -\\
+        Loan Value & int & Requested loan amount & -\\
+        Sales Price & int & Selling price of the vehicle & -\\
+        Loan Term & int & Term of the loan (number of monthly payments) & -\\
+        \bottomrule
+    \end{tabular}
+\end{table*}
+
+\subsection{Validation of the data set}

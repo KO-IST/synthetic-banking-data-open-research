@@ -1,0 +1,48 @@
+%related work, literature
+
+%I think this section can be divided into two or three parts: dataset, loan decision, and synthetic tools
+
+\subsection{Banking loan datasets}
+%    \begin{itemize}
+%        \item What are the available datasets from Germany? 
+%        \item What are the available datasets from other countries? 
+%        \item What are the limitations of  the available datasets and why a new dataset is needed? 
+%    \end{itemize}
+The available datasets differ in terms of size, number of attributes, existence of missing values, and balance of classes \cite{zurada2014classification}. The most frequently used data sets are the German and Australian credit datasets. They are both publicly available from the UCI Machine Learning Repository. The German Credit Data Set includes credits for several assets and contains 20 attributes \cite{shi2022machine,zurada2014classification,DASTILE2020106263,statlog_german_credit_data_144}. 
+The data set from Australia does not specify the loan object and contains 14 attributes \cite{statlog_australian_credit_approval_143}. One disadvantage of these datasets is the fact that they are already more than 30 years old \cite{statlog_german_credit_data_144, statlog_australian_credit_approval_143}. Additionally, there are some data sets which contain current data that are not openly available. One is the HMEQ dataset, which only contains home equity loans described by 12 attributes and can be accessed through SAS \cite{shi2022machine,zurada2014classification}. A number of panels from the US on credit data are also available\cite{NBERw32791}. Furthermore, there are some studies in which the authors mined the data themselves \cite{shi2022machine}.
+%JS: How should data sources such as CIAS that are not publicly available be handled?
+
+\subsection{Loan decision Methods}
+%    \begin{itemize}
+%        \item What are the available loan decision methods? 
+%        \item How do these methods perform for the available datasets? This probably should go to methodology and be discussed in the results. 
+%        \item What are the limitations of  the available loan decision methods? 
+%    \end{itemize}
+In practice, logistic regression is currently widely used because of the simplicity and transparency of the method \cite{DASTILE2020106263,CROOK20071447}. There are significant differences in the definition of a bad borrower. This is often defined as a borrower who has been unable to make payments within a specific period of time. Usually, past data is used to distinguish between good and bad borrowers. Sociodemographic data such as income or the length of time the applicant has lived at their current address are used. Furthermore, the payment history of past loans is taken into account, as well as the payment history of people living in the same area \cite{CROOK20071447}. Other frequently used influencing factors are age, gender, marital status, commitments, telephone ownership, level of education, employment, and credit card ownership. The length of time in the current job, the loan amount, the loan term, home ownership, monthly income, the applicant's bank accounts, car ownership, the existence of mortgages, the purpose of the loan, and the existence of guarantees may also be taken into account \cite{abdou2011credit}. This data is used to calculate the probability that the customer will repay the loan \cite{CROOK20071447}. 
+%If a defined threshold is exceeded, the loan is granted. This value can also be used to determine the interest rate requested by the customer \cite{CROOK20071447}. 
+A variety of different statistical methods are used for this purpose. Frequently used methods are weight‐of‐evidence measure, regression analysis, discriminant analysis, probit analysis, logistic regression, linear programming, Cox’s proportional hazard model, support vector machines, decision trees, neural networks, K‐nearest neighbor (K‐NN), genetic algorithms and genetic programming \cite{abdou2011credit}.
+
+\subsection{AI-based loan decision}
+%JS: How do I write this paragraph if I have already found several review paper on this topic? Do I only cite this one, or do I also cite all the ones cited in it?
+The majority of banks are showing interest in utilizing machine learning for loan approval. Determining a person's creditworthiness is a binary classification problem in the field of supervised learning \cite{DASTILE2020106263}. Deep learning algorithms can achieve better results in terms of accuracy and efficiency than traditional machine learning, such as k-nearest neighbors, random forest, and support vector machines, or statistical methods. Examples of statistical methods include linear discriminant analysis and logistic regression, which, however, reach their limits when dealing with large data sets \cite{shi2022machine}. Ensemble learning can improve results over single models \cite{shi2022machine,DASTILE2020106263}. LR, SVM, and ANN are the most commonly used classification algorithms, while boosting is the most commonly used ensemble learning method. Deep learning is scarcely used in the field of lending \cite{DASTILE2020106263}.
+
+One problem that often occurs with credit data sets is the imbalance of the data set, which is not sufficiently taken into account in many studies on credit risk \cite{shi2022machine,DASTILE2020106263}. Different machine learning methods can handle this to varying degrees \cite{BROWN20123446}. Another disadvantage of some machine learning methods is their inability to explain predictions \cite{DASTILE2020106263}.
+%JS: How do we deal with this problem? Should we ignore it on the grounds that this is the case with real data sets, or should we create the possibility of generating balanced data sets?
+The removal of redundant features leads to an improvement in the model's performance in some studies \cite{DASTILE2020106263}. However, feature selection does not always lead to improvement \cite{LIANG2015289}. A study found that financial information about an applicant has a significantly greater influence on the prediction of creditworthiness than personal information about the applicant. In order to determine this, the performance of various algorithms was evaluated on different data sets \cite{zurada2014classification}.
+
+\subsection{Synthetic data tools}
+%    \begin{itemize}
+%        \item What are the available synthetic data tools for banking loan? 
+%        \item What are the limitations of the available synthetic banking tools? 
+%        \item Can one use general purpose tools to generate synthetic banking loan data?  This probably should go to methodology and be discussed in the results. 
+%    \end{itemize} 
+The generation of synthetic data is possible through the application of classical machine learning algorithms, including decision tree classifiers, support vector machines, and random forests. Agent-based methods are also used to generate payment data. Additionally, there are various options for generating tabular data based on GANs \cite{Assefa_2021}. 
+
+Using the open source tool DPSynthesizer, it is possible to generate synthetic data from an existing distribution of data in the form of a histogram \cite{Li_2014}. One method for generating tabular data using GANs is CTGAN \cite{Xu_2019}. PATE-GAN can be used to generate synthetic data that ensures differential privacy \cite{yoon2018pategan}.
+
+Solutions are needed that are better tailored to the generation of synthetic financial data \cite{Assefa_2021}.
+
+\subsection{Existing approaches}
+There are publications on the synthetic generation of credit card data. The attributes of individuals are generated from statistical distributions \cite{Altman_2022}.
+
+In \cite{Caliskan_2023}, a synthetic data set was created with applications for consumer loans. Variational autoencoders and generative adversarial networks were used for this purpose. A conditional GAN was employed to generate credit data, utilizing a dataset from the Korea Credit Information Service \cite{Park_2021}. However, this dataset contains significantly fewer attributes than the one presented in this paper. Furthermore, an existing data set is required.

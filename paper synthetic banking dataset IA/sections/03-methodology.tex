@@ -1,0 +1,19 @@
+\subsection{Data Collection}
+The data is based on the actual distribution of the attributes in regard to the German population. The first step in creating the data set was to collect the necessary statistics. The data comes from official sources such as the statistische Bundesamt, the Agentur für Arbeit and the Kraftfahrtbundesamt.
+%JS: Would you translate the terms into English in this case?.
+%IA: good question: in the paper I think we should use English. We can provide two versions of the datasets e.g. English and German. I think it is also better if we separate the attributes and their statistics into a config file(s).
+Data on demographics in Germany, the financial situation of households, real estate, and motor vehicles was gathered for this purpose.
+
+In most cases, the data is not continuous but discrete. The mean, standard deviation, minimum, maximum, and median of a continuous distribution were calculated based on the discrete data.
+
+The data was preprocessed for the subsequent generation of synthetic data.
+
+\subsection{Data Set Creation}
+The Python tool Faker \cite{faker} was used to generate customer data. %JS: Is it required to cite the use of the tool here, and if so, how? 
+In this way, random data could be generated that corresponds to real data in terms of format. The probability of generating data of a real person is very low, but cannot be ruled out. %JS: Would that be a relevant problem with regard to privacy requirements?
+
+In some cases, distribution could be ensured by transferring the relevant parameters. In other cases, this had to be implemented using a logic derived from the distribution.
+
+\subsection{Determination of risk}
+%JS: I think it is important to justify this precisely in order to make the data set usable for practical purposes.
+The risk of the loan in the data set presented depends on the applicant's income and expenses, the applicant's employment, debt, the ratio of assets to debt, and the purpose of the loan.
