@@ -1,0 +1,355 @@
+{
+  "car_brands_and_models": [
+    {
+      "brand": "Volkswagen",
+      "weight": 0.16,
+      "models": [
+        {"model": "Golf", "msrp": 28000, "weight": 0.30, "type": "car"},
+        {"model": "T-Roc", "msrp": 26000, "weight": 0.20, "type": "car"},
+        {"model": "Tiguan", "msrp": 32000, "weight": 0.15, "type": "car"},
+        {"model": "Polo", "msrp": 21000, "weight": 0.10, "type": "car"},
+        {"model": "Passat", "msrp": 38000, "weight": 0.10, "type": "car"},
+        {"model": "Amarok", "msrp": 45000, "weight": 0.08, "type": "car"},
+        {"model": "Crafter", "msrp": 42000, "weight": 0.07, "type": "car"}
+      ]
+    },
+    {
+      "brand": "Mercedes-Benz",
+      "weight": 0.10,
+      "models": [
+        {"model": "C-Class", "msrp": 45000, "weight": 0.25, "type": "car"},
+        {"model": "GLC", "msrp": 55000, "weight": 0.20, "type": "car"},
+        {"model": "A-Class", "msrp": 35000, "weight": 0.15, "type": "car"},
+        {"model": "Sprinter", "msrp": 48000, "weight": 0.20, "type": "car"},
+        {"model": "Actros", "msrp": 130000, "weight": 0.20, "type": "truck"}
+      ]
+    },
+    {
+      "brand": "BMW",
+      "weight": 0.08,
+      "models": [
+        {"model": "3 Series", "msrp": 48000, "weight": 0.30, "type": "car"},
+        {"model": "X3", "msrp": 58000, "weight": 0.25, "type": "car"},
+        {"model": "1 Series", "msrp": 33000, "weight": 0.20, "type": "car"},
+        {"model": "5 Series", "msrp": 62000, "weight": 0.15, "type": "car"},
+        {"model": "X5", "msrp": 75000, "weight": 0.10, "type": "car"}
+      ]
+    },
+    {
+      "brand": "Audi",
+      "weight": 0.07,
+      "models": [
+        {"model": "A4", "msrp": 47000, "weight": 0.30, "type": "car"},
+        {"model": "Q5", "msrp": 59000, "weight": 0.25, "type": "car"},
+        {"model": "A3", "msrp": 34000, "weight": 0.20, "type": "car"},
+        {"model": "A6", "msrp": 65000, "weight": 0.15, "type": "car"},
+        {"model": "Q7", "msrp": 80000, "weight": 0.10, "type": "car"}
+      ]
+    },
+    {
+      "brand": "Ford",
+      "weight": 0.05,
+      "models": [
+        {"model": "Focus", "msrp": 29000, "weight": 0.35, "type": "car"},
+        {"model": "Puma", "msrp": 27000, "weight": 0.25, "type": "car"},
+        {"model": "Ranger", "msrp": 40000, "weight": 0.20, "type": "car"},
+        {"model": "Transit", "msrp": 38000, "weight": 0.20, "type": "car"}
+      ]
+    },
+    {
+      "brand": "Toyota",
+      "weight": 0.04,
+      "models": [
+        {"model": "Yaris", "msrp": 23000, "weight": 0.35, "type": "car"},
+        {"model": "Corolla", "msrp": 28000, "weight": 0.30, "type": "car"},
+        {"model": "RAV4", "msrp": 37000, "weight": 0.20, "type": "car"},
+        {"model": "Hilux", "msrp": 35000, "weight": 0.15, "type": "car"}
+      ]
+    },
+    {
+      "brand": "MAN",
+      "weight": 0.04,
+      "models": [
+        {"model": "TGX", "msrp": 120000, "weight": 0.60, "type": "truck"},
+        {"model": "TGS", "msrp": 110000, "weight": 0.40, "type": "truck"}
+      ]
+    },
+    {
+      "brand": "BMW Motorrad",
+      "weight": 0.03,
+      "models": [
+        {"model": "R 1250 GS", "msrp": 18000, "weight": 0.70, "type": "motorcycle"},
+        {"model": "S 1000 RR", "msrp": 20000, "weight": 0.30, "type": "motorcycle"}
+      ]
+    },
+    {
+      "brand": "Honda",
+      "weight": 0.03,
+      "models": [
+        {"model": "Africa Twin", "msrp": 15000, "weight": 0.50, "type": "motorcycle"},
+        {"model": "CB650R", "msrp": 9000, "weight": 0.50, "type": "motorcycle"}
+      ]
+    },
+    {
+      "brand": "Yamaha",
+      "weight": 0.02,
+      "models": [
+        {"model": "MT-07", "msrp": 8000, "weight": 0.60, "type": "motorcycle"},
+        {"model": "Ténéré 700", "msrp": 11000, "weight": 0.40, "type": "motorcycle"}
+      ]
+    },
+    {
+      "brand": "Kawasaki",
+      "weight": 0.02,
+      "models": [
+        {"model": "Ninja 650", "msrp": 8500, "weight": 0.50, "type": "motorcycle"},
+        {"model": "Z900", "msrp": 10000, "weight": 0.50, "type": "motorcycle"}
+      ]
+    },
+    {
+      "brand": "Ducati",
+      "weight": 0.01,
+      "models": [
+        {"model": "Panigale V4", "msrp": 25000, "weight": 0.50, "type": "motorcycle"},
+        {"model": "Scrambler", "msrp": 10000, "weight": 0.50, "type": "motorcycle"}
+      ]
+    },
+    {
+      "brand": "KTM",
+      "weight": 0.01,
+      "models": [
+        {"model": "390 Duke", "msrp": 6000, "weight": 0.50, "type": "motorcycle"},
+        {"model": "1290 Super Duke R", "msrp": 19000, "weight": 0.50, "type": "motorcycle"}
+      ]
+    }
+  ],
+  "car_retailers": [
+    {
+      "name": "Stuttgarter Autoforum",
+      "city": "Stuttgart",
+      "state": "Baden-Württemberg"
+    },
+    {
+      "name": "Auto Seredin",
+      "city": "Stuttgart",
+      "state": "Baden-Württemberg"
+    },
+    {
+      "name": "BMW Group",
+      "city": "Munich",
+      "state": "Bavaria"
+    },
+    {
+      "name": "BMW Group",
+      "city": "Berlin",
+      "state": "Berlin"
+    },
+    {
+      "name": "BMW Group",
+      "city": "Dresden",
+      "state": "Saxony"
+    },
+    {
+      "name": "BMW Group",
+      "city": "Chemnitz",
+      "state": "Saxony"
+    },
+    {
+      "name": "BMW Group",
+      "city": "Frankfurt",
+      "state": "Hesse"
+    },
+    {
+      "name": "BMW Group",
+      "city": "Hamburg",
+      "state": "Hamburg"
+    },
+    {
+      "name": "BMW Group",
+      "city": "Hanover",
+      "state": "Lower Saxony"
+    },
+    {
+      "name": "BMW Group",
+      "city": "Düsseldorf",
+      "state": "North Rhine-Westphalia"
+    },
+    {
+      "name": "Mercedes-Benz",
+      "city": "Munich",
+      "state": "Bavaria"
+    },
+    {
+      "name": "Mercedes-Benz",
+      "city": "Frankfurt",
+      "state": "Hesse"
+    },
+    {
+      "name": "Mercedes-Benz",
+      "city": "Bremen",
+      "state": "Bremen"
+    },
+    {
+      "name": "Mercedes-Benz",
+      "city": "Düsseldorf",
+      "state": "North Rhine-Westphalia"
+    },
+    {
+      "name": "Volkswagen",
+      "city": "Wolfsburg",
+      "state": "Lower Saxony"
+    },
+    {
+      "name": "Volkswagen",
+      "city": "Dresden",
+      "state": "Saxony"
+    },
+    {
+      "name": "Volkswagen",
+      "city": "Leipzig",
+      "state": "Saxony"
+    },
+    {
+      "name": "Volkswagen",
+      "city": "Zwickau",
+      "state": "Saxony"
+    },
+    {
+      "name": "Audi",
+      "city": "Ingolstadt",
+      "state": "Bavaria"
+    },
+    {
+      "name": "Audi",
+      "city": "Frankfurt",
+      "state": "Hesse"
+    },
+    {
+      "name": "Porsche",
+      "city": "Stuttgart",
+      "state": "Baden-Württemberg"
+    },
+    {
+      "name": "Porsche",
+      "city": "Leipzig",
+      "state": "Saxony"
+    },
+    {
+      "name": "Opel",
+      "city": "Rüsselsheim",
+      "state": "Hesse"
+    },
+    {
+      "name": "Opel",
+      "city": "Kaiserslautern",
+      "state": "Rhineland-Palatinate"
+    },
+    {
+      "name": "Ford",
+      "city": "Cologne",
+      "state": "North Rhine-Westphalia"
+    },
+    {
+      "name": "Ford",
+      "city": "Saarlouis",
+      "state": "Saarland"
+    },
+    {
+      "name": "DAT AUTOHUS",
+      "city": "Berlin",
+      "state": "Berlin"
+    },
+    {
+      "name": "DAT AUTOHUS",
+      "city": "Bremen",
+      "state": "Bremen"
+    },
+    {
+      "name": "AVAG Holding",
+      "city": "Augsburg",
+      "state": "Bavaria"
+    },
+    {
+      "name": "Feser-Graf Gruppe",
+      "city": "Nuremberg",
+      "state": "Bavaria"
+    }
+  ],
+  "motorbike_retailers": [
+    {
+      "name": "Zweirad Böhme",
+      "city": "Langenchursdorf",
+      "state": "Saxony"
+    },
+    {
+      "name": "Zweirad-Shop Cintula",
+      "city": "Berlin",
+      "state": "Berlin"
+    },
+    {
+      "name": "Börjes Bikers Outfit Oldenburg",
+      "city": "Oldenburg",
+      "state": "Lower Saxony"
+    },
+    {
+      "name": "Wellbrock & Co.",
+      "city": "Lilienthal",
+      "state": "Lower Saxony"
+    },
+    {
+      "name": "Riders Point",
+      "city": "Braunschweig",
+      "state": "Lower Saxony"
+    },
+    {
+      "name": "Fischer und Böhm",
+      "city": "Solingen",
+      "state": "North Rhine-Westphalia"
+    },
+    {
+      "name": "Motorradhaus Granke",
+      "city": "Leverkusen",
+      "state": "North Rhine-Westphalia"
+    },
+    {
+      "name": "Hänsle Motorradsport",
+      "city": "Ettenheim",
+      "state": "Baden-Württemberg"
+    },
+    {
+      "name": "Motorrad Althaus",
+      "city": "Schliengen",
+      "state": "Baden-Württemberg"
+    },
+    {
+      "name": "Louis",
+      "city": "Hamburg",
+      "state": "Hamburg"
+    },
+    {
+      "name": "FC-Moto",
+      "city": "Würselen",
+      "state": "North Rhine-Westphalia"
+    },
+    {
+      "name": "Zweirad-Korte",
+      "city": "Werlte-Wehm",
+      "state": "Lower Saxony"
+    },
+    {
+      "name": "Moto Guzzi Center Lamparth",
+      "city": "Bad Boll",
+      "state": "Baden-Württemberg"
+    },
+    {
+      "name": "Motorrad Schäfers",
+      "city": "Rheinberg",
+      "state": "North Rhine-Westphalia"
+    },
+    {
+      "name": "Bobber Brothers Custom Motorcycles",
+      "city": "Hagen",
+      "state": "North Rhine-Westphalia"
+    }
+  ]
+}
