@@ -1,0 +1,15 @@
+idx,attribut,population,mean,std,min,max,median,comment,source
+1,age,83577140,44.32758311,23.68783089,0.5,87.5,43,,https://www-genesis.destatis.de/datenbank/online/statistic/12411/table/12411-0005
+2,age_male,41250000,43.50690909,20.70397355,10,90,,Average value assumed for value ranges,https://de.statista.com/statistik/daten/studie/1112607/umfrage/maennliche-bevoelkerung-in-deutschland-nach-altersgruppen/
+3,age_female,42340000,46.1991025,20.75377918,10,90,,Average value assumed for value ranges,https://de.statista.com/statistik/daten/studie/1112611/umfrage/weibliche-bevoelkerung-in-deutschland-nach-altersgruppen/
+4,duration of employment,54443790,8.629,10.721978,1,15,7.5,Assumptions for discrete Values,https://www.destatis.de/EN/Themes/Labour/Labour-Market/Quality-Employment/Dimension4/4_1_DurationEmploymentCurrentEmployer.html
+5,n_cars,68310003.24,1.119601904,0.522421411,0,3,1,Assumption: more than 3 equals 3,https://de.statista.com/statistik/daten/studie/172093/umfrage/anzahl-der-pkw-im-haushalt/
+6,assets_total,,143263.1579,94253.57299,-3000,722000,60400,,https://www.boeckler.de/de/boeckler-impuls-wie-sind-die-vermoegen-in-deutschland-verteilt-3579.htm
+7,assets_financial,,55400,,,,,,https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Einkommen-Konsum-Lebensbedingungen/Vermoegen-Schulden/Tabellen/geld-immob-verm-schulden-evs.html
+8,monthly_income,38101000,4056.219154,921.6775859,2439,6928,,,https://www-genesis.destatis.de/datenbank/online/statistic/63121/table/63121-0001
+9,monthly_expenses,37729000,2838.602454,542.0765093,1833,4632,,,https://www-genesis.destatis.de/datenbank/online/statistic/63121/table/63121-0001
+10,number_of_creditors,,11.85,10.08047618,1,30,3,"Average value assumed for value ranges, Value 30 was chosen because previous values were approximately doubled",https://www-genesis.destatis.de/datenbank/online/table/63511-0006
+11,debt,,33036.615,46689.92256,4639,211105,,,https://www-genesis.destatis.de/datenbank/online/table/63511-0007
+12,remaining_employment time,,1.264,1.013066632,0.5,3.5,,"Average value assumed for value ranges, Value 3,5 was chosen because previous values were always increased by 1, only applicable to data points with fixed-term employment",https://www.destatis.de/DE/Themen/Arbeit/Arbeitsmarkt/Qualitaet-Arbeit/Dimension-4/befristet-beschaeftigte.html
+13,marriage_duration,163478,11.66351436,6.541456595,0,25,10,Values in value ranges were assigned the same average values,https://www.bpb.de/system/files/dokument_pdf/04%20Geschiedene%20Ehen.pdf
+14,yearly_gross_income,,61734.43847,32869.35911,16263,233224.5,52159,Average value assumed for value ranges,https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/04/PD25_134_621.html

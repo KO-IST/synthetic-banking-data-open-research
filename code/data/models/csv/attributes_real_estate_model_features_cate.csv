@@ -1,0 +1,14 @@
+attribut,,,,,,,,,,,source
+,Yes,No,,,,,,,,,
+owned,16341000,22648000,,,,,,,,,https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Wohnen/Tabellen/tabelle-eigentumsquote.html
+,,,,,,,,,,,
+,population,detached house,Semi-detached house,Terraced house,Detached apartment buildings,Apartment buildings rowed,,,,,
+type_rent,22648000,2024000,661000,550000,7941000,11360000,,,,,https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Wohnen/Tabellen/tabelle-wo2-mietwohnungen.html
+type_owned,16341000,8071000,1885000,1589000,2894000,1805000,,,,,https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Wohnen/Tabellen/tabelle-wo2-eigentuemerwohnungen.html
+,,,,,,,,,,,
+,before 1919,1919-1949,1950-1959,1960-1969,1970-1979,1980-1989,1990-1999,2000-2009,2012-2015,later than 2016,
+year of construction,0.131,0.118,0.103,0.131,0.13,0.101,0.122,0.089,0.038,0.038,https://de.statista.com/statistik/daten/studie/1385022/umfrage/wohngebaeude-in-deutschland-nach-baujahr/
+,,,,,,,,,,,
+,Small town,Middle town,Big city,,,,,,,,
+rent_by_city_size_overall (euro per square meter),6.4,6.9,8.3,,,,,,,,https://www.destatis.de/DE/Presse/Pressemitteilungen/2022/12/PD22_N071_12_63.html
+rent_by_city_size_move_in_after_2019 (euro per square meter),7.3,7.9,9.8,,,,,,,,https://www.destatis.de/DE/Presse/Pressemitteilungen/2022/12/PD22_N071_12_63.html

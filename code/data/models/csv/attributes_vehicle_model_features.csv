@@ -1,0 +1,6 @@
+idx,attribut,population,mean,std,min,max,median,comment,source,source 2
+1,price_used,,18600,,,,,,https://de.statista.com/statistik/daten/studie/243645/umfrage/durchschnittliche-gebraucht-und-neuwagenpreise-in-deutschland/,
+2,price_new,,43530,,,,,,"https://de.statista.com/statistik/daten/studie/36408/umfrage/durchschnittliche-neuwagenpreise-in-deutschland/#:~:text=Neuer%20Rekord%20bei%20den%20durchschnittlichen,mehr%20als%20noch%20im%20Vorjahr",
+3,age_used_cars,,7,,,,,,https://de.statista.com/statistik/daten/studie/36765/umfrage/durchschnittsalter-von-gebrauchtwagen/,
+4,age_cars,48159670.12,11.03703704,7.066804371,1,40,3,"Average value assumed for value ranges, Value 40 was chosen because previous values were approximately doubled",https://de.statista.com/statistik/daten/studie/3438/umfrage/pkw-bestand-nach-alter-der-fahrzeuge/,https://www.statistikportal.de/de/ugrdl/ergebnisse/verkehr-und-umwelt/kfz
+5,mileage_used_cars,,70788,,,,,,https://de.statista.com/statistik/daten/studie/36738/umfrage/kilometerstand-von-gebrauchtwagen/,

@@ -1,0 +1,17 @@
+attribut,,,comment,source,source 2
+,yes,no,,,
+is_electric,0.047466994,0.952533006,Describes the current stock and not new registrations,https://www.vdik.de/themen/automobilmarkt/fahrzeugbestand/,
+,,,,,
+,car,motorbike,,,
+type,0.911894463,0.088105537,,https://www.statistikportal.de/de/ugrdl/ergebnisse/verkehr-und-umwelt/kfz,
+,,,,,
+,yes,no,,,
+is_used,0.696774194,0.303225806,,"https://de.statista.com/statistik/daten/studie/74433/umfrage/neuzulassungen-von-pkw-in-deutschland/#:~:text=Der%20Pkw%2DMarkt%20in%20Deutschland,als%20noch%20im%20Jahr%202019",https://de.statista.com/statistik/daten/studie/4756/umfrage/entwicklung-der-besitzumschreibungen-von-personenkraftwagen-in-deutschland/
+,,,,,
+,yes,no,,,
+is_financed,0.4,0.6,,https://de.statista.com/statistik/daten/studie/1065113/umfrage/anteil-der-per-kredit-oder-leasing-finanzierten-privaten-pkw-in-deutschland/,
+is_financed_new_car,0.49,0.51,,https://de.statista.com/statistik/daten/studie/1065113/umfrage/anteil-der-per-kredit-oder-leasing-finanzierten-privaten-pkw-in-deutschland/,
+is_financed_used_car,0.34,0.66,,https://de.statista.com/statistik/daten/studie/1065113/umfrage/anteil-der-per-kredit-oder-leasing-finanzierten-privaten-pkw-in-deutschland/,
+,,,,,
+,yes,no,,,
+short_registration,0.040658803,0.959341197,For new cars only,https://www.kba.de/DE/Statistik/Fahrzeuge/Neuzulassungen/neuzulassungen_node.html,

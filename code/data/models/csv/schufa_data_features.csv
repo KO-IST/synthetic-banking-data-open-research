@@ -1,0 +1,12 @@
+Feature,Type,data type,range,API Parameter,Reference
+name,Identifying,string,,IN,
+surname,Identifying,string,,IN,
+birthname,Identifying,string,,IN,
+gender,Demographics,M/F,,IN,
+birthdate,"Identifying, demographics",date,,IN,
+birthplace,Identyfying,string,,IN,
+street,"Identifying, demographics",string,,IN,
+housenumber,"Identifying, demographics",string,,IN,
+city,"Identifying, demographics",string,,IN,
+zip_code,"Identifying, demographics",String,“01001” – “95999”,IN,https://simple.wikipedia.org/wiki/Postal_codes_in_Germany
+basis_score,,float,0.00%-100.00%,OUT,

@@ -1,0 +1,14 @@
+Label,Feature,Model Feature,Data Type
+Type,type,type,"enum{car, truck, motorcycle}"
+Make,make,,string
+Model,model,,string
+Year built,year_built,year_built,int
+,,age,
+Mileage,mileage,mileage,int
+State,state,state,"enum{new,used}"
+MSRP (List Price),msrp,msrp,float
+Retailer,retailer,,string
+,,,
+Loan value,loan_value,loan_value,float
+Sales Price,sales_price,sales_price,float
+Loan Term (Number of monthly installments),loan_term,loan_term,int

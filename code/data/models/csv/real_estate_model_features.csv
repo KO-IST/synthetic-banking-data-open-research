@@ -1,0 +1,18 @@
+Label (English),feature,model_feature,data type,
+Owner,owner,,string,seller
+Type,type,type,residential/commercial,
+Address,addess,,string,
+,,,,
+,,,,
+Living Space (sqm),living_space,living_space,float,sqm
+Property Size (sqm),property_size,property_size,float,sqm
+Land Value - Official Estimate (Euro per sqm),land_value,land_value,float,"Euro per sqm, Bodenrichtwert (official)"
+Number of Rooms,n_rooms,n_rooms,float,
+Number of Stories,stories,stories,float,
+Year Built,year_built,year_built,int,
+Estimated Value (Euro),value_estimated,value_estimated,float,"Euro, total value"
+Usage,usage,usage,self/rented,
+Rent (Current or anticipated in the near future),rent_current,rent,float,
+Sales Price of the Property,sales_value,sales_value,float,
+Requested Loan Value (Euro),loan_value,loan_value,float,
+Loan Term (Number of montly installments),number_Installments,number_Installments,int,
