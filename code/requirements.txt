@@ -1,0 +1,7 @@
+Faker
+pandas
+numpy
+scikit-learn
+pyyaml
+openpyxl
+matplotlib

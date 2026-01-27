@@ -87,19 +87,7 @@
       },
       "description": "Citizenship distribution - German vs foreign citizens",
       "source": "Destatis 2024 - approximately 85% German citizens, 15% foreign nationals"
-    },
-  "age_group_distribution": {
-    "categories": {
-     "0-17": 0.13,
-     "18-29": 0.14,
-     "30-44": 0.24,
-     "45-64": 0.30,
-     "65+": 0.19,
-     "source": "Derived from Destatis population by age groups (Genesis table 12411-0005) using grouped aggregation", 
-     "notes": "Age groups aggregated to match banking-relevant buckets; percentages computed from official population counts"
-  }
-}
-
+    }
   },
 
   "employment": {
@@ -217,7 +205,7 @@
       "currency": "EUR",
       "period": "monthly",
       "description": "Monthly income for employees (estimated from overall)",
-      "source": "Estimated from user's monthly_income, slightly below average due to category mix"
+      "source": "Estimated from monthly_income, slightly below average due to category mix"
     },
     "income_self_employed": {
       "distribution_type": "lognormal",
@@ -682,7 +670,7 @@
       "high_risk_penalty": -3,
       "low_risk_bonus": 2,
       "description": "Heuristic zip-prefix based adjustment (proxy for regional risk)",
-      "source": "Heuristic: derived from user's dataset calibration + literature concept of geographic credit risk; not an official SCHUFA rule",
+      "source": "Heuristic: derived from dataset calibration + literature concept of geographic credit risk; not an official SCHUFA rule",
       "comment": "Prefix lists must be calibrated/validated using observed default/overindebtedness rates by ZIP/region in the real dataset or official regional indicators."
     }
   },

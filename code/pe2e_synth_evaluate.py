@@ -1,15 +1,14 @@
-
 import argparse
 import json
 import math
-import shutil
 import time
+import shutil
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import matplotlib.pyplot as plt
 
 
 def _load_json(path: str) -> Dict:
@@ -160,7 +159,6 @@ def _discretize_normal_to_0_3(dist_cfg: Dict) -> Optional[Dict[str, float]]:
     return {k: v / s for k, v in probs.items()}
 
 
-
 class SyntheticDataEvaluator:
     def __init__(self, stats_file: str):
         self.target_stats = _load_json(stats_file)
@@ -254,11 +252,7 @@ class SyntheticDataEvaluator:
             sub = dfx.loc[work_mask]
             if len(sub):
                 stats["employment"]["employment_status"] = {
-                    "categories": sub[emp_col]
-                    .astype(str)
-                    .str.strip()
-                    .value_counts(normalize=True)
-                    .to_dict(),
+                    "categories": sub[emp_col].astype(str).str.strip().value_counts(normalize=True).to_dict(),
                     "notes": f"Computed on {lo}<=age<={hi} and excluding pensioners when flag exists",
                 }
 
@@ -286,15 +280,11 @@ class SyntheticDataEvaluator:
                 mask = dfx["employment_status"].astype(str).str.strip().isin(employed_statuses)
             if mask.any():
                 stats["employment"]["fixed_term_employment_rate"] = {
-                    "probability": float(
-                        _normalize_bool_series(dfx.loc[mask, "fixed_term_employment"]).mean()
-                    )
+                    "probability": float(_normalize_bool_series(dfx.loc[mask, "fixed_term_employment"]).mean())
                 }
 
         # Risk label distribution
-        rlbl = _pick_first_existing(
-            dfx, ["risk", "default", "risk_label", "schufa_class", "risk_class"]
-        )
+        rlbl = _pick_first_existing(dfx, ["risk", "default", "risk_label", "schufa_class", "risk_class"])
         if rlbl:
             rr = dfx[rlbl].astype(str).str.strip()
             stats["assets_liabilities"]["risk_label_distribution"] = {
@@ -343,9 +333,7 @@ class SyntheticDataEvaluator:
         if car_col:
             c = _safe_num(dfx[car_col]).fillna(0).astype(int)
             stats["assets_liabilities"]["number_of_cars"] = {
-                "categories": {
-                    str(k): float(v) for k, v in c.value_counts(normalize=True).to_dict().items()
-                }
+                "categories": {str(k): float(v) for k, v in c.value_counts(normalize=True).to_dict().items()}
             }
 
         # Debt proceedings probability
@@ -454,9 +442,7 @@ class SyntheticDataEvaluator:
             )
         return out
 
-    def compare_categorical_by_age(
-        self, category: str, json_key: str, gen_key: str, label_prefix: str
-    ) -> List[Dict]:
+    def compare_categorical_by_age(self, category: str, json_key: str, gen_key: str, label_prefix: str) -> List[Dict]:
         cfg = self.target_stats.get(category, {}).get(json_key, {})
         if not isinstance(cfg, dict) or cfg.get("distribution_type") != "categorical_by_age":
             return []
@@ -484,14 +470,10 @@ class SyntheticDataEvaluator:
         comps: List[Dict] = []
 
         # Continuous: age
-        comps += [
-            r
-            for r in [
-                self.compare_continuous("demographics", "age_distribution", "mean"),
-                self.compare_continuous("demographics", "age_distribution", "std"),
-            ]
-            if r
-        ]
+        comps += [r for r in [
+            self.compare_continuous("demographics", "age_distribution", "mean"),
+            self.compare_continuous("demographics", "age_distribution", "std"),
+        ] if r]
 
         # Categorical
         for cat, attr in [
@@ -535,11 +517,7 @@ class SyntheticDataEvaluator:
         target_override = None
         if isinstance(cars_cfg, dict) and cars_cfg.get("distribution_type") == "normal":
             target_override = _discretize_normal_to_0_3(cars_cfg)
-        comps.extend(
-            self.compare_categorical(
-                "assets_liabilities", "number_of_cars", target_override=target_override
-            )
-        )
+        comps.extend(self.compare_categorical("assets_liabilities", "number_of_cars", target_override=target_override))
 
         # Income mapping: compare mean/std if generated keys exist
         income_map = [
@@ -560,9 +538,7 @@ class SyntheticDataEvaluator:
 
         # Expenses mapping
         if "expenses_cost_of_living" in self.generated_stats.get("expenses", {}):
-            self.generated_stats["expenses"]["monthly_expenses"] = self.generated_stats["expenses"][
-                "expenses_cost_of_living"
-            ]
+            self.generated_stats["expenses"]["monthly_expenses"] = self.generated_stats["expenses"]["expenses_cost_of_living"]
         for stat in ["mean", "std"]:
             r = self.compare_continuous("expenses", "monthly_expenses", stat)
             if r:
@@ -573,9 +549,7 @@ class SyntheticDataEvaluator:
         self.comparison_results = df
         return df
 
-    def print_synth_report(
-        self, n_rows: int, processing_seconds: float, df_raw: Optional[pd.DataFrame] = None
-    ):
+    def print_synth_report(self, n_rows: int, processing_seconds: float, df_raw: Optional[pd.DataFrame] = None):
         w = _terminal_width(120)
         print("=" * w)
         print(" GERMAN BANKING SYNTHETIC DATA - EVALUATION REPORT")
@@ -607,6 +581,7 @@ class SyntheticDataEvaluator:
             if not isinstance(gen_c, dict) or not gen_c:
                 return
 
+            # order by target if exists, else by generated
             if isinstance(tgt_c, dict) and tgt_c:
                 order = sorted(tgt_c.items(), key=lambda kv: -float(kv[1]))
                 keys = [k for k, _ in order]
@@ -620,25 +595,13 @@ class SyntheticDataEvaluator:
             print(title)
             for k in keys:
                 obs = float(gen_c.get(k, 0.0)) * 100.0
-                exp = (
-                    float(tgt_c.get(k, np.nan)) * 100.0
-                    if isinstance(tgt_c, dict) and k in tgt_c
-                    else None
-                )
+                exp = float(tgt_c.get(k, np.nan)) * 100.0 if isinstance(tgt_c, dict) and k in tgt_c else None
                 _print_ratio_line(f" {k}", obs, exp)
             print()
 
         _print_cat_block("demographics", "gender_distribution", "Gender ratios:")
-        _print_cat_block(
-            "demographics",
-            "marital_status_distribution",
-            f"Marital status (age >= {self.min_adult_age}):",
-        )
-        _print_cat_block(
-            "employment",
-            "employment_status",
-            f"Employment status ({self.work_age_range[0]}-{self.work_age_range[1]}):",
-        )
+        _print_cat_block("demographics", "marital_status_distribution", f"Marital status (age >= {self.min_adult_age}):")
+        _print_cat_block("employment", "employment_status", f"Employment status ({self.work_age_range[0]}-{self.work_age_range[1]}):")
         _print_cat_block("assets_liabilities", "risk_label_distribution", "Risk label distribution:")
 
         # Cars block
@@ -647,20 +610,12 @@ class SyntheticDataEvaluator:
         if isinstance(cars_tgt_cfg, dict) and cars_tgt_cfg.get("distribution_type") == "normal":
             tgt_cars = _discretize_normal_to_0_3(cars_tgt_cfg) or {}
 
-        gen_cars = (
-            self.generated_stats.get("assets_liabilities", {})
-            .get("number_of_cars", {})
-            .get("categories", {})
-        )
+        gen_cars = self.generated_stats.get("assets_liabilities", {}).get("number_of_cars", {}).get("categories", {})
         if isinstance(gen_cars, dict) and gen_cars:
             print("Number of cars:")
             for k in ["0", "1", "2", "3"]:
                 obs = float(gen_cars.get(k, 0.0)) * 100.0
-                exp = (
-                    float(tgt_cars.get(k, np.nan)) * 100.0
-                    if isinstance(tgt_cars, dict) and k in tgt_cars
-                    else None
-                )
+                exp = float(tgt_cars.get(k, np.nan)) * 100.0 if isinstance(tgt_cars, dict) and k in tgt_cars else None
                 _print_ratio_line(f" cars={k}", obs, exp)
             print()
 
@@ -671,11 +626,7 @@ class SyntheticDataEvaluator:
             if not isinstance(gen, dict) or "probability" not in gen:
                 return
             obs = float(gen["probability"]) * 100.0
-            exp = (
-                float(tgt.get("probability", np.nan)) * 100.0
-                if isinstance(tgt, dict) and "probability" in tgt
-                else None
-            )
+            exp = float(tgt.get("probability", np.nan)) * 100.0 if isinstance(tgt, dict) and "probability" in tgt else None
             _print_ratio_line(label, obs, exp)
 
         _print_prob_line("employment", "fixed_term_employment_rate", "Fixed-term employment rate")
@@ -702,13 +653,11 @@ class SyntheticDataEvaluator:
             t_max = tgt.get("max", np.nan) if isinstance(tgt, dict) else np.nan
 
             print(
-                f"{label} Mean STD: {_fmt_num(g_mean):>10} {_fmt_num(g_std):>10} "
-                f"vs {_fmt_num(t_mean):>10} {_fmt_num(t_std):>10}"
+                f"{label} Mean STD: {_fmt_num(g_mean):>10} {_fmt_num(g_std):>10} vs {_fmt_num(t_mean):>10} {_fmt_num(t_std):>10}"
             )
             if pd.notna(g_min) and pd.notna(g_max):
                 print(
-                    f"{label} Min Max : {_fmt_num(g_min):>10} {_fmt_num(g_max):>10} "
-                    f"vs {_fmt_num(t_min):>10} {_fmt_num(t_max):>10}"
+                    f"{label} Min Max : {_fmt_num(g_min):>10} {_fmt_num(g_max):>10} vs {_fmt_num(t_min):>10} {_fmt_num(t_max):>10}"
                 )
             print()
 
@@ -726,24 +675,18 @@ class SyntheticDataEvaluator:
                 _print_cont_block("income", json_key, label)
 
         if "expenses_cost_of_living" in self.generated_stats.get("expenses", {}):
-            self.generated_stats["expenses"]["monthly_expenses"] = self.generated_stats["expenses"][
-                "expenses_cost_of_living"
-            ]
+            self.generated_stats["expenses"]["monthly_expenses"] = self.generated_stats["expenses"]["expenses_cost_of_living"]
             _print_cont_block("expenses", "monthly_expenses", "Monthly expenses")
-
-        # ----------- Risk % per Age group -----------
+            
+        # ----------- Age group × Risk label (percent) -----------
         print("----------- Risk % per Age group -----------")
         if df_raw is None:
             print("Raw df not provided; cannot compute age×risk.")
         else:
             df_tmp = df_raw.copy()
-
             if "age" not in df_tmp.columns:
                 df_tmp["age"] = _age_from_birthdate(df_tmp, "birthdate")
-
-            rcol = _pick_first_existing(
-                df_tmp, ["risk", "default", "risk_label", "schufa_class", "risk_class"]
-            )
+            rcol = _pick_first_existing(df_tmp, ["risk", "default", "risk_label", "schufa_class", "risk_class"])
             if rcol is None:
                 print("No risk column found.")
             else:
@@ -756,15 +699,13 @@ class SyntheticDataEvaluator:
                 age_labels = ["18-29", "30-44", "45-64", "65+"]
 
                 d["age_group"] = pd.cut(d["age"], bins=age_bins, labels=age_labels, right=False)
-
                 counts = d.groupby(["age_group", rcol], observed=False).size().unstack(fill_value=0)
                 pct = counts.div(counts.sum(axis=1), axis=0) * 100.0
-
                 print(pct.round(2).to_string())
         print()
 
         # Age group distribution
-        print("----------- Age group percentages -----------")
+        print("----------- Age group percentages-----------")
         if df_raw is None:
             print("Raw df not provided; cannot compute age buckets.")
         else:
@@ -773,30 +714,13 @@ class SyntheticDataEvaluator:
                 ages2 = _safe_num(df_tmp["age"])
             else:
                 ages2 = _age_from_birthdate(df_tmp, "birthdate")
-
             buckets = ages2.apply(_bucketize_age).dropna()
             if len(buckets) == 0:
                 print("No valid ages found to bucketize.")
             else:
-                pct_map = (buckets.value_counts(normalize=True) * 100.0).to_dict()
-
-                tgt_age_cfg = (
-                    self.target_stats.get("demographics", {})
-                    .get("age_group_distribution", {})
-                    .get("categories", {})
-                )
-
+                pct = (buckets.value_counts(normalize=True) * 100.0).to_dict()
                 for k in ["0-17", "18-29", "30-44", "45-64", "65+"]:
-                    obs = float(pct_map.get(k, 0.0))
-
-                    exp = None
-                    if isinstance(tgt_age_cfg, dict) and k in tgt_age_cfg:
-                        try:
-                            exp = float(tgt_age_cfg[k]) * 100.0
-                        except Exception:
-                            exp = None
-
-                    _print_ratio_line(f" {k}", obs, exp)
+                    _print_ratio_line(f" {k}", float(pct.get(k, 0.0)), None)
         print()
 
         # Largest discrepancies
@@ -808,8 +732,7 @@ class SyntheticDataEvaluator:
             for r in worst.itertuples(index=False):
                 print(
                     f"- {r.category}.{r.attribute} [{r.subcategory}] "
-                    f"target={_fmt_num(r.target,4)} gen={_fmt_num(r.generated,4)} "
-                    f"err%={_fmt_pct(r.relative_error_pct,2)}"
+                    f"target={_fmt_num(r.target,4)} gen={_fmt_num(r.generated,4)} err%={_fmt_pct(r.relative_error_pct,2)}"
                 )
             print()
 
@@ -845,65 +768,82 @@ class SyntheticDataEvaluator:
 
         risk_col = _pick_first_existing(df, ["risk", "default", "risk_label", "schufa_class", "risk_class"])
         income_col = _pick_first_existing(df, ["monthly_income", "income_work", "income_employee", "income"])
-        residence_col = _pick_first_existing(
-            df, ["residence", "state", "bundesland", "federal_state", "region", "city"]
-        )
+        residence_col = _pick_first_existing(df, ["residence", "state", "bundesland", "federal_state", "region", "city"])
 
-        # 1) Age distribution by risk
+        # 1) Age group × Risk 
+        risk_col = _pick_first_existing(
+            df_raw,
+            ["risk", "risk_label", "risk_class", "schufa_class", "default"]
+        )
         if risk_col and "age" in df.columns:
             d = df[["age", risk_col]].dropna()
             d = d[d["age"] >= 18]
             if len(d):
                 age_bins = [18, 30, 45, 65, 200]
                 age_labels = ["18-29", "30-44", "45-64", "65+"]
-
-                d["age_group"] = pd.cut(d["age"], bins=age_bins, labels=age_labels, right=False)
-
-                counts = d.groupby(["age_group", risk_col]).size().unstack(fill_value=0)
-                percentages = counts.div(counts.sum(axis=1), axis=0) * 100.0
-
-                percentages.plot(kind="bar", stacked=True, figsize=(10, 6), edgecolor="black")
+                d["age_group"] = pd.cut(
+                    d["age"],
+                    bins=age_bins,
+                    labels=age_labels,
+                    right=False
+                )
+                
+                counts = (
+                    d.groupby(["age_group", risk_col])
+                    .size()
+                    .unstack(fill_value=0)
+                )
+                
+                percentages = counts.div(counts.sum(axis=1), axis=0) * 100
+                percentages.plot(
+                    kind="bar",
+                    stacked=True,
+                    figsize=(10, 6),
+                    edgecolor="black"
+                )
                 plt.xlabel("Age group")
                 plt.ylabel("Risk percentage (%)")
                 plt.title("Risk distribution by age group")
                 plt.legend(title="Risk label")
                 plt.tight_layout()
-                plt.savefig(str(Path(out_dir) / "chart_age_group_risk_stacked.png"), dpi=200)
+                plt.savefig(
+                    str(Path(out_dir) / "chart_age_group_risk.png"),
+                    dpi=200
+                )
                 plt.close()
 
         # 2) Income vs risk
         if risk_col and income_col:
             d = df[[income_col, risk_col]].copy()
             d[income_col] = _safe_num(d[income_col])
-            d = d.dropna()
+            d[risk_col] = d[risk_col].astype(str).str.strip()
+            d = d.dropna(subset=[income_col, risk_col])
             d = d[d[income_col] > 0]
-            desired_order = ["Low", "Medium", "High"]
-            present = [x for x in desired_order if x in set(d[risk_col].astype(str))]
-            if not present:
-                present = list(d[risk_col].astype(str).unique())
-            groups = []
-            labels = []
-            means = []
-            for lab in present:
-                vals = d.loc[d[risk_col].astype(str) == lab, income_col].values
-                if len(vals) == 0:
-                    continue
-                groups.append(vals)
-                labels.append(f"{lab}\n(n={len(vals):,})")
-                means.append(float(np.mean(vals)))
-            if len(groups):
+            
+            if len(d):
+                g = d.groupby(risk_col)[income_col]
+                stats = pd.DataFrame({
+                    "median": g.median(),
+                    "q1": g.quantile(0.25),
+                    "q3": g.quantile(0.75),
+                    "n": g.size()
+                }).sort_values("median")
+                
+                x = np.arange(len(stats))
+                y = stats["median"].values
+                yerr_low = (stats["median"] - stats["q1"]).values
+                yerr_high = (stats["q3"] - stats["median"]).values
+                
                 plt.figure(figsize=(10, 6))
-                bp = plt.boxplot(groups, labels=labels, showfliers=False, patch_artist=True)
-                x = np.arange(1, len(groups) + 1)
-                plt.scatter(x, means, marker="o", s=30, zorder=3, label="Mean")
+                plt.bar(x, y, edgecolor="black")
+                plt.errorbar(x, y, yerr=[yerr_low, yerr_high], fmt="none", capsize=4)
+                plt.xticks(x, [f"{k}\n(n={int(n)})" for k, n in zip(stats.index, stats["n"])])
                 plt.xlabel("Risk label")
                 plt.ylabel(income_col)
-                plt.title("Income distribution by risk label (box = IQR, line = median, dot = mean)")
-                plt.grid(True, axis="y", alpha=0.3)
+                plt.title("Median income by risk label (IQR error bars)")
                 plt.tight_layout()
                 plt.savefig(str(Path(out_dir) / "chart_2_income_by_risk.png"), dpi=200)
                 plt.close()
-
         # 3) Residence distribution (top 10)
         if residence_col:
             vc = df[residence_col].astype(str).value_counts().head(10)
@@ -940,24 +880,11 @@ class SyntheticDataEvaluator:
         print(f"✓ Saved results to {out_dir}")
 
 
-
 def parse_args():
     ap = argparse.ArgumentParser()
-    ap.add_argument(
-        "--data",
-        default="data/synthetic/banking_synth_100000.csv",
-        help="Synthetic applicants/features CSV",
-    )
-    ap.add_argument(
-        "--stats",
-        default="german_banking_statistics.json",
-        help="Target statistics JSON",
-    )
-    ap.add_argument(
-        "--out_dir",
-        default="data/evaluation/",
-        help="Output folder for evaluation files/plots/log",
-    )
+    ap.add_argument("--data", default="data/synthetic/banking_synth_100000.csv", help="Synthetic applicants/features CSV")
+    ap.add_argument("--stats", default="german_banking_statistics.json", help="Target statistics JSON")
+    ap.add_argument("--out_dir", default="data/evaluation/", help="Output folder for evaluation files/plots/log")
     return ap.parse_args()
 
 

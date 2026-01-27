@@ -1,164 +1,140 @@
-# -*- coding: utf-8 -*-
 
-import  os, os.path , time, datetime, random, csv, json
+import csv
+import os
+import random
+import time
 from datetime import date
+
+import json
+from pathlib import Path
+
+def _load_stats(stats_file: str = 'german_banking_statistics.json'):
+    try:
+        return json.loads(Path(stats_file).read_text(encoding='utf-8'))
+    except Exception:
+        return {}
+
+_STATS = _load_stats()
+REALESTATE_STATS = _STATS.get('real_estate_data', {})
+def _sample_cont(cfg: dict, fallback_min=None, fallback_max=None):
+    import random
+    if not isinstance(cfg, dict):
+        if fallback_min is None or fallback_max is None:
+            return None
+        return random.uniform(fallback_min, fallback_max)
+    dist = cfg.get('distribution_type','')
+    mn = cfg.get('min', fallback_min)
+    mx = cfg.get('max', fallback_max)
+    mean = cfg.get('mean', None)
+    std = cfg.get('std', None)
+    if dist in ('normal','lognormal') and mean is not None:
+        val = random.gauss(float(mean), float(std or 1.0))
+    else:
+        val = random.uniform(float(mn or 0), float(mx or 1))
+    if mn is not None: val = max(val, float(mn))
+    if mx is not None: val = min(val, float(mx))
+    return val
 from faker import Faker
 
-# Initialize Faker for German data
-fake = Faker('de_DE')
-
+fake = Faker("de_DE")
 today = date.today()
 current_year = today.year
 
-# house_owner              
-# house_type    ['residential','commercial']
-# house_addess
-# house_living_space      (sqm)
-# house_property_size     (sqm)
-# house_land_value         Official Estimate (Euro per sqm)
-# house_n_rooms
-# house_stories
-# house_year_built
-# house_value_estimated
-# house_usage  ['self','rented']
-# house_rent_current     Current or anticipated in the near future
-# house_sales_value
-# house_loan_value
-# house_number_Installments
 
 def gen_house_data():
+    house_type = random.choices(["residential", "commercial"], weights=[0.9, 0.1], k=1)[0]
+    house_owner = fake.name()
+    house_address = fake.address().replace("\n", ", ")
 
-    # Generates a dictionary of synthetic house data based on realistic German market statistics.
+    house_year_built = random.randint(1950, current_year - 1)
 
-    house_data = {}
+    if house_type == "residential":
+        house_stories = random.choices([0, 1, 2, 3, 4], weights=[0.3, 0.4, 0.15, 0.1, 0.05], k=1)[0]
+        house_property_size = random.randint(150, 2000)
+        house_living_space = random.randint(60, min(500, int(house_property_size * 0.8)))
+    else:
+        house_stories = random.randint(1, 10)
+        house_property_size = random.randint(500, 10000)
+        house_living_space = random.randint(200, int(house_property_size * 0.9))
 
-    # --- Basic Property Type and Location ---
-    house_type = random.choices(['residential', 'commercial'], weights=[0.9, 0.1], k=1)[0]
-    house_data['house_owner']   = fake.name()
-    house_data['house_address'] = fake.address().replace('\n', ', ')
-    house_data['house_type']    = house_type
+    house_n_rooms = max(1, int(house_living_space / random.randint(20, 30)))
+    house_land_value = random.randint(150, 2500)
 
-    # --- Physical Characteristics ---
-    house_data['house_year_built'] = random.randint(1950, current_year - 1)
-    
-    if house_type == 'residential':
-        house_data['house_stories'] = random.choices([ 0, 1, 2, 3, 4], weights=[0.3, 0.4, 0.15, 0.1, 0.05], k=1)[0]
-        # Property size must be larger than living space
-        house_data['house_property_size'] = random.randint(150, 2000)
-        house_data['house_living_space'] = random.randint(60, min(500, int(house_data['house_property_size'] * 0.8)))
-    else: # Commercial
-        house_data['house_stories'] = random.randint(1, 10)
-        house_data['house_property_size'] = random.randint(500, 10000)
-        house_data['house_living_space'] = random.randint(200, int(house_data['house_property_size'] * 0.9))
+    age = current_year - house_year_built
+    building_value_per_sqm = random.uniform(1800, 3500) * ((1 - 0.005) ** age)
+    estimated_building_value = house_living_space * building_value_per_sqm
+    estimated_land_value = house_property_size * house_land_value
+    house_value_estimated = int(estimated_building_value + estimated_land_value)
 
-    # Number of rooms is correlated with living space
-    house_data['house_n_rooms'] = max(1, int(house_data['house_living_space'] / random.randint(20, 30)))
+    house_sales_value = int(house_value_estimated * random.uniform(0.95, 1.1))
+    house_loan_value = int(house_sales_value * random.uniform(0.6, 0.9))
 
-    # --- Financial Valuation ---
-    # Land value varies greatly by location. Simulating this with a wide random range.
-    house_data['house_land_value'] = random.randint(150, 2500) # Euro per sqm
-
-    # Estimated value based on land, building age, and size
-    age = current_year - house_data['house_year_built']
-    building_value_per_sqm = random.uniform(1800, 3500) * ((1 - 0.005) ** age) # Simple depreciation
-    estimated_building_value = house_data['house_living_space'] * building_value_per_sqm
-    estimated_land_value = house_data['house_property_size'] * house_data['house_land_value']
-    house_data['house_value_estimated'] = int(estimated_building_value + estimated_land_value)
-
-    # Sales value is the estimated value with market fluctuation
-    house_data['house_sales_value'] = int(house_data['house_value_estimated'] * random.uniform(0.95, 1.1))
-
-    # Loan value is always a fraction of the sales value (Loan-to-Value ratio)
-    house_data['house_loan_value'] = int(house_data['house_sales_value'] * random.uniform(0.6, 0.9))
-
-    # --- Usage and Loan Terms ---
-    house_data['house_usage'] = random.choices(['self', 'rented'], weights=[0.7, 0.3], k=1)[0]
-
-    if house_data['house_usage'] == 'rented':
-        # Calculate rent based on a realistic price per square meter ("Mietspiegel")
+    house_usage = random.choices(["self", "rented"], weights=[0.7, 0.3], k=1)[0]
+    if house_usage == "rented":
         rent_per_sqm = random.uniform(8, 22)
-        house_data['house_rent_current'] = int(house_data['house_living_space'] * rent_per_sqm)
+        house_rent_current = int(house_living_space * rent_per_sqm)
     else:
-        house_data['house_rent_current'] = 0
+        house_rent_current = 0
 
-    # Loan term (in months) is often tied to the loan amount
-    if house_data['house_loan_value'] < 150000:
-        house_data['house_number_Installments'] = random.choice([120, 180, 240]) # 10, 15, 20 years
-    elif house_data['house_loan_value'] < 400000:
-        house_data['house_number_Installments'] = random.choice([240, 300, 360]) # 20, 25, 30 years
+    if house_loan_value < 150000:
+        house_number_installments = random.choice([120, 180, 240])
+    elif house_loan_value < 400000:
+        house_number_installments = random.choice([240, 300, 360])
     else:
-        house_data['house_number_Installments'] = random.choice([300, 360, 420]) # 25, 30, 35 years
+        house_number_installments = random.choice([300, 360, 420])
 
-    return house_data
+    return {
+        "house_owner": house_owner,
+        "house_address": house_address,
+        "house_type": house_type,
+        "house_living_space": house_living_space,
+        "house_property_size": house_property_size,
+        "house_land_value": house_land_value,
+        "house_n_rooms": house_n_rooms,
+        "house_stories": house_stories,
+        "house_year_built": house_year_built,
+        "house_value_estimated": house_value_estimated,
+        "house_usage": house_usage,
+        "house_rent_current": house_rent_current,
+        "house_sales_value": house_sales_value,
+        "house_loan_value": house_loan_value,
+        "house_number_Installments": house_number_installments,
+    }
+
 
 def compute_risk_score(house_data):
+    ltv = house_data["house_loan_value"] / house_data["house_sales_value"] if house_data["house_sales_value"] > 0 else 1
+    ltv_risk = (ltv - 0.6) / 0.3
 
-    # Computes a simple loan risk score based on the loan amount and the house data.
+    age = current_year - house_data["house_year_built"]
+    age_risk = min(age / 50, 1)
 
-    # 1. Loan-to-Value (LTV) Ratio Risk (higher LTV is riskier)
-    ltv = house_data['house_loan_value'] / house_data['house_sales_value'] if house_data['house_sales_value'] > 0 else 1
-    ltv_risk = (ltv - 0.6) / 0.3 # Normalize LTV to a 0-1 scale
-    
-    # 2. Property Age Risk (older properties can have higher maintenance costs)
-    age = current_year - house_data['house_year_built']
-    age_risk = min(age / 50, 1) # Normalize age, capping at 50 years for risk calculation
+    type_risk = 0.2 if house_data["house_type"] == "commercial" else 0
+    usage_risk = -0.1 if house_data["house_usage"] == "rented" else 0
 
-    # 3. Property Type Risk (commercial can be seen as slightly higher risk)
-    type_risk = 0.2 if house_data['house_type'] == 'commercial' else 0
-
-    # 4. Usage Type (rented properties generating income can be lower risk)
-    usage_risk = -0.1 if house_data['house_usage'] == 'rented' else 0
-
-    # Combine factors with weights
     risk_score = (ltv_risk * 0.5) + (age_risk * 0.3) + (type_risk * 0.1) + (usage_risk * 0.1)
-    
-    # Scale final score to be between 1 and 5
-    final_risk_score = round(1 + (risk_score * 4),0)
-    
-    return final_risk_score
+    return round(1 + (risk_score * 4), 0)
 
 
 def gen_applicant_house_data(applicant_id, fnm, showLog=0):
-    # Generates house data for an applicant, computes a risk score, and saves it to a CSV file.
-
     sTime = time.time()
-    
     house_data = gen_house_data()
-    if house_data is None:
-        return -1
-        
     risk_score = compute_risk_score(house_data)
-    
-    # Prepare data for CSV writing, ensuring correct column order
-    output_data = {
-        'applicant_id': applicant_id,
-        'risk_score': risk_score,
-        **house_data
-    }
+
+    output_data = {"applicant_id": applicant_id, "risk_score": risk_score, **house_data}
     fieldnames = list(output_data.keys())
 
-    # Check if file exists to determine if we need to write the header
     file_exists = os.path.isfile(fnm)
+    os.makedirs(os.path.dirname(fnm), exist_ok=True)
 
-    with open(fnm, 'a', newline='', encoding='utf-8') as csvfile:
+    with open(fnm, "a", newline="", encoding="utf-8") as csvfile:
         csv_writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
         if not file_exists:
             csv_writer.writeheader()
         csv_writer.writerow(output_data)
 
     if showLog:
-        eTime = time.time()
-        dTime = eTime - sTime
+        dTime = time.time() - sTime
         print(f"Done in {dTime:.2f} seconds! Data for applicant {applicant_id} saved in {fnm}")
-    
+
     return risk_score
-        
-if __name__ == "__main__":
-    # Example of how to run the function
-    output_filename = 'synthetic_house_loans.csv'
-    # Clear file for a fresh run
-    if os.path.exists(output_filename):
-        os.remove(output_filename)
-        
-    for i in range(1, 101): # Generate data for 100 applicants
-        gen_applicant_house_data(i, output_filename, showLog=True)

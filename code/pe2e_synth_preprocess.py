@@ -25,7 +25,7 @@ def _prefix_cols(df: pd.DataFrame, prefix: str, exclude: Optional[List[str]] = N
 
 
 def agg_securities(securities: pd.DataFrame) -> pd.DataFrame:
-    # Expected: applicant_id, value, security_type 
+    # Expected: applicant_id, value, security_type (maybe)
     if securities is None or securities.empty:
         return pd.DataFrame(columns=["applicant_id"])
 
