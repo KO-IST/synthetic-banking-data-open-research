@@ -1,0 +1,791 @@
+{
+  "demographics": {
+    "age_distribution": {
+      "distribution_type": "normal",
+      "mean": 44.32758311,
+      "std": 23.68783089,
+      "min": 0.5,
+      "max": 87.5,
+      "description": "age",
+      "source": "attributes_applicant_data_model_features.csv → age"
+    },
+    "age_male_distribution": {
+      "distribution_type": "normal",
+      "mean": 43.50690909,
+      "std": 20.70397355,
+      "min": 10.0,
+      "max": 90.0,
+      "description": "age_male",
+      "source": "attributes_applicant_data_model_features.csv → age_male"
+    },
+    "marital_status_by_age": {
+      "distribution_type": "categorical_by_age",
+      "age_groups": {
+        "0-17": { "single": 1.0, "married": 0.0, "divorced": 0.0 },
+        "18-29": { "single": 0.78, "married": 0.2, "divorced": 0.02 },
+        "30-44": { "single": 0.38, "married": 0.55, "divorced": 0.07 },
+        "45-64": { "single": 0.25, "married": 0.6, "divorced": 0.15 },
+        "65+": { "single": 0.28, "married": 0.55, "divorced": 0.17 }
+      },
+      "description": "Marital status distribution by age group (Germany)",
+      "source": "Destatis (Mikrozensus) – family status tables (age-specific)"
+    },
+    "age_female_distribution": {
+      "distribution_type": "normal",
+      "mean": 46.1991025,
+      "std": 20.75377918,
+      "min": 10.0,
+      "max": 90.0,
+      "description": "age_female",
+      "source": "attributes_applicant_data_model_features.csv → age_female"
+    },
+    "gender_distribution": {
+      "distribution_type": "categorical",
+      "categories": {
+        "male": 0.493490819,
+        "female": 0.506509181,
+        "other": 0.0
+      },
+      "description": "Gender distribution",
+      "source": "attributes_applicant_data_model_categorial.csv → gender"
+    },
+    "marital_status_distribution": {
+      "distribution_type": "categorical",
+      "categories": {
+        "married": 0.4736842105,
+        "single": 0.4315789474,
+        "divorced": 0.0947368421
+      },
+      "description": "Marital status distribution in Germany",
+      "source": "Destatis – Mikrozensus, Population by marital status"
+    },
+    "marital_property_regime": {
+      "distribution_type": "categorical",
+      "categories": {
+        "Zugewinngemeinschaft": 0.9655,
+        "Gütertrennung": 0.02,
+        "Gütergemeinschaft": 0.001,
+        "others": 0.0135
+      },
+      "description": "Marital property regime distribution",
+      "source": "DIW Berlin 2022"
+    },
+    "residence_distribution": {
+      "distribution_type": "categorical",
+      "categories": {
+        "Former federal territory": 0.851158066,
+        "New federal states": 0.148841934
+      },
+      "description": "Residence distribution",
+      "source": "attributes_applicant_data_model_categorial.csv → residence"
+    },
+    "citizenship_distribution": {
+      "distribution_type": "categorical",
+      "categories": {
+        "Deutschland": 0.85,
+        "foreign": 0.15
+      },
+      "description": "Citizenship distribution - German vs foreign citizens",
+      "source": "Destatis 2024 - approximately 85% German citizens, 15% foreign nationals"
+    },
+  "age_group_distribution": {
+    "categories": {
+     "0-17": 0.13,
+     "18-29": 0.14,
+     "30-44": 0.24,
+     "45-64": 0.30,
+     "65+": 0.19,
+     "source": "Derived from Destatis population by age groups (Genesis table 12411-0005) using grouped aggregation", 
+     "notes": "Age groups aggregated to match banking-relevant buckets; percentages computed from official population counts"
+  }
+}
+
+  },
+
+  "employment": {
+    "employment_status": {
+      "distribution_type": "categorical",
+      "categories": {
+        "employee_subject_to_social_insurance": 0.587208821,
+        "employee_not_subject_to_social_insurance": 0.159760175,
+        "self_employed": 0.025031004,
+        "not_employed": 0.228
+      },
+      "description": "Employment status(working-age evaluation)",
+      "source": "attributes_applicant_data_model_categorial.csv → employed"
+    },
+    "employment_status_by_age": {
+      "distribution_type": "categorical_by_age",
+      "age_groups": {
+        "0-17": { "not_employed": 1.0 },
+        "18-29": {
+          "employee_subject_to_social_insurance": 0.587208821,
+          "employee_not_subject_to_social_insurance": 0.159760175,
+          "self_employed": 0.025031004,
+          "not_employed": 0.228
+        },
+        "30-44": {
+          "employee_subject_to_social_insurance": 0.587208821,
+          "employee_not_subject_to_social_insurance": 0.159760175,
+          "self_employed": 0.025031004,
+          "not_employed": 0.228
+        },
+        "45-64": {
+          "employee_subject_to_social_insurance": 0.587208821,
+          "employee_not_subject_to_social_insurance": 0.159760175,
+          "self_employed": 0.025031004,
+          "not_employed": 0.228
+        },
+        "65+": { "pensionaire": 0.85, "not_employed": 0.15 }
+      },
+      "description": "Employment status by age group",
+      "source": "attributes (working-age) + Destatis/BA for 65+"
+    },
+    "job_type_distribution": {
+      "distribution_type": "categorical",
+      "categories": {
+        "employee": 0.746969,
+        "self_employed": 0.025031,
+        "other": 0.228,
+        "civil_servant": 0.0,
+        "pensionaire": 0.0,
+        "soldier": 0.0
+      },
+      "comment": "employee = insured + not_insured; other = not_employed"
+    },
+    "pensioner_probability": {
+      "distribution_type": "probability",
+      "probability": 0.245215311,
+      "description": "Pensioner probability (uploaded)",
+      "source": "attributes_applicant_data_model_categorial.csv → is_pensioner"
+    },
+    "fixed_term_employment_rate": {
+      "distribution_type": "probability",
+      "probability": 0.075,
+      "description": "Fixed-term employment probability",
+      "source": "attributes_applicant_data_model_categorial.csv → fixed_term_employment"
+    },
+    "employment_duration_years": {
+      "distribution_type": "lognormal",
+      "mean": 8.629,
+      "std": 10.721978,
+      "min": 1.0,
+      "max": 15.0,
+      "description": "Employment duration",
+      "source": "attributes_applicant_data_model_features.csv → duration of employment"
+    },
+    "remaining_employment_time": {
+      "distribution_type": "normal",
+      "mean": 1.264,
+      "std": 1.013066632,
+      "min": 0.5,
+      "max": 3.5,
+      "description": "Remaining employment time",
+      "source": "attributes_applicant_data_model_features.csv → remaining_employment time"
+    }
+  },
+
+  "income": {
+    "monthly_income": {
+      "distribution_type": "lognormal",
+      "mean": 4056.219154,
+      "std": 921.6775859,
+      "min": 2439.0,
+      "max": 6928.0,
+      "currency": "EUR",
+      "period": "monthly",
+      "description": "Monthly income",
+      "source": "attributes_applicant_data_model_features.csv → monthly_income"
+    },
+    "yearly_gross_income": {
+      "distribution_type": "lognormal",
+      "mean": 61734.43847,
+      "std": 32869.35911,
+      "min": 16263.0,
+      "max": 233224.5,
+      "currency": "EUR",
+      "period": "yearly",
+      "description": "Yearly gross income",
+      "source": "attributes_applicant_data_model_features.csv → yearly_gross_income"
+    },
+    "income_employee": {
+      "distribution_type": "lognormal",
+      "mean": 3850,
+      "std": 1200,
+      "min": 1200,
+      "max": 15000,
+      "currency": "EUR",
+      "period": "monthly",
+      "description": "Monthly income for employees (estimated from overall)",
+      "source": "Estimated from user's monthly_income, slightly below average due to category mix"
+    },
+    "income_self_employed": {
+      "distribution_type": "lognormal",
+      "mean": 5200,
+      "std": 2800,
+      "min": 1500,
+      "max": 25000,
+      "currency": "EUR",
+      "period": "monthly",
+      "description": "Monthly income for self-employed",
+      "source": "Estimated from overall, adjusted"
+    },
+    "income_rent_probability": {
+      "distribution_type": "probability",
+      "probability": 0.15,
+      "description": "Probability of having rental income",
+      "source": "Industry estimates based on homeownership rate"
+    },
+    "income_rent_amount": {
+      "distribution_type": "lognormal",
+      "mean": 800,
+      "std": 400,
+      "min": 200,
+      "max": 5000,
+      "currency": "EUR",
+      "period": "monthly",
+      "description": "Monthly rental income (if applicable)",
+      "source": "Destatis rent statistics 2024"
+    },
+    "income_capital_probability": {
+      "distribution_type": "probability",
+      "probability": 0.25,
+      "description": "Probability of having capital gains income"
+    },
+    "income_capital_amount": {
+      "distribution_type": "lognormal",
+      "mean": 300,
+      "std": 500,
+      "min": 50,
+      "max": 10000,
+      "currency": "EUR",
+      "period": "monthly",
+      "description": "Monthly capital gains income (if applicable)",
+      "source": "Industry estimates"
+    },
+    "income_pension": {
+      "distribution_type": "normal",
+      "mean": 1700,
+      "std": 650,
+      "min": 500,
+      "max": 4000,
+      "currency": "EUR",
+      "period": "monthly",
+      "description": "Monthly pension income",
+      "source": "Deutsche Rentenversicherung 2024"
+    }
+  },
+
+  "expenses": {
+    "monthly_expenses": {
+      "distribution_type": "lognormal",
+      "mean": 2838.602454,
+      "std": 542.0765093,
+      "min": 1833.0,
+      "max": 4632.0,
+      "currency": "EUR",
+      "period": "monthly",
+      "description": "Monthly expenses",
+      "source": "attributes_applicant_data_model_features.csv → monthly_expenses"
+    },
+    "cost_of_living_ratio": {
+      "distribution_type": "fixed",
+      "value": 0.6998148636029048,
+      "description": "Derived mean expenses/income ratio",
+      "source": "Derived from csv features file"
+    },
+    "rent_probability": {
+      "distribution_type": "probability",
+      "probability": 0.5808817871707405,
+      "description": "Rent probability from owned Yes/No",
+      "source": "attributes_real_estate_model_features_cate.csv → owned"
+    },
+    "rent_amount": {
+      "distribution_type": "lognormal",
+      "mean": 850,
+      "std": 350,
+      "min": 300,
+      "max": 3000,
+      "currency": "EUR",
+      "period": "monthly",
+      "description": "Monthly rent (including utilities)",
+      "source": "Destatis rent index 2024"
+    },
+    "car_expenses_per_car": {
+      "distribution_type": "normal",
+      "mean": 350,
+      "std": 150,
+      "min": 150,
+      "max": 1200,
+      "currency": "EUR",
+      "period": "monthly",
+      "description": "Monthly expenses per car (fuel, insurance, maintenance)",
+      "source": "ADAC 2024"
+    },
+    "other_loan_expenses_probability": {
+      "distribution_type": "probability",
+      "probability": 0.35,
+      "description": "Probability of having other loan payments"
+    },
+    "other_loan_expenses_amount": {
+      "distribution_type": "lognormal",
+      "mean": 400,
+      "std": 300,
+      "min": 100,
+      "max": 2000,
+      "currency": "EUR",
+      "period": "monthly",
+      "description": "Monthly other loan payments",
+      "source": "Industry estimates"
+    }
+  },
+
+  "assets_liabilities": {
+    "number_of_cars": {
+      "distribution_type": "normal",
+      "mean": 1.119601904,
+      "std": 0.522421411,
+      "min": 0.0,
+      "max": 3.0,
+      "description": "Cars per household",
+      "source": "attributes_applicant_data_model_features.csv → n_cars"
+    },
+    "total_assets": {
+      "distribution_type": "lognormal",
+      "mean": 143263.1579,
+      "std": 94253.57299,
+      "min": -3000.0,
+      "max": 722000.0,
+      "currency": "EUR",
+      "description": "Total assets",
+      "source": "attributes_applicant_data_model_features.csv → assets_total"
+    },
+    "financial_assets": {
+      "distribution_type": "lognormal",
+      "mean": 55400,
+      "std": 30000,
+      "min": 0,
+      "max": 500000,
+      "currency": "EUR",
+      "description": "Financial assets (savings, stocks, bonds)",
+      "source": "attributes.xlsx → https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Einkommen-Konsum-Lebensbedingungen/Vermoegen-Schulden/Tabellen/geld-immob-verm-schulden-evs.html"
+    },
+    "total_debt": {
+      "distribution_type": "lognormal",
+      "mean": 33036.615,
+      "std": 46689.92256,
+      "min": 4639.0,
+      "max": 211105.0,
+      "currency": "EUR",
+      "description": "Total debt",
+      "source": "attributes_applicant_data_model_features.csv → debt"
+    },
+    "number_of_creditors": {
+      "distribution_type": "lognormal",
+      "mean": 11.85,
+      "std": 10.08047618,
+      "min": 1.0,
+      "max": 30.0,
+      "description": "Number of creditors",
+      "source": "attributes_applicant_data_model_features.csv → number_of_creditors"
+    },
+    "debt_proceedings_probability": {
+      "distribution_type": "probability",
+      "probability": 0.0809,
+      "description": "Overindebted probability",
+      "source": "attributes_applicant_data_model_categorial.csv → overindebted"
+    },
+    "debt_proceedings_by_age": {
+      "distribution_type": "categorical",
+      "categories": {
+        "under_30": 0.0676,
+        "30-39": 0.1329,
+        "40-49": 0.1217,
+        "50-59": 0.0824,
+        "60-69": 0.0654,
+        "over_70": 0.0299
+      },
+      "description": "Overindebted rate by age group",
+      "source": "attributes.xlsx"
+    },
+    "debt_proceedings_by_gender": {
+      "distribution_type": "categorical",
+      "categories": {
+        "male": 0.0811,
+        "female": 0.0506
+      },
+      "description": "Overindebted rate by gender",
+      "source": "attributes.xlsx"
+    },
+    "owns_realestate_probability": {
+      "distribution_type": "probability",
+      "probability": 0.41911821282925954,
+      "description": "Own probability from owned Yes/No",
+      "source": "attributes_real_estate_model_features_cate.csv → owned"
+    },
+    "owns_realestate_by_region": {
+      "distribution_type": "categorical",
+      "categories": {
+        "former_federal_territory": 0.499,
+        "new_federal_states": 0.384
+      },
+      "description": "Real estate ownership by region",
+      "source": "attributes.xlsx"
+    },
+    "number_of_securities": {
+      "distribution_type": "poisson",
+      "lambda": 2.5,
+      "min": 0,
+      "max": 15,
+      "description": "Number of securities/assets owned",
+      "source": "Industry estimates"
+    },
+    "security_value": {
+      "distribution_type": "lognormal",
+      "mean": 50000,
+      "std": 80000,
+      "min": 1000,
+      "max": 1000000,
+      "currency": "EUR",
+      "description": "Value per security/asset",
+      "source": "Industry estimates based on total_assets"
+    },
+    "security_type_distribution": {
+      "distribution_type": "categorical",
+      "categories": {
+        "real_estate": 0.35,
+        "savings": 0.25,
+        "stocks": 0.2,
+        "bonds": 0.1,
+        "others": 0.1
+      },
+      "description": "Distribution of security types",
+      "source": "Bundesbank Financial Accounts"
+    },
+    "number_of_liabilities": {
+      "distribution_type": "poisson",
+      "lambda": 1.8,
+      "min": 0,
+      "max": 10,
+      "description": "Number of liabilities",
+      "source": "Industry estimates"
+    },
+    "liability_type_distribution": {
+      "distribution_type": "categorical",
+      "categories": {
+        "mortgage_loan": 0.35,
+        "consumer_loan": 0.3,
+        "credit_card": 0.2,
+        "other_loans": 0.1,
+        "other": 0.05
+      },
+      "description": "Distribution of liability types",
+      "source": "Bundesbank 2024"
+    },
+    "mortgage_loan_value": {
+      "distribution_type": "lognormal",
+      "mean": 200000,
+      "std": 100000,
+      "min": 50000,
+      "max": 800000,
+      "currency": "EUR",
+      "description": "Mortgage loan value distribution",
+      "source": "German banking statistics - typical mortgage amounts"
+    },
+    "consumer_loan_value": {
+      "distribution_type": "lognormal",
+      "mean": 15000,
+      "std": 8000,
+      "min": 1000,
+      "max": 50000,
+      "currency": "EUR",
+      "description": "Consumer loan value distribution",
+      "source": "German banking statistics - typical consumer loan amounts"
+    },
+    "credit_card_debt": {
+      "distribution_type": "lognormal",
+      "mean": 2500,
+      "std": 1500,
+      "min": 100,
+      "max": 15000,
+      "currency": "EUR",
+      "description": "Credit card debt distribution",
+      "source": "German banking statistics - typical credit card balances"
+    }
+  },
+
+  "vehicle_data": {
+    "price_used": {
+      "distribution_type": "lognormal",
+      "mean": 18600.0,
+      "description": "price_used",
+      "source": "attributes_vehicle_model_features.csv → price_used"
+    },
+    "price_new": {
+      "distribution_type": "lognormal",
+      "mean": 43530.0,
+      "description": "price_new",
+      "source": "attributes_vehicle_model_features.csv → price_new"
+    },
+    "age_used_cars": {
+      "distribution_type": "normal",
+      "mean": 7.0,
+      "description": "age_used_cars",
+      "source": "attributes_vehicle_model_features.csv → age_used_cars"
+    },
+    "age_cars": {
+      "distribution_type": "normal",
+      "mean": 11.03703704,
+      "description": "age_cars",
+      "source": "attributes_vehicle_model_features.csv → age_cars"
+    },
+    "mileage_used_cars": {
+      "distribution_type": "normal",
+      "mean": 70788.0,
+      "description": "mileage_used_cars",
+      "source": "attributes_vehicle_model_features.csv → mileage_used_cars"
+    }
+  },
+
+  "real_estate_data": {
+    "living_space": {
+      "distribution_type": "lognormal",
+      "mean": 92.75851457,
+      "std": 27.06233142,
+      "min": 20.0,
+      "max": 150.0,
+      "median": 70.0,
+      "description": "living_space",
+      "source": "attributes_real_estate_model_features.csv → living_space"
+    },
+    "value_per_sqm_flats": {
+      "distribution_type": "lognormal",
+      "mean": 3371.0,
+      "description": "value_estimated_flats (euro per square meter)",
+      "source": "attributes_real_estate_model_features.csv → value_estimated_flats (euro per square meter)"
+    },
+    "cost_per_sqm_buildings": {
+      "distribution_type": "lognormal",
+      "mean": 2200.0,
+      "description": "cost_estimated_buildings (euro per square meter)",
+      "source": "attributes_real_estate_model_features.csv → cost_estimated_buildings (euro per square meter)"
+    },
+    "cost_building_land_per_sqm": {
+      "distribution_type": "lognormal",
+      "mean": 246.9025,
+      "description": "cost_of_building_land (euro per square meter)",
+      "source": "attributes_real_estate_model_features.csv → cost_of_building_land (euro per square meter)"
+    },
+    "n_rooms_new_buildings": {
+      "distribution_type": "normal",
+      "mean": 7.523022519,
+      "description": "n_rooms_new_buildings",
+      "source": "attributes_real_estate_model_features.csv → n_rooms_new_buildings"
+    },
+    "avg_cost_new_buildings": {
+      "distribution_type": "lognormal",
+      "mean": 510117.36,
+      "description": "avg_cost_new_buildings",
+      "source": "attributes_real_estate_model_features.csv → avg_cost_new_buildings"
+    },
+    "avg_rent_per_sqm": {
+      "distribution_type": "lognormal",
+      "mean": 7.28,
+      "description": "avg_rent (euro per square meter)",
+      "source": "attributes_real_estate_model_features.csv → avg_rent (euro per square meter)"
+    },
+    "avg_rent_new_rental_per_sqm": {
+      "distribution_type": "lognormal",
+      "mean": 9.66,
+      "std": 4.0,
+      "min": 4,
+      "max": 25,
+      "currency": "EUR",
+      "unit": "EUR/sqm/month",
+      "description": "Average rent for new rentals per square meter",
+      "source": "attributes.xlsx → Statista housing statistics"
+    },
+    "loan_value": {
+      "distribution_type": "lognormal",
+      "mean": 298958.3333,
+      "std": 147192.3286,
+      "min": 150000.0,
+      "max": 650000.0,
+      "description": "loan_value",
+      "source": "attributes_real_estate_model_features.csv → loan_value"
+    },
+    "loan_to_value_ratio": {
+      "distribution_type": "beta",
+      "mean": 0.8658,
+      "description": "loan_to_value_ratio",
+      "source": "attributes_real_estate_model_features.csv → loan_to_value_ratio"
+    }
+  },
+
+  "credit_scoring": {
+    "schufa_entry_probability": {
+      "distribution_type": "probability",
+      "probability": 0.089,
+      "description": "SCHUFA entry probability",
+      "source": "attributes_applicant_data_model_categorial.csv → schufa_entry"
+    },
+    "schufa_entry_by_age": {
+      "distribution_type": "categorical",
+      "categories": {
+        "18-19": 0.011,
+        "20-24": 0.067,
+        "25-29": 0.113,
+        "30-34": 0.136,
+        "35-39": 0.145,
+        "40-44": 0.148,
+        "45-49": 0.132,
+        "50-54": 0.103,
+        "55-59": 0.085,
+        "60-64": 0.074,
+        "65-74": 0.052,
+        "over 74": 0.021
+      },
+      "description": "SCHUFA by age group",
+      "source": "attributes_applicant_data_model_categorial.csv → schufa_entry_by_age_group"
+    },
+    "schufa_base_score": {
+      "distribution_type": "beta",
+      "alpha": 8,
+      "beta": 2,
+      "min": 0,
+      "max": 100,
+      "description": "SCHUFA base score percentage (higher is better)",
+      "source": "SCHUFA Holding AG patterns (most people have good scores)"
+    },
+    "insolvency_probability": {
+      "distribution_type": "probability",
+      "probability": 0.001025874,
+      "description": "Insolvency probability",
+      "source": "attributes_applicant_data_model_categorial.csv → is_insolvent"
+    },
+    "age_score_adjustment": {
+      "distribution_type": "categorical",
+      "categories": {
+        "18-25": -5,
+        "26-35": -2,
+        "36-50": 0,
+        "51-65": 2,
+        "65+": 3
+      },
+      "description": "SCHUFA score adjustment by age group",
+      "source": "Credit scoring patterns - younger borrowers have less history, older may have more risk"
+    },
+    "zip_code_risk_adjustments": {
+      "distribution_type": "heuristic",
+      "high_risk_prefixes": ["0", "1", "2"],
+      "low_risk_prefixes": ["7", "8", "9"],
+      "high_risk_penalty": -3,
+      "low_risk_bonus": 2,
+      "description": "Heuristic zip-prefix based adjustment (proxy for regional risk)",
+      "source": "Heuristic: derived from user's dataset calibration + literature concept of geographic credit risk; not an official SCHUFA rule",
+      "comment": "Prefix lists must be calibrated/validated using observed default/overindebtedness rates by ZIP/region in the real dataset or official regional indicators."
+    }
+  },
+
+  "marriage_statistics": {
+    "marriage_duration": {
+      "distribution_type": "lognormal",
+      "mean": 11.66,
+      "std": 6.54,
+      "min": 0,
+      "max": 50,
+      "unit": "years",
+      "description": "Duration of marriage",
+      "source": "attributes.xlsx"
+    }
+  },
+
+  "loan_applications": {
+    "loan_type_distribution": {
+      "distribution_type": "categorical",
+      "categories": {
+        "house": 0.65,
+        "car": 0.2,
+        "others": 0.14,
+        "both": 0.01
+      },
+      "description": "Distribution of loan types",
+      "source": "Bankenfachverband & Deutsche Bundesbank 2024"
+    },
+    "financing_is_used_probability": {
+      "distribution_type": "probability",
+      "probability": 0.32,
+      "description": "Probability that financing is used for purchase",
+      "source": "attributes.xlsx"
+    },
+    "car_loan_terms": {
+      "small_loan": {
+        "threshold": 10000,
+        "terms": [12, 24, 36, 48],
+        "weights": [0.15, 0.3, 0.35, 0.2]
+      },
+      "medium_loan": {
+        "threshold": 30000,
+        "terms": [48, 60, 72],
+        "weights": [0.3, 0.5, 0.2]
+      },
+      "large_loan": {
+        "threshold": 1000000,
+        "terms": [72, 84, 96, 120],
+        "weights": [0.4, 0.3, 0.2, 0.1]
+      },
+      "description": "Loan terms (months) by loan size",
+      "currency": "EUR"
+    },
+    "house_loan_terms": {
+      "small_loan": {
+        "threshold": 150000,
+        "terms": [120, 180, 240],
+        "weights": [0.3, 0.5, 0.2]
+      },
+      "medium_loan": {
+        "threshold": 400000,
+        "terms": [240, 300, 360],
+        "weights": [0.3, 0.5, 0.2]
+      },
+      "large_loan": {
+        "threshold": 10000000,
+        "terms": [300, 360, 420],
+        "weights": [0.4, 0.4, 0.2]
+      },
+      "description": "House loan terms (months) by loan size",
+      "currency": "EUR"
+    }
+  },
+
+  "risk_calculation": {
+    "income_to_expenses_thresholds": {
+      "low_risk": 0.25,
+      "medium_risk": 0.5,
+      "high_risk": 0.75,
+      "description": "Expense to income ratios for risk assessment"
+    },
+    "debt_to_asset_thresholds": {
+      "low_risk": 0.3,
+      "medium_risk": 0.5,
+      "high_risk": 1.0,
+      "description": "Debt to asset ratios for risk assessment"
+    },
+    "employment_risk_weights": {
+      "employee": -1,
+      "civil_servant": -2,
+      "soldier": -1,
+      "self_employed": 2,
+      "pensionaire": 1,
+      "unemployed": 4,
+      "fixed_term": 2,
+      "description": "Risk score adjustments by employment type"
+    },
+    "overall_risk_threshold": {
+      "low_risk_max": 9,
+      "medium_risk_min": 10,
+      "high_risk_min": 20,
+      "description": "Overall risk score thresholds"
+    }    
+  }
+}

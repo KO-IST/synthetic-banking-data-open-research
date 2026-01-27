@@ -1,2 +1,38 @@
-## Ignore generated data set
-*.csv
+# ---------------------------
+# Virtual environments
+# ---------------------------
+.venv/
+venv/
+env/
+
+# ---------------------------
+# Python cache
+# ---------------------------
+__pycache__/
+*.pyc
+
+# ---------------------------
+# Generated data & outputs
+# ---------------------------
+data/synthetic/
+data/processed/
+data/evaluation/
+
+# ---------------------------
+# Track model / schema CSVs
+# ---------------------------
+!data/models/
+!data/models/csv/
+!data/models/csv/*.csv
+
+# ---------------------------
+# OS / editor files
+# ---------------------------
+.DS_Store
+Thumbs.db
+
+# ---------------------------
+# Optional
+# ---------------------------
+*.png
+*.log
