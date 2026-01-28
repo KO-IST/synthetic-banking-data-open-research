@@ -18,6 +18,17 @@
       "description": "age_male",
       "source": "attributes_applicant_data_model_features.csv → age_male"
     },
+    "age_group_distribution": {
+      "categories": {
+        "0-17": 0.13,
+        "18-29": 0.14,
+        "30-44": 0.24,
+        "45-64": 0.30,
+        "65+": 0.19
+      },
+      "source":"Derived from Destatis population by age groups (Genesis table 12411-0005) using grouped aggregation",
+      "comment":"Age groups aggregated to match banking-relevant buckets; percentages computed from official population counts"
+    },
     "marital_status_by_age": {
       "distribution_type": "categorical_by_age",
       "age_groups": {

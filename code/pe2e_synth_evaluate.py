@@ -719,8 +719,20 @@ class SyntheticDataEvaluator:
                 print("No valid ages found to bucketize.")
             else:
                 pct = (buckets.value_counts(normalize=True) * 100.0).to_dict()
+                tgt_age_cfg = (
+                    self.target_stats.get("demographics", {})
+                    .get("age_group_distribution", {})
+                    .get("categories", {}) 
+                )   
                 for k in ["0-17", "18-29", "30-44", "45-64", "65+"]:
-                    _print_ratio_line(f" {k}", float(pct.get(k, 0.0)), None)
+                    obs = float(pct.get(k, 0.0))
+                    exp = None
+                    if isinstance(tgt_age_cfg, dict) and k in tgt_age_cfg:
+                        try:
+                            exp = float(tgt_age_cfg[k]) * 100.0
+                        except Exception:
+                            exp = None
+                    _print_ratio_line(f" {k}", obs, exp)
         print()
 
         # Largest discrepancies
