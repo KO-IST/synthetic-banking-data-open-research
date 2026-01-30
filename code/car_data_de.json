@@ -351,5 +351,13 @@
       "city": "Hagen",
       "state": "North Rhine-Westphalia"
     }
+  ],
+
+  "generic_dealers": [
+    "DAT AUTOHUS",
+    "AVAG Holding",
+    "Feser-Graf Gruppe",
+    "Stuttgarter Autoforum",
+    "Auto Seredin"
   ]
 }

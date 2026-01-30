@@ -1,6 +1,10 @@
 import os
 import time
 import csv
+import json
+from typing import Any, Dict, Optional
+from pathlib import Path
+
 from faker import Faker
 
 from pe2e_synth_utils import (
@@ -9,209 +13,300 @@ from pe2e_synth_utils import (
     map_employment_to_job_type,
 )
 
-
-from pe2e_synth_utils_car import gen_applicant_car_data
+from pe2e_synth_utils_car import gen_car_data_from_config, compute_risk_score_from_config, load_config as load_car_config
 from pe2e_synth_utils_house import gen_applicant_house_data
 
 
-def main(n_samples: int = 1000, data_path: str = "data/synthetic/"):
+class BatchedCSVWriter:
+    
+    def __init__(self, filepath: str, fieldnames: list, batch_size: int = 1000):
+        self.filepath = Path(filepath)
+        self.fieldnames = fieldnames
+        self.batch_size = batch_size
+        self.batch = []
+        self.header_written = False
+        
+        self.filepath.parent.mkdir(parents=True, exist_ok=True)
+        if self.filepath.exists():
+            self.filepath.unlink()
+    
+    def add(self, row: Dict):
+        self.batch.append(row)
+        if len(self.batch) >= self.batch_size:
+            self.flush()
+    
+    def flush(self):
+        if not self.batch:
+            return
+        
+        mode = 'w' if not self.header_written else 'a'
+        with open(self.filepath, mode, newline='', encoding='utf-8') as f:
+            writer = csv.DictWriter(f, fieldnames=self.fieldnames)
+            if not self.header_written:
+                writer.writeheader()
+                self.header_written = True
+            writer.writerows(self.batch)
+        self.batch = []
+    
+    def __enter__(self):
+        return self
+    
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.flush()
+
+
+def load_config(config_file: str) -> Dict[str, Any]:
+    with open(config_file, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def cfg_get(cfg: Dict[str, Any], path: str, default: Optional[Any] = None) -> Any:
+    cur: Any = cfg
+    for key in path.split("."):
+        if not isinstance(cur, dict) or key not in cur:
+            return default
+        cur = cur[key]
+    return cur
+
+
+def cfg_require(cfg: Dict[str, Any], path: str) -> Any:
+    val = cfg_get(cfg, path, None)
+    if val is None:
+        raise KeyError(f"Missing required config key: {path}")
+    return val
+
+
+def resolve_data_path(cfg: Dict[str, Any]) -> str:
+    return str(cfg_get(cfg, "paths.data_path", None) or cfg_require(cfg, "data_path"))
+
+
+def resolve_stats_file(cfg: Dict[str, Any]) -> str:
+    return str(cfg_get(cfg, "paths.stats_file", None) or cfg_require(cfg, "stats_file"))
+
+
+def build_output_path(data_path: str, template: str, n_samples: int) -> str:
+    fn = template.format(n_samples=n_samples)
+    return os.path.join(data_path, fn)
+
+
+def main(
+    n_samples: Optional[int] = None,
+    config_file: str = "synth_config.json",
+):
+    cfg = load_config(config_file)
+
+    if n_samples is None:
+        n_samples = cfg_get(cfg, "run.default_n_samples", None)
+        if n_samples is None:
+            raise KeyError(
+                "Missing n_samples. Provide n_samples to main(...) or set run.default_n_samples in synth_config.json"
+            )
+    n_samples = int(n_samples)
+
     print("=" * 80)
     print("SYNTHETIC GERMAN BANKING DATA GENERATION")
     print("=" * 80)
 
-    fake = Faker("de_DE")
-    stats_manager = StatisticsManager("german_banking_statistics.json")
-    generator = DataGenerator(stats_manager, fake)
+    locale = cfg_get(cfg, "faker.locale", None) or cfg_require(cfg, "faker_locale")
+    fake = Faker(str(locale))
 
+    stats_file = resolve_stats_file(cfg)
+    stats_manager = StatisticsManager(stats_file, config=cfg)
+    generator = DataGenerator(stats_manager, fake, config=cfg)
+
+    data_path = resolve_data_path(cfg)
     os.makedirs(data_path, exist_ok=True)
 
-    base_fnm = f"{data_path}banking_synth_{n_samples}.csv"
-    securities_fnm = f"{data_path}securities_synth_{n_samples}.csv"
-    liabilities_fnm = f"{data_path}liabilities_synth_{n_samples}.csv"
-    cars_fnm = f"{data_path}cars_synth_{n_samples}.csv"
-    house_fnm = f"{data_path}house_synth_{n_samples}.csv"
-    schufa_fnm = f"{data_path}schufa_synth_{n_samples}.csv"
+    out_main_tpl = cfg_require(cfg, "output_files.main")
+    out_sec_tpl = cfg_require(cfg, "output_files.securities")
+    out_liab_tpl = cfg_require(cfg, "output_files.liabilities")
+    out_cars_tpl = cfg_require(cfg, "output_files.cars")
+    out_house_tpl = cfg_require(cfg, "output_files.house")
+    out_schufa_tpl = cfg_require(cfg, "output_files.schufa")
 
+    base_fnm = build_output_path(data_path, out_main_tpl, n_samples)
+    securities_fnm = build_output_path(data_path, out_sec_tpl, n_samples)
+    liabilities_fnm = build_output_path(data_path, out_liab_tpl, n_samples)
+    cars_fnm = build_output_path(data_path, out_cars_tpl, n_samples)
+    house_fnm = build_output_path(data_path, out_house_tpl, n_samples)
+    schufa_fnm = build_output_path(data_path, out_schufa_tpl, n_samples)
+
+    cleanup = bool(cfg_get(cfg, "run.cleanup_outputs", True))
+    if cleanup:
+        for fnm in [base_fnm, securities_fnm, liabilities_fnm, cars_fnm, house_fnm, schufa_fnm]:
+            if os.path.exists(fnm):
+                os.remove(fnm)
+
+    FIELDNAMES = cfg_get(cfg, "schema.base_fieldnames", None) or cfg_require(cfg, "fieldnames")
     
-    for fnm in [base_fnm, securities_fnm, liabilities_fnm, cars_fnm, house_fnm, schufa_fnm]:
-        if os.path.exists(fnm):
-            os.remove(fnm)
+    car_cfg = cfg.get("car", {})
+    car_fieldnames = car_cfg.get("fieldnames", [])
+    house_cfg = cfg.get("house", {})
+    house_fieldnames = house_cfg.get("fieldnames", [])
 
-    FIELDNAMES = [
-        "id",
-        "name",
-        "surname",
-        "birth_name",
-        "gender",
-        "birthdate",
-        "birthplace",
-        "street",
-        "housenumber",
-        "city",
-        "zip_code",
-        "country",
-        "citizenship",
-        "tax_id",
-        "is_pensioner",
-        "job_type",
-        "employment_status",
-        "job",
-        "employer",
-        "employed_since",
-        "fixed_term_employment",
-        "fixed_term_employment_to",
-        "probationary_period_end",
-        "marital_status",
-        "marital_property_regime",
-        "married_since",
-        "n_cars",
-        "income_currency",
-        "income_work",
-        "income_rent",
-        "income_pension",
-        "income_capital",
-        "income_other",
-        "expenses_cost_of_living",
-        "expenses_loans_other",
-        "expenses_rent",
-        "expenses_car",
-        "expenses_other",
-        "debt_proceedings",
-        "securities",
-        "liabilities",
-        "risk",
-    ]
+    car_data_file = str(cfg_get(cfg, "paths.car_data_file", None) or car_cfg.get("data_file", "car_data_de.json"))
+    car_data_path = Path(car_data_file)
+    with open(car_data_path, "r", encoding="utf-8") as f:
+        car_data = json.load(f)
 
-    with open(base_fnm, "w", newline="", encoding="utf-8") as csvfile:
-        w = csv.DictWriter(csvfile, fieldnames=FIELDNAMES)
-        w.writeheader()
-
-    print(f"\nGenerating {n_samples} synthetic German bank records...")
+    print(f"\nGenerating {n_samples:,} synthetic German bank records...")
     start_time = time.time()
 
-    for applicant_id in range(1, n_samples + 1):
-        row = {k: None for k in FIELDNAMES}
-        row["income_currency"] = "EUR"
-        row["income_other"] = 0
-        row["expenses_other"] = 0
+    default_country = cfg_require(cfg, "defaults.country")
+    default_income_currency = cfg_require(cfg, "defaults.income_currency")
+    default_income_other = cfg_require(cfg, "defaults.income_other")
+    default_expenses_other = cfg_require(cfg, "defaults.expenses_other")
 
-        # Demographics
-        row["id"] = applicant_id
-        row["gender"] = generator.gen_gender()
-        age = generator.gen_age()
-        row["birthdate"] = generator.gen_date_of_birth(age)
+    house_trigger_types = (
+        cfg_get(cfg, "loan.house_trigger_types", None)
+        or cfg_get(cfg, "loan_types_trigger_house", None)
+        or []
+    )
+    if not isinstance(house_trigger_types, list):
+        raise ValueError("Config key loan.house_trigger_types (or loan_types_trigger_house) must be a list")
 
-        is_pensioneer = generator.gen_is_pensioneer(row["birthdate"])
-        row["is_pensioner"] = bool(is_pensioneer)
+    progress_every = int(cfg_get(cfg, "logging.progress_every", 1000))
+    loan_type_fallback = cfg_get(cfg, "defaults.loan_type_fallback", "others")
 
-
-        marital_status, married_since, regime = generator.gen_marital_status(row["birthdate"])
-        row["marital_status"] = marital_status
-        row["married_since"] = married_since
-        row["marital_property_regime"] = regime
-
-        first_name, surname, birth_name = generator.gen_names(row["gender"], marital_status)
-        row["name"] = first_name
-        row["surname"] = surname
-        row["birth_name"] = birth_name
-
-        row["citizenship"] = generator.gen_citizenship()
-        row["birthplace"] = generator.gen_place_of_birth(row["citizenship"])
-
-        street, house_no, zipcode, city = generator.gen_address()
-        row["street"] = street
-        row["housenumber"] = house_no
-        row["zip_code"] = zipcode
-        row["city"] = city
-        row["country"] = "Deutschland"
-        row["tax_id"] = generator.gen_tax_id()
-
-        # Employment
-        employment_status = generator.gen_employment_status(age, is_pensioneer)
-        row["employment_status"] = employment_status
-        row["job_type"] = map_employment_to_job_type(employment_status)
-        row["job"] = generator.gen_job(employment_status)
-        row["employer"] = generator.gen_employer(employment_status)
-
-        employed_since, fixed_term, end_of_contract, probation_end = generator.gen_job_dates(employment_status, row["birthdate"])
-
+    batch_size = 1000
+    
+    with BatchedCSVWriter(base_fnm, FIELDNAMES, batch_size=batch_size) as main_writer, \
+         BatchedCSVWriter(cars_fnm, car_fieldnames, batch_size=batch_size) as car_writer, \
+         BatchedCSVWriter(house_fnm, house_fieldnames, batch_size=batch_size) as house_writer:
         
-        if employed_since is None and employment_status not in ["unemployed", "not_employed", "pensionaire"]:
-            employment_status = "not_employed"
+        for applicant_id in range(1, n_samples + 1):
+            row = {k: None for k in FIELDNAMES}
+
+            row["income_currency"] = default_income_currency
+            row["income_other"] = float(default_income_other)
+            row["expenses_other"] = float(default_expenses_other)
+
+            row["id"] = applicant_id
+            row["gender"] = generator.gen_gender()
+
+            age = generator.gen_age()
+            row["birthdate"] = generator.gen_date_of_birth(age)
+            
+            age = generator._clamp_age(generator._age_on(row["birthdate"], stats_manager.today))
+            row["age"] = age 
+
+            is_pensioneer = generator.gen_is_pensioneer(age)
+            row["is_pensioner"] = bool(is_pensioneer)
+
+            marital_status, married_since, regime = generator.gen_marital_status(row["birthdate"])
+            row["marital_status"] = marital_status
+            row["married_since"] = married_since
+            row["marital_property_regime"] = regime
+
+            first_name, surname, birth_name = generator.gen_names(row["gender"], marital_status)
+            row["name"] = first_name
+            row["surname"] = surname
+            row["birth_name"] = birth_name
+
+            row["citizenship"] = generator.gen_citizenship()
+            row["birthplace"] = generator.gen_place_of_birth(row["citizenship"])
+
+            street, house_no, zipcode, city = generator.gen_address()
+            row["street"] = street
+            row["housenumber"] = house_no
+            row["zip_code"] = zipcode
+            row["city"] = city
+            row["country"] = default_country
+            row["tax_id"] = generator.gen_tax_id()
+
+            employment_status = generator.gen_employment_status(age, is_pensioneer)
             row["employment_status"] = employment_status
-            row["job_type"] = "other"
-            row["job"] = "unemployed"
-            row["employer"] = "None"
-            employed_since, fixed_term, end_of_contract, probation_end = (None, False, None, None)
+            row["job_type"] = map_employment_to_job_type(employment_status)
+            row["job"] = generator.gen_job(employment_status)
+            row["employer"] = generator.gen_employer(employment_status)
 
-        row["employed_since"] = employed_since
-        row["fixed_term_employment"] = fixed_term
-        row["fixed_term_employment_to"] = end_of_contract
-        row["probationary_period_end"] = probation_end
+            employed_since, fixed_term, end_of_contract, probation_end = generator.gen_job_dates(
+                employment_status, row["birthdate"]
+            )
 
-        # Income
-        row["income_work"] = generator.gen_income_from_employment(employment_status)
-        row["income_pension"] = generator.gen_income_from_pension(is_pensioneer)
-        row["income_rent"] = generator.gen_income_from_rent()
-        row["income_capital"] = generator.gen_income_from_capital_gains()
+            if employed_since is None and employment_status not in ["unemployed", "not_employed", "pensionaire"]:
+                employment_status = "not_employed"
+                row["employment_status"] = employment_status
+                row["job_type"] = "other"
+                row["job"] = "unemployed"
+                row["employer"] = "None"
+                employed_since, fixed_term, end_of_contract, probation_end = (None, False, None, None)
 
-        total_income = (
-            float(row["income_work"]) +
-            float(row["income_pension"]) +
-            float(row["income_rent"]) +
-            float(row["income_capital"]) +
-            float(row["income_other"])
-        )
+            row["employed_since"] = employed_since
+            row["fixed_term_employment"] = fixed_term
+            row["fixed_term_employment_to"] = end_of_contract
+            row["probationary_period_end"] = probation_end
 
-        # Expenses
-        row["expenses_cost_of_living"] = generator.gen_expenses_cost_of_living(total_income)
-        row["n_cars"] = generator.gen_n_cars()
-        row["expenses_car"] = generator.gen_expenses_cars(int(row["n_cars"]))
+            row["income_work"] = generator.gen_income_from_employment(employment_status)
+            row["income_pension"] = generator.gen_income_from_pension(is_pensioneer)
+            row["income_rent"] = generator.gen_income_from_rent()
+            row["income_capital"] = generator.gen_income_from_capital_gains()
 
-        # Vehicles
-        car_risks = []
-        if row["n_cars"] and int(row["n_cars"]) > 0:
-            for car_idx in range(1, int(row["n_cars"]) + 1):
-                car_risks.append(gen_applicant_car_data(applicant_id, cars_fnm, car_index=car_idx))
-        risk_car_assets = max(car_risks) if car_risks else 0
+            total_income = (
+                float(row["income_work"])
+                + float(row["income_pension"])
+                + float(row["income_rent"])
+                + float(row["income_capital"])
+                + float(row["income_other"])
+            )
 
-        row["expenses_rent"] = generator.gen_expenses_for_rent()
-        row["expenses_loans_other"] = generator.gen_expenses_loans()
+            row["expenses_cost_of_living"] = generator.gen_expenses_cost_of_living(total_income)
+            row["n_cars"] = generator.gen_n_cars()
+            row["expenses_car"] = generator.gen_expenses_cars(int(row["n_cars"]))
 
-        # Assets & Liabilities
-        row["debt_proceedings"] = generator.gen_debt_proceedings()
-        n_securities, securities_value = generator.gen_number_of_securities(applicant_id, securities_fnm, 0, 10)
-        row["securities"] = n_securities
+            car_risks = []
+            if row["n_cars"] and int(row["n_cars"]) > 0:
+                for car_idx in range(1, int(row["n_cars"]) + 1):
+                    car_row_data = gen_car_data_from_config(car_data, car_cfg)
+                
+                    risk_cfg = car_cfg.get("risk_model", {})
+                    risk_score = compute_risk_score_from_config(car_row_data, risk_cfg)
+                    
+                    car_row = {
+                        "applicant_id": applicant_id,
+                        "car_id": f"{applicant_id}-CAR{car_idx:02d}",
+                        "risk_score": risk_score,
+                        **car_row_data
+                    }
+                    
+                    car_writer.add(car_row)
+                    car_risks.append(risk_score)
+                    
+            risk_car_assets = max(car_risks) if car_risks else 0
 
-        n_liabilities, liabilities_value = generator.gen_number_of_liabilities(applicant_id, liabilities_fnm, 0, 5)
-        row["liabilities"] = n_liabilities
+            row["expenses_rent"] = generator.gen_expenses_for_rent()
+            row["expenses_loans_other"] = generator.gen_expenses_loans()
+            row["debt_proceedings"] = generator.gen_debt_proceedings()
 
-        
-        loan_type_dist = stats_manager.get_stat("loan_applications", "loan_type_distribution")
-        loan_type = stats_manager.sample_from_distribution(loan_type_dist) if loan_type_dist else "others"
+            n_securities, securities_value = generator.gen_number_of_securities(applicant_id, securities_fnm)
+            row["securities"] = n_securities
 
-        risk_house = 0
-        if loan_type in ["house", "both"]:
-            risk_house = gen_applicant_house_data(applicant_id, house_fnm)
+            n_liabilities, liabilities_value = generator.gen_number_of_liabilities(applicant_id, liabilities_fnm)
+            row["liabilities"] = n_liabilities
 
-        # SCHUFA
-        risk_schufa = generator.gen_schufa_score(applicant_id, schufa_fnm, row)
+            loan_type_dist = stats_manager.get_stat("loan_applications", "loan_type_distribution")
+            loan_type = stats_manager.sample_from_distribution(loan_type_dist) if loan_type_dist else loan_type_fallback
 
-        # Overall risk
-        row["risk"] = generator.gen_risk(row, securities_value, liabilities_value, risk_car_assets, risk_house, risk_schufa)
+            risk_house = 0
+            if loan_type in house_trigger_types:
+                risk_house = gen_applicant_house_data(applicant_id, house_fnm)
 
-        
-        with open(base_fnm, "a", newline="", encoding="utf-8") as csvfile:
-            w = csv.DictWriter(csvfile, fieldnames=FIELDNAMES)
-            w.writerow(row)
+            risk_schufa = generator.gen_schufa_score(applicant_id, schufa_fnm, row)
 
-        if applicant_id % 1000 == 0:
-            print(f"  Generated {applicant_id}/{n_samples} records...")
+            row["risk"] = generator.gen_risk(
+                row, securities_value, liabilities_value, risk_car_assets, risk_house, risk_schufa
+            )
 
+            main_writer.add(row)
+
+            if progress_every > 0 and applicant_id % progress_every == 0:
+                print(f"  Generated {applicant_id:,}/{n_samples:,} records... ")                  
     duration = time.time() - start_time
+    rate = n_samples / duration
+    
     print(f"\n✓ Generation complete!")
     print(f"  Time: {duration:.2f} seconds")
-    print(f"  Rate: {n_samples/duration:.0f} records/second")
+    print(f"  Rate: {rate:.0f} records/second")
     print(f"\nOutput files:")
     print(f"  Main: {base_fnm}")
     print(f"  Securities: {securities_fnm}")
@@ -221,6 +316,5 @@ def main(n_samples: int = 1000, data_path: str = "data/synthetic/"):
     print(f"  SCHUFA: {schufa_fnm}")
     print("=" * 80)
 
-
 if __name__ == "__main__":
-    main(n_samples=100000, data_path="data/synthetic/")
+    main(n_samples=None, config_file="synth_config.json")

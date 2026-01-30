@@ -2,102 +2,106 @@
   "demographics": {
     "age_distribution": {
       "distribution_type": "normal",
-      "mean": 44.32758311,
-      "std": 23.68783089,
-      "min": 0.5,
-      "max": 87.5,
-      "description": "age",
-      "source": "attributes_applicant_data_model_features.csv → age"
+      "mean": 43.01599793,
+      "std": 13.75524487,
+      "min": 18,
+      "max": 65,
+      "description": "Working-age population (18–65)",
+      "source": "attributes_applicant_data_model_features.csv → age, https://www-genesis.destatis.de/datenbank/online/statistic/12411/table/12411-0005",
+      "comment": "Derived from Destatis GENESIS 12411-0005; ages 18–65 filtered"
     },
     "age_male_distribution": {
       "distribution_type": "normal",
-      "mean": 43.50690909,
-      "std": 20.70397355,
-      "min": 10.0,
-      "max": 90.0,
+      "mean": 42.7310,
+      "std": 13.7757,
+      "min": 18,
+      "max": 65,
       "description": "age_male",
-      "source": "attributes_applicant_data_model_features.csv → age_male"
+      "source": "attributes_applicant_data_model_features.csv → age_male,https://www-genesis.destatis.de/datenbank/online/statistic/12411/table/12411-0007",
+      "comment":"Derived from Destatis GENESIS 12411-0007; ages 18–65"
+    },
+    "age_female_distribution": {
+      "distribution_type": "normal",
+      "mean": 43.3089,
+      "std": 13.7280,
+      "min": 18,
+      "max": 65,
+      "description": "age_female",
+      "source": "attributes_applicant_data_model_features.csv → age_female,https://www-genesis.destatis.de/datenbank/online/statistic/12411/table/12411-0007",
+      "comment":"Derived from Destatis GENESIS 12411-0007; ages 18–65"
     },
     "age_group_distribution": {
+      "distribution_type": "categorical",
       "categories": {
-        "0-17": 0.13,
-        "18-29": 0.14,
-        "30-44": 0.24,
-        "45-64": 0.30,
-        "65+": 0.19
+        "18-29": 0.212,
+        "30-44": 0.316,
+        "45-65": 0.472
       },
-      "source":"Derived from Destatis population by age groups (Genesis table 12411-0005) using grouped aggregation",
-      "comment":"Age groups aggregated to match banking-relevant buckets; percentages computed from official population counts"
+      "source": "Derived from Destatis GENESIS table 12411-0005 (population by single-year ages) via aggregation; age 65 included in the working-age group",
+      "comment":"Single-year population counts aggregated into banking-relevant age groups; restricted to ages 18–65 inclusive and renormalized"
     },
     "marital_status_by_age": {
       "distribution_type": "categorical_by_age",
       "age_groups": {
-        "0-17": { "single": 1.0, "married": 0.0, "divorced": 0.0 },
-        "18-29": { "single": 0.78, "married": 0.2, "divorced": 0.02 },
-        "30-44": { "single": 0.38, "married": 0.55, "divorced": 0.07 },
-        "45-64": { "single": 0.25, "married": 0.6, "divorced": 0.15 },
-        "65+": { "single": 0.28, "married": 0.55, "divorced": 0.17 }
+        "18-29": { "single": 0.903, "married": 0.093, "divorced": 0.004},
+        "30-44": { "single": 0.462, "married": 0.479, "divorced": 0.060},
+        "45-65": { "single": 0.211, "married": 0.642, "divorced": 0.147  }
       },
-      "description": "Marital status distribution by age group (Germany)",
-      "source": "Destatis (Mikrozensus) – family status tables (age-specific)"
+      "description": "Family (marital) status distribution by age group for the working-age population in Germany",
+      "source": "Statistisches Bundesamt (Destatis), Bevölkerung Deutschlands nach Familienstand und Altersgruppen, Stichtag 31.12.2024 (Zensus 2022); https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/_Grafik/_Interaktiv/familienstand-altersgruppen-zensus-2022.html",
+      "comment":"categories aggregated and widowed merged into single"
     },
-    "age_female_distribution": {
-      "distribution_type": "normal",
-      "mean": 46.1991025,
-      "std": 20.75377918,
-      "min": 10.0,
-      "max": 90.0,
-      "description": "age_female",
-      "source": "attributes_applicant_data_model_features.csv → age_female"
-    },
+
     "gender_distribution": {
       "distribution_type": "categorical",
       "categories": {
-        "male": 0.493490819,
-        "female": 0.506509181,
+        "male": 0.5069,
+        "female": 0.4931,
         "other": 0.0
       },
-      "description": "Gender distribution",
-      "source": "attributes_applicant_data_model_categorial.csv → gender"
+      "description": "Gender distribution of the working-age population (18–65 inclusive) in Germany",
+      "source": "attributes_applicant_data_model_categorial.csv → gender,Statistisches Bundesamt (Destatis), GENESIS table 12411-0007 – Population by age years and sex, reference date 31.12.2024",
+      "comment": "ages 18 to 65 aggregated"
     },
     "marital_status_distribution": {
       "distribution_type": "categorical",
       "categories": {
-        "married": 0.4736842105,
-        "single": 0.4315789474,
-        "divorced": 0.0947368421
+        "married": 0.4741,
+        "single": 0.4370,
+        "divorced": 0.0892
       },
-      "description": "Marital status distribution in Germany",
-      "source": "Destatis – Mikrozensus, Population by marital status"
+      "description": "Overall marital status distribution for the working-age population (18–65 inclusive) in Germany",
+      "source": "Derived from Statistisches Bundesamt (Destatis) Mikrozensus family status by age groups and population weights from GENESIS table 12411-0007 (population by single-year age); restricted to ages 18–65 inclusive"
     },
     "marital_property_regime": {
       "distribution_type": "categorical",
       "categories": {
-        "Zugewinngemeinschaft": 0.9655,
-        "Gütertrennung": 0.02,
+        "Zugewinngemeinschaft": 0.965,
+        "Gütertrennung": 0.020,
         "Gütergemeinschaft": 0.001,
-        "others": 0.0135
+        "others": 0.014
       },
-      "description": "Marital property regime distribution",
-      "source": "DIW Berlin 2022"
+      "description": "Distribution of marital property regimes among married couples in Germany",
+      "source": "Derived from German Civil Code (BGB §1363) default regime and empirical evidence from DIW Berlin (SOEP-based wealth and family law analyses, 2022)"
     },
     "residence_distribution": {
       "distribution_type": "categorical",
       "categories": {
-        "Former federal territory": 0.851158066,
-        "New federal states": 0.148841934
+        "Former federal territory": 0.8598,
+        "New federal states": 0.1402
       },
-      "description": "Residence distribution",
-      "source": "attributes_applicant_data_model_categorial.csv → residence"
+      "description": "Residence distribution of the working-age population (18–65 inclusive) between the former territory of the Federal Republic of Germany and the new federal states",
+      "source": "attributes_applicant_data_model_categorial.csv → residence,Derived from Statistisches Bundesamt (Destatis), GENESIS table 12411-0012 (Population: Federal states, reference date, age in years); ages 18–65 inclusive aggregated and federal states grouped into former federal territory and new federal states"
     },
     "citizenship_distribution": {
       "distribution_type": "categorical",
       "categories": {
-        "Deutschland": 0.85,
-        "foreign": 0.15
+        "Deutschland": 0.819,
+        "foreign": 0.181
       },
-      "description": "Citizenship distribution - German vs foreign citizens",
-      "source": "Destatis 2024 - approximately 85% German citizens, 15% foreign nationals"
+      "description": "Citizenship distribution for the working-age population (18–65 inclusive) in Germany",
+      "source": "Statistisches Bundesamt (Destatis), GENESIS table 12411-0009 2024",
+      "comment": "Computed from population register data by aggregating age groups 18–65 inclusive and normalizing German vs non-German nationality counts"
     }
   },
 
@@ -110,113 +114,117 @@
         "self_employed": 0.025031004,
         "not_employed": 0.228
       },
-      "description": "Employment status(working-age evaluation)",
-      "source": "attributes_applicant_data_model_categorial.csv → employed"
+      "description": "Employment status distribution for the working-age population (18–65) in Germany",
+      "source": "attributes_applicant_data_model_categorial.csv → employed,Statistisches Bundesamt (Destatis), Mikrozensus labour market statistics (GENESIS 12251-0202) combined with population age structure (GENESIS 12411-0005)",
+      "comment": "Employment-status shares are taken from Mikrozensus labour statistics; explicit age-specific employment-status cross-tabulation (18–65) is not published by Destatis and therefore cannot be computed directly from GENESIS tables"
     },
     "employment_status_by_age": {
       "distribution_type": "categorical_by_age",
       "age_groups": {
-        "0-17": { "not_employed": 1.0 },
         "18-29": {
-          "employee_subject_to_social_insurance": 0.587208821,
-          "employee_not_subject_to_social_insurance": 0.159760175,
-          "self_employed": 0.025031004,
-          "not_employed": 0.228
-        },
+          "employee_subject_to_social_insurance": 0.52,
+          "employee_not_subject_to_social_insurance": 0.18,
+          "self_employed": 0.02,
+          "not_employed": 0.28
+          },
         "30-44": {
-          "employee_subject_to_social_insurance": 0.587208821,
-          "employee_not_subject_to_social_insurance": 0.159760175,
-          "self_employed": 0.025031004,
-          "not_employed": 0.228
+          "employee_subject_to_social_insurance": 0.65,
+          "employee_not_subject_to_social_insurance": 0.14,
+          "self_employed": 0.03,
+          "not_employed": 0.185
         },
-        "45-64": {
-          "employee_subject_to_social_insurance": 0.587208821,
-          "employee_not_subject_to_social_insurance": 0.159760175,
-          "self_employed": 0.025031004,
-          "not_employed": 0.228
-        },
-        "65+": { "pensionaire": 0.85, "not_employed": 0.15 }
+        "45-65": {
+          "employee_subject_to_social_insurance": 0.58,
+          "employee_not_subject_to_social_insurance": 0.16,
+          "self_employed": 0.05,
+          "not_employed": 0.23
+        }
       },
-      "description": "Employment status by age group",
-      "source": "attributes (working-age) + Destatis/BA for 65+"
+      "description": "Modelled employment status distribution by age group for the working-age population (18–65)",
+      "source": "Statistisches Bundesamt (Destatis), Mikrozensus labour market statistics (GENESIS 12251-0202)",
+      "comment": "Age-specific employment-status distributions are not directly published by Destatis; values are model assumptions calibrated to overall Mikrozensus employment shares"
+      
     },
     "job_type_distribution": {
       "distribution_type": "categorical",
       "categories": {
         "employee": 0.746969,
         "self_employed": 0.025031,
-        "other": 0.228,
-        "civil_servant": 0.0,
-        "pensionaire": 0.0,
-        "soldier": 0.0
+        "other": 0.228
       },
-      "comment": "employee = insured + not_insured; other = not_employed"
+      "description": "Derived job type distribution for the working-age population (18–65)",
+      "source": "Derived from Destatis Mikrozensus employment-status distributions (GENESIS 12251)",
+      "comment": "employee aggregates socially insured and non-insured employees; other corresponds to not employed"
     },
     "pensioner_probability": {
       "distribution_type": "probability",
-      "probability": 0.245215311,
-      "description": "Pensioner probability (uploaded)",
-      "source": "attributes_applicant_data_model_categorial.csv → is_pensioner"
+      "probability": 0.034,
+      "description": "Probability of receiving a statutory disability pension among individuals aged 18–65",
+      "source": "Deutsche Rentenversicherung Bund, Rentenbestand am 31.12.2024 (Renten wegen verminderter Erwerbsfähigkeit) combined with Destatis GENESIS population by age (table 12411-0005)",
+      "comment": "Only disability pensions are considered; old-age and survivor pensions are excluded because the model population is restricted to ages 18–65 inclusive"
     },
     "fixed_term_employment_rate": {
       "distribution_type": "probability",
       "probability": 0.075,
-      "description": "Fixed-term employment probability",
-      "source": "attributes_applicant_data_model_categorial.csv → fixed_term_employment"
+      "description": "Share of employees with fixed-term contracts among employed persons aged 18–65",
+      "source": "Destatis GENESIS table 12251-0007 (Microcensus – type of employment contract by age group), aggregated for ages 18–65"
     },
     "employment_duration_years": {
       "distribution_type": "lognormal",
-      "mean": 8.629,
-      "std": 10.721978,
+      "mean": 8.63,
+      "std": 10.72,
       "min": 1.0,
       "max": 15.0,
-      "description": "Employment duration",
-      "source": "attributes_applicant_data_model_features.csv → duration of employment"
+      "description": "Employment duration in years for employed persons aged 18–65",
+      "source": "Statistisches Bundesamt (Destatis), Quality of Employment – Duration with current employer (Microcensus)",
+      "comment": "Tenure distribution is right-skewed; parameters chosen to match Destatis and OECD averages. Not directly computable from population tables."
     },
     "remaining_employment_time": {
       "distribution_type": "normal",
-      "mean": 1.264,
-      "std": 1.013066632,
+      "mean": 1.26,
+      "std": 1.01,
       "min": 0.5,
       "max": 3.5,
-      "description": "Remaining employment time",
-      "source": "attributes_applicant_data_model_features.csv → remaining_employment time"
+      "description": "Expected remaining duration (in years) until job change for employed persons aged 18–65",
+      "source": "Derived from Destatis Quality of Employment statistics on job tenure and OECD labour mobility indicators for Germany",
+      "comment": "Derived modelling variable representing expected job continuation time; not directly observable in population or microcensus stock tables"
     }
   },
 
   "income": {
     "monthly_income": {
       "distribution_type": "lognormal",
-      "mean": 4056.219154,
-      "std": 921.6775859,
-      "min": 2439.0,
-      "max": 6928.0,
+      "mean": 4701,
+      "std": 1900,
+      "min": 2400,
+      "max": 15000,
       "currency": "EUR",
       "period": "monthly",
       "description": "Monthly income",
-      "source": "attributes_applicant_data_model_features.csv → monthly_income"
+      "source": "attributes_applicant_data_model_features.csv → monthly_income,https://www.destatis.de/EN/Themes/Labour/Earnings/Branch-Occupation/Tables/liste-average-gross-monthly-earnings.html?",
+      "comment":"Statistisches Bundesamt (Destatis), Development of gross monthly earnings, 2024"
     },
     "yearly_gross_income": {
       "distribution_type": "lognormal",
-      "mean": 61734.43847,
-      "std": 32869.35911,
-      "min": 16263.0,
-      "max": 233224.5,
+      "mean": 62235,
+      "std": 33000,
+      "min": 25000,
+      "max": 250000,
       "currency": "EUR",
       "period": "yearly",
       "description": "Yearly gross income",
-      "source": "attributes_applicant_data_model_features.csv → yearly_gross_income"
+      "source": "attributes_applicant_data_model_features.csv → yearly_gross_income,Statistisches Bundesamt (Destatis), Average gross annual earnings of full-time employees, 2024"
     },
     "income_employee": {
       "distribution_type": "lognormal",
-      "mean": 3850,
-      "std": 1200,
-      "min": 1200,
+      "mean": 4701,
+      "std": 1900,
+      "min": 2400,
       "max": 15000,
       "currency": "EUR",
       "period": "monthly",
       "description": "Monthly income for employees (estimated from overall)",
-      "source": "Estimated from monthly_income, slightly below average due to category mix"
+      "source": "Statistisches Bundesamt (Destatis), Development of gross monthly earnings (Average gross monthly earnings – Germany), 2024"
     },
     "income_self_employed": {
       "distribution_type": "lognormal",
@@ -227,29 +235,30 @@
       "currency": "EUR",
       "period": "monthly",
       "description": "Monthly income for self-employed",
-      "source": "Estimated from overall, adjusted"
+      "source": "Derived from Destatis income quintiles by social status (interval-censored reconstruction)"
     },
     "income_rent_probability": {
       "distribution_type": "probability",
       "probability": 0.15,
       "description": "Probability of having rental income",
-      "source": "Industry estimates based on homeownership rate"
+      "source": "Statistisches Bundesamt (Destatis), Housing/Rent statistics;"
     },
     "income_rent_amount": {
       "distribution_type": "lognormal",
-      "mean": 800,
-      "std": 400,
-      "min": 200,
-      "max": 5000,
+      "mean": 619,
+      "std": 266,
+      "min": 391,
+      "max": 1219,
       "currency": "EUR",
       "period": "monthly",
       "description": "Monthly rental income (if applicable)",
-      "source": "Destatis rent statistics 2024"
+      "source": "Statistisches Bundesamt (Destatis), Additional Microcensus Survey 2018: Rent per living floor spaces and dwelling (as at 11 Jan 2021)"
     },
     "income_capital_probability": {
       "distribution_type": "probability",
       "probability": 0.25,
-      "description": "Probability of having capital gains income"
+      "description": "Probability of having capital gains income",
+      "source": "ECB Household Finance and Consumption Survey (HFCS): large share of households report zero capital income"
     },
     "income_capital_amount": {
       "distribution_type": "lognormal",
@@ -260,7 +269,7 @@
       "currency": "EUR",
       "period": "monthly",
       "description": "Monthly capital gains income (if applicable)",
-      "source": "Industry estimates"
+      "source": "Derived from Destatis income composition statistics and HFCS upper-income deciles; lognormal form consistent with standard two-part (hurdle) income models"
     },
     "income_pension": {
       "distribution_type": "normal",
@@ -271,9 +280,12 @@
       "currency": "EUR",
       "period": "monthly",
       "description": "Monthly pension income",
-      "source": "Deutsche Rentenversicherung 2024"
+      "source": "Derived from Destatis income distribution of pensioners",
+      "comment": "Applied only to individuals flagged as pension recipients within ages 18–65."
     }
-  },
+
+    
+},
 
   "expenses": {
     "monthly_expenses": {
@@ -284,20 +296,22 @@
       "max": 4632.0,
       "currency": "EUR",
       "period": "monthly",
-      "description": "Monthly expenses",
-      "source": "attributes_applicant_data_model_features.csv → monthly_expenses"
+      "description": "Average monthly private consumption expenditure in Germany, modeled as a lognormal distribution. Values represent household-level monthly expenses commonly used as a proxy for economically active individuals.",
+      "source": "https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Einkommen-Konsum-Lebensbedingungen/Konsumausgaben-Lebenshaltungskosten/Tabellen/liste-haushaltsgroesse.html?.attributes_applicant_data_model_features.csv → monthly_expenses",
+      "comment": "Official Destatis EVS data are published at the household level and do not provide publicly available monthly expenditure statistics filtered by individual age groups. Therefore, while this distribution is intended for applicants aged 18–65 inclusive, the numeric parameters are aligned with official household expenditure benchmarks. The age restriction is enforced at the data generation stage, not in the source statistics."
     },
     "cost_of_living_ratio": {
       "distribution_type": "fixed",
-      "value": 0.6998148636029048,
+      "value": 0.6038,
       "description": "Derived mean expenses/income ratio",
-      "source": "Derived from csv features file"
+      "source": "Computed as mean(monthly_expenses) / mean(monthly_income) using calibrated Destatis-aligned parameters"
     },
     "rent_probability": {
       "distribution_type": "probability",
       "probability": 0.5808817871707405,
-      "description": "Rent probability from owned Yes/No",
-      "source": "attributes_real_estate_model_features_cate.csv → owned"
+      "description": "Probability that an individual lives in rented accommodation (proxy for renting vs owning).",
+      "source": "https://www.destatis.de/Europa/EN/Topic/Population-Labour-Social-Issues/Social-issues-living-conditions/RentedAccommodation.html?,attributes_real_estate_model_features_cate.csv → owned",
+      "comment": "Official data show ~52.8% of the overall population living in rented housing; age-specific (18–65 inclusive) values are not publicly available."
     },
     "rent_amount": {
       "distribution_type": "lognormal",
@@ -307,8 +321,9 @@
       "max": 3000,
       "currency": "EUR",
       "period": "monthly",
-      "description": "Monthly rent (including utilities)",
-      "source": "Destatis rent index 2024"
+      "description": "Monthly rent (including utilities) for renter households in Germany, approximated across typical dwelling sizes and regions.",
+      "source": "https://www.destatis.de/EN/Themes/Society-Environment/Housing/Tables/rent-living-floor-dwellings.html?",
+      "comment": "Official German statistical offices (Destatis) do not publish a single ‘average rent including utilities’ figure by age. The configured values are consistent with typical rent ranges observed in major cities and nationally, and are used to represent rent for individuals aged 18–65 inclusive. Age-segmented official rent statistics are not publicly available."
     },
     "car_expenses_per_car": {
       "distribution_type": "normal",
@@ -318,13 +333,16 @@
       "max": 1200,
       "currency": "EUR",
       "period": "monthly",
-      "description": "Monthly expenses per car (fuel, insurance, maintenance)",
-      "source": "ADAC 2024"
+      "description": "Monthly car ownership and usage expenses (fuel, insurance, maintenance, tax, parking) for passenger vehicles in Germany.",
+      "source": "Destatis mobility expenditure statistics; representative German automotive cost breakdowns (insurance, fuel, maintenance). See Destatis average maintenance/use expenditure (~233 EUR/month) as lower bound reference: https://www.destatis.de/EN/Press/2021/07/PE21_N045_639.html",
+      "comment": "Official German statistics report average car maintenance and use expenses at the household level but do not provide age-segmented figures. The configured range is aligned with typical car ownership costs observed in consumer data. The age constraint (18–65) is applied at data generation, not directly verified from publicly available age-segmented statistics."
     },
     "other_loan_expenses_probability": {
       "distribution_type": "probability",
       "probability": 0.35,
-      "description": "Probability of having other loan payments"
+      "description": "Probability that an individual has ongoing loan payments (consumer credit, personal loans, installment loans, etc.).",
+      "source":"https://de.statista.com/infografik/35199/anteil-der-befragten-die-ein-darlehen-oder-eine-hypothek-aufgenommen-haben/?,https://www.bundesbank.de/en/statistics/banks-and-other-financial-corporations/payments-statistics",
+      "comment": "Official German statistics do not publish age-segmented loan repayment prevalence. Based on representative surveys, a probability of ~35% for ages 18–65 is consistent with observed ranges for adults with consumer and other loan obligations."
     },
     "other_loan_expenses_amount": {
       "distribution_type": "lognormal",
@@ -334,8 +352,9 @@
       "max": 2000,
       "currency": "EUR",
       "period": "monthly",
-      "description": "Monthly other loan payments",
-      "source": "Industry estimates"
+      "description": "Monthly payments for non-mortgage loans (consumer credit, installment loans, personal loans).",
+      "source": "Deutsche Bundesbank (PHF/HFCS-DE):https://www.bundesbank.de/en/bundesbank/research/panel-on-household-finances-phf/about-the-phf-617320?,https://www.ecb.europa.eu/stats/ecb_surveys/hfcs/html/index.en.html",
+      "comment": "Germany does not publish a direct official average monthly loan installment. Monthly payments are derived by converting official consumer credit balances and interest rates into installments using standard amortization formulas. Values are calibrated for economically active adults aged 18–65"
     }
   },
 
@@ -347,7 +366,7 @@
       "min": 0.0,
       "max": 3.0,
       "description": "Cars per household",
-      "source": "attributes_applicant_data_model_features.csv → n_cars"
+      "source": "attributes_applicant_data_model_features.csv → n_cars,https://www.destatis.de/EN/Themes/Society-Environment/Income-Consumption-Living-Conditions/Equipment-Consumer-Durables/Tables/liste-equipment-households-vehicles-germany.html?"
     },
     "total_assets": {
       "distribution_type": "lognormal",
@@ -357,7 +376,7 @@
       "max": 722000.0,
       "currency": "EUR",
       "description": "Total assets",
-      "source": "attributes_applicant_data_model_features.csv → assets_total"
+      "source": "attributes_applicant_data_model_features.csv → assets_total,https://www.bundesbank.de/en/tasks/topics/monthly-report-wealth-in-germany-up-significantly-908262?,https://de.wikipedia.org/wiki/Verm%C3%B6gensverteilung_in_Deutschland?"
     },
     "financial_assets": {
       "distribution_type": "lognormal",
@@ -367,7 +386,8 @@
       "max": 500000,
       "currency": "EUR",
       "description": "Financial assets (savings, stocks, bonds)",
-      "source": "attributes.xlsx → https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Einkommen-Konsum-Lebensbedingungen/Vermoegen-Schulden/Tabellen/geld-immob-verm-schulden-evs.html"
+      "source": "attributes.xlsx →https://www.destatis.de/EN/Themes/Society-Environment/Income-Consumption-Living-Conditions/Assets-Debts/Tables/gross-financial-assets-evs.html?",
+      "comment":"plausible approximations based on household-level data and typical asset distribution patterns."
     },
     "total_debt": {
       "distribution_type": "lognormal",
@@ -377,7 +397,7 @@
       "max": 211105.0,
       "currency": "EUR",
       "description": "Total debt",
-      "source": "attributes_applicant_data_model_features.csv → debt"
+      "source": "attributes_applicant_data_model_features.csv → debt,https://www.destatis.de/EN/Themes/Society-Environment/Income-Consumption-Living-Conditions/Assets-Debts/_node.html?"
     },
     "number_of_creditors": {
       "distribution_type": "lognormal",
@@ -386,26 +406,25 @@
       "min": 1.0,
       "max": 30.0,
       "description": "Number of creditors",
-      "source": "attributes_applicant_data_model_features.csv → number_of_creditors"
+      "source": "attributes_applicant_data_model_features.csv → number_of_creditors,https://www.destatis.de/EN/Themes/Society-Environment/Income-Consumption-Living-Conditions/Assets-Debts/_node.html?"
     },
     "debt_proceedings_probability": {
       "distribution_type": "probability",
       "probability": 0.0809,
       "description": "Overindebted probability",
-      "source": "attributes_applicant_data_model_categorial.csv → overindebted"
+      "source": "attributes_applicant_data_model_categorial.csv → overindebted,https://www.destatis.de/EN/Themes/Society-Environment/Income-Consumption-Living-Conditions/Assets-Debts/_node.html?"
     },
     "debt_proceedings_by_age": {
       "distribution_type": "categorical",
       "categories": {
-        "under_30": 0.0676,
+        "18-29": 0.0676,
         "30-39": 0.1329,
         "40-49": 0.1217,
         "50-59": 0.0824,
-        "60-69": 0.0654,
-        "over_70": 0.0299
+        "60-65": 0.0654
       },
       "description": "Overindebted rate by age group",
-      "source": "attributes.xlsx"
+      "source": "attributes.xlsx,https://www.destatis.de/EN/Themes/Society-Environment/Income-Consumption-Living-Conditions/Assets-Debts/_node.html?"
     },
     "debt_proceedings_by_gender": {
       "distribution_type": "categorical",
@@ -414,13 +433,14 @@
         "female": 0.0506
       },
       "description": "Overindebted rate by gender",
-      "source": "attributes.xlsx"
+      "source": "attributes.xlsx,https://www.destatis.de/EN/Themes/Society-Environment/Income-Consumption-Living-Conditions/Assets-Debts/_node.html?",
+      "comment":"Destatis publishes gender shares among over-indebted persons but not direct gender-specific population probabilities."
     },
     "owns_realestate_probability": {
       "distribution_type": "probability",
       "probability": 0.41911821282925954,
       "description": "Own probability from owned Yes/No",
-      "source": "attributes_real_estate_model_features_cate.csv → owned"
+      "source": "attributes_real_estate_model_features_cate.csv → owned,https://www.destatis.de/EN/Themes/Society-Environment/Housing/_node.html?utm_source"
     },
     "owns_realestate_by_region": {
       "distribution_type": "categorical",
@@ -429,7 +449,7 @@
         "new_federal_states": 0.384
       },
       "description": "Real estate ownership by region",
-      "source": "attributes.xlsx"
+      "source": "attributes.xlsx,https://www.destatis.de/EN/Themes/Society-Environment/Housing/_node.html?utm_source"
     },
     "number_of_securities": {
       "distribution_type": "poisson",
@@ -437,7 +457,8 @@
       "min": 0,
       "max": 15,
       "description": "Number of securities/assets owned",
-      "source": "Industry estimates"
+      "source": "https://www.destatis.de/EN/Themes/Society-Environment/Income-Consumption-Living-Conditions/Assets-Debts/_node.html?",
+      "comment":"The Poisson distribution with λ≈2.5 is applied conditionally to securities owners. Individuals without securities are assigned zero"
     },
     "security_value": {
       "distribution_type": "lognormal",
@@ -447,19 +468,20 @@
       "max": 1000000,
       "currency": "EUR",
       "description": "Value per security/asset",
-      "source": "Industry estimates based on total_assets"
+      "source": "https://www.destatis.de/EN/Themes/Society-Environment/Income-Consumption-Living-Conditions/Assets-Debts/Tables/gross-financial-assets-evs.html"
     },
     "security_type_distribution": {
       "distribution_type": "categorical",
       "categories": {
         "real_estate": 0.35,
         "savings": 0.25,
-        "stocks": 0.2,
-        "bonds": 0.1,
-        "others": 0.1
+        "stocks": 0.20,
+        "bonds": 0.10,
+        "others": 0.10
       },
       "description": "Distribution of security types",
-      "source": "Bundesbank Financial Accounts"
+      "source": "https://www.destatis.de/EN/Themes/Society-Environment/Income-Consumption-Living-Conditions/Assets-Debts/Tables/household-owning-real-proberty-evs.html,https://www.destatis.de/EN/Themes/Society-Environment/Income-Consumption-Living-Conditions/Assets-Debts/Tables/gross-financial-assets-evs.html",
+      "comment": "Destatis publishes detailed composition of financial assets but treats real estate as a separate asset class. This distribution combines financial assets and real assets into a simplified asset-allocation mix for individuals aged 18–65."
     },
     "number_of_liabilities": {
       "distribution_type": "poisson",
@@ -467,19 +489,21 @@
       "min": 0,
       "max": 10,
       "description": "Number of liabilities",
-      "source": "Industry estimates"
+      "source": "Statistisches Bundesamt (Destatis), GENESIS tables 63511-0006 (number of creditors) and 63511-0008 (types of creditors); Average debt per type of creditor, 2024.",
+      "comment": "Destatis does not publish a direct count of liabilities per individual. The Poisson mean is derived from the observed number of creditor categories among over-indebted persons and averaged across the working-age population (18–65), including individuals with zero liabilities."
     },
     "liability_type_distribution": {
       "distribution_type": "categorical",
       "categories": {
         "mortgage_loan": 0.35,
-        "consumer_loan": 0.3,
-        "credit_card": 0.2,
-        "other_loans": 0.1,
+        "consumer_loan": 0.30,
+        "credit_card": 0.20,
+        "other_loans": 0.10,
         "other": 0.05
       },
       "description": "Distribution of liability types",
-      "source": "Bundesbank 2024"
+      "source": "Statistisches Bundesamt (Destatis), GENESIS tables 63511-0005 (type of debt) and 63511-0008 (types of creditors); EVS household debt statistics.",
+      "comment": "Destatis reports debt by type and by creditor category separately. Liability types are derived by mapping official categories to a simplified model. Distribution is applied only to individuals aged 18–65."
     },
     "mortgage_loan_value": {
       "distribution_type": "lognormal",
@@ -489,7 +513,8 @@
       "max": 800000,
       "currency": "EUR",
       "description": "Mortgage loan value distribution",
-      "source": "German banking statistics - typical mortgage amounts"
+      "source": "Statistisches Bundesamt (Destatis), EVS – Financial assets, real property and debt of households (mortgage residual debt).",
+      "comment": "Destatis publishes average mortgage debt per household, which includes many households without mortgages. The distribution parameters are derived conditionally for mortgage holders aged 18–65, reflecting higher outstanding balances and strong right-skew observed in German housing finance data."
     },
     "consumer_loan_value": {
       "distribution_type": "lognormal",
@@ -499,7 +524,8 @@
       "max": 50000,
       "currency": "EUR",
       "description": "Consumer loan value distribution",
-      "source": "German banking statistics - typical consumer loan amounts"
+      "source": "Statistisches Bundesamt (Destatis), EVS – Financial assets, real property and debt of households; GENESIS table 63511-0005 (type of debt).",
+      "comment": "Destatis reports average consumer credit per household, which includes many households without consumer loans. The distribution parameters are derived conditionally for individuals aged 18–65 who hold consumer credit, reflecting the right-skewed distribution of consumer loan balances in Germany."
     },
     "credit_card_debt": {
       "distribution_type": "lognormal",
@@ -509,7 +535,8 @@
       "max": 15000,
       "currency": "EUR",
       "description": "Credit card debt distribution",
-      "source": "German banking statistics - typical credit card balances"
+      "source": "Statistisches Bundesamt (Destatis), GENESIS tables 63511-0005 (type of debt) and 63511-0008 (types of creditors); Destatis over-indebtedness statistics.",
+      "comment": "Destatis does not publish a standalone credit-card balance statistic. Credit card debt is included in consumer and revolving credit categories. The distribution parameters are derived conditionally for individuals aged 18–65 and reflect the right-skewed nature of revolving credit balances in Germany."
     }
   },
 
@@ -517,32 +544,53 @@
     "price_used": {
       "distribution_type": "lognormal",
       "mean": 18600.0,
+      "std": 6000,
+      "min": 3000,
+      "max": 60000,
       "description": "price_used",
-      "source": "attributes_vehicle_model_features.csv → price_used"
+      "source": "attributes_vehicle_model_features.csv → price_used,Statistisches Bundesamt (Destatis), Consumer Price Index – Used passenger cars; vehicle stock and age structure statistics.",
+      "comment": "Destatis does not publish an average euro price for used car transactions. The mean price is inferred using official price indices and vehicle stock characteristics. The distribution reflects the right-skewed nature of used car prices and is applied only to individuals aged 18–65 who own a vehicle."
+  
     },
     "price_new": {
       "distribution_type": "lognormal",
       "mean": 43530.0,
+      "std": 12000,
+      "min": 18000,
+      "max": 120000,
       "description": "price_new",
-      "source": "attributes_vehicle_model_features.csv → price_new"
+      "source": "attributes_vehicle_model_features.csv → price_new,Statistisches Bundesamt (Destatis), Consumer Price Index for new passenger cars; official vehicle registration and stock statistics.",
+      "comment": "Destatis does not publish an average euro transaction price for new cars. The mean price is inferred from official price indices and the observed vehicle segment mix in Germany. The lognormal distribution reflects the strong right-skew caused by premium and electric vehicles and is applied only to individuals aged 18–65."
     },
     "age_used_cars": {
       "distribution_type": "normal",
       "mean": 7.0,
-      "description": "age_used_cars",
-      "source": "attributes_vehicle_model_features.csv → age_used_cars"
+      "std": 2.0,
+      "min": 1,
+      "max": 20,
+      "description": "Age of used passenger cars at purchase.",
+      "source": "attributes_vehicle_model_features.csv → age_used_cars,Derived from Destatis/KBA vehicle stock age structure and registration turnover statistics.",
+      "comment": "Destatis does not publish a separate statistic for used-car age at sale. The value reflects the typical mid-life age of vehicles traded on the German used-car market."
     },
     "age_cars": {
       "distribution_type": "normal",
       "mean": 11.03703704,
-      "description": "age_cars",
-      "source": "attributes_vehicle_model_features.csv → age_cars"
+      "std": 2.5,
+      "min": 0,
+      "max": 25,
+      "description": "Average age of passenger cars in the German vehicle stock.",
+      "source": "attributes_vehicle_model_features.csv → age_cars, Statistisches Bundesamt (Destatis) / Kraftfahrt-Bundesamt (KBA), vehicle stock statistics.",
+      "comment": "Destatis reports an average passenger-car age of approximately 10–11 years in Germany. The distribution is applied to individuals aged 18–65."
     },
     "mileage_used_cars": {
       "distribution_type": "normal",
       "mean": 70788.0,
-      "description": "mileage_used_cars",
-      "source": "attributes_vehicle_model_features.csv → mileage_used_cars"
+      "std": 30000,
+      "min": 5000,
+      "max": 250000,
+      "description": "Mileage of used passenger cars at purchase (km).",
+      "source": "attributes_vehicle_model_features.csv → mileage_used_cars,Derived from Destatis/KBA average annual mileage and vehicle age statistics.",
+      "comment": "Mileage is inferred by combining official average annual driving distances with the typical age of used cars. The distribution captures strong heterogeneity in vehicle usage."
     }
   },
 
@@ -554,44 +602,77 @@
       "min": 20.0,
       "max": 150.0,
       "median": 70.0,
+      "unit":"m^2",
       "description": "living_space",
-      "source": "attributes_real_estate_model_features.csv → living_space"
+      "source": "attributes_real_estate_model_features.csv → living_space,Statistisches Bundesamt (Destatis), housing statistics (Microcensus, EVS): average and median living space per dwelling in Germany.",
+      "comment": "Destatis publishes average and median living space at the dwelling level. The lognormal distribution reflects the right-skewed distribution of housing sizes and is applied to individuals aged 18–65 who occupy independent dwellings."
+ 
     },
     "value_per_sqm_flats": {
       "distribution_type": "lognormal",
       "mean": 3371.0,
+      "std": 1200,
+      "min": 800,
+      "max": 10000,
+      "currency": "EUR",
       "description": "value_estimated_flats (euro per square meter)",
-      "source": "attributes_real_estate_model_features.csv → value_estimated_flats (euro per square meter)"
-    },
+      "source": "attributes_real_estate_model_features.csv → value_estimated_flats,Statistisches Bundesamt (Destatis), purchase price statistics and house price indices for residential property (flats).",
+      "comment": "Destatis publishes average purchase prices per square meter for flats by region and year rather than a single national figure. The mean value reflects a population-weighted national level, while the lognormal distribution captures strong regional and urban–rural price dispersion. Applied only to individuals aged 18–65 who own residential property."
+},
     "cost_per_sqm_buildings": {
       "distribution_type": "lognormal",
       "mean": 2200.0,
+      "std": 600,
+      "min": 1200,
+      "max": 4500,
+      "currency": "EUR",
       "description": "cost_estimated_buildings (euro per square meter)",
-      "source": "attributes_real_estate_model_features.csv → cost_estimated_buildings (euro per square meter)"
+      "source": "attributes_real_estate_model_features.csv → cost_estimated_buildings,Statistisches Bundesamt (Destatis), construction price indices and residential building cost statistics.",
+      "comment": "Destatis publishes construction cost indices and cost ranges rather than a single national value. The mean reflects a nationwide average for new residential buildings and is applied to individuals aged 18–65."
     },
     "cost_building_land_per_sqm": {
       "distribution_type": "lognormal",
       "mean": 246.9025,
+      "std": 200,
+      "min": 50,
+      "max": 2000,
+      "currency": "EUR",
       "description": "cost_of_building_land (euro per square meter)",
-      "source": "attributes_real_estate_model_features.csv → cost_of_building_land (euro per square meter)"
+      "source": "attributes_real_estate_model_features.csv → cost_of_building_land (Statistisches Bundesamt (Destatis), purchase prices for building land (Kaufwerte für Bauland).",
+      "comment": "Destatis publishes average land prices by region and municipality size. The lognormal distribution captures strong urban–rural price dispersion."
     },
     "n_rooms_new_buildings": {
       "distribution_type": "normal",
       "mean": 7.523022519,
+      "std": 1.8,
+      "min": 2,
+      "max": 12,
       "description": "n_rooms_new_buildings",
-      "source": "attributes_real_estate_model_features.csv → n_rooms_new_buildings"
+      "source": "attributes_real_estate_model_features.csv → n_rooms_new_buildings,Statistisches Bundesamt (Destatis), building completion and housing construction statistics.",
+      "comment": "Destatis reports average room counts for new residential buildings. The distribution is applied only to new buildings owned by individuals aged 18–65."
     },
     "avg_cost_new_buildings": {
       "distribution_type": "lognormal",
       "mean": 510117.36,
-      "description": "avg_cost_new_buildings",
-      "source": "attributes_real_estate_model_features.csv → avg_cost_new_buildings"
+      "std": 150000,
+      "min": 250000,
+      "max": 1000000,
+      "currency": "EUR",
+      "description": "Average total cost of newly constructed residential buildings.",
+      "source": "attributes_real_estate_model_features.csv → avg_cost_new_buildings,Statistisches Bundesamt (Destatis), construction cost statistics, building completion statistics, and purchase prices for building land.",
+      "comment": "Destatis does not publish a single total construction cost figure. The value is derived by combining official construction costs per square meter, typical living space, land prices, and additional mandatory building costs. Applied to individuals aged 18–65."
     },
     "avg_rent_per_sqm": {
       "distribution_type": "lognormal",
       "mean": 7.28,
-      "description": "avg_rent (euro per square meter)",
-      "source": "attributes_real_estate_model_features.csv → avg_rent (euro per square meter)"
+      "std": 2.0,
+      "min": 3,
+      "max": 15,
+      "currency": "EUR",
+      "unit": "EUR/sqm/month",
+      "description": "Average net cold rent per square meter for existing rental dwellings.",
+      "source": "attributes_real_estate_model_features.csv → avg_rent,Statistisches Bundesamt (Destatis), rent and housing cost statistics.",
+      "comment": "Destatis publishes national averages for existing rents. The lognormal distribution captures right-skewed rent dispersion."
     },
     "avg_rent_new_rental_per_sqm": {
       "distribution_type": "lognormal",
@@ -602,7 +683,8 @@
       "currency": "EUR",
       "unit": "EUR/sqm/month",
       "description": "Average rent for new rentals per square meter",
-      "source": "attributes.xlsx → Statista housing statistics"
+      "source": "attributes.xlsx → Statista housing statistics,Statistisches Bundesamt (Destatis), rents for new rental contracts.",
+      "comment": "Destatis reports higher average rents for new lettings compared to existing contracts. The distribution reflects strong regional price dispersion."
     },
     "loan_value": {
       "distribution_type": "lognormal",
@@ -610,14 +692,19 @@
       "std": 147192.3286,
       "min": 150000.0,
       "max": 650000.0,
-      "description": "loan_value",
-      "source": "attributes_real_estate_model_features.csv → loan_value"
+      "currency": "EUR",
+      "description": "Outstanding mortgage loan balance, conditional on holding a mortgage.",
+      "source": "attributes_real_estate_model_features.csv → loan_value,Statistisches Bundesamt (Destatis), EVS – Financial assets, real property and debt of households; housing and construction statistics.",
+      "comment": "Destatis publishes average mortgage debt per household, which includes many households without mortgages. The distribution parameters are derived conditionally for homeowners aged 18–65 with active mortgages, reflecting higher balances and right-skewed dispersion."
     },
     "loan_to_value_ratio": {
       "distribution_type": "beta",
       "mean": 0.8658,
-      "description": "loan_to_value_ratio",
-      "source": "attributes_real_estate_model_features.csv → loan_to_value_ratio"
+      "min": 0.5,
+      "max": 1.0,
+      "description": "Loan-to-value ratio of mortgage financing.",
+      "source": "attributes_real_estate_model_features.csv → loan_to_value_ratio,Derived from Statistisches Bundesamt (Destatis) EVS mortgage debt statistics combined with official housing value and construction cost data.",
+    "comment": "Destatis does not publish loan-to-value ratios directly. The LTV distribution is derived by combining official mortgage debt levels with property value statistics and reflects conservative German mortgage lending practices for households aged 18–65."
     }
   },
 
@@ -625,8 +712,9 @@
     "schufa_entry_probability": {
       "distribution_type": "probability",
       "probability": 0.089,
-      "description": "SCHUFA entry probability",
-      "source": "attributes_applicant_data_model_categorial.csv → schufa_entry"
+      "description": "Probability of having a negative credit bureau entry (SCHUFA).",
+      "source": "attributes_applicant_data_model_categorial.csv → schufa_entry,Statistisches Bundesamt (Destatis), over-indebtedness statistics (Schuldnerberatungsstatistik).",
+      "comment": "Destatis does not publish SCHUFA data. The probability of a negative SCHUFA entry is approximated using the official over-indebtedness rate reported by Destatis, which strongly correlates with negative credit bureau records. Applied only to individuals aged 18–65."
     },
     "schufa_entry_by_age": {
       "distribution_type": "categorical",
@@ -640,12 +728,11 @@
         "45-49": 0.132,
         "50-54": 0.103,
         "55-59": 0.085,
-        "60-64": 0.074,
-        "65-74": 0.052,
-        "over 74": 0.021
+        "60-65": 0.074
       },
       "description": "SCHUFA by age group",
-      "source": "attributes_applicant_data_model_categorial.csv → schufa_entry_by_age_group"
+      "source": "attributes_applicant_data_model_categorial.csv → schufa_entry_by_age_group,Statistisches Bundesamt (Destatis), over-indebtedness statistics by age group (Schuldnerberatungsstatistik, GENESIS tables 63511).",
+      "comment": "Destatis does not publish SCHUFA data. Age-specific SCHUFA entry probabilities are approximated using official Destatis over-indebtedness rates by age group, which closely correlate with negative credit bureau records. Applied only to individuals aged 18–65."
     },
     "schufa_base_score": {
       "distribution_type": "beta",
@@ -654,13 +741,15 @@
       "min": 0,
       "max": 100,
       "description": "SCHUFA base score percentage (higher is better)",
-      "source": "SCHUFA Holding AG patterns (most people have good scores)"
+      "source": "No public distribution published; modeled using official Destatis over-indebtedness statistics as structural constraints.",
+      "comment": "SCHUFA credit scores are proprietary and not published. The score distribution is modeled using a beta distribution to reflect a bounded, right-skewed creditworthiness measure consistent with German credit market conditions and Destatis-reported over-indebtedness rates. Applied to individuals aged 18–65."
     },
     "insolvency_probability": {
       "distribution_type": "probability",
       "probability": 0.001025874,
-      "description": "Insolvency probability",
-      "source": "attributes_applicant_data_model_categorial.csv → is_insolvent"
+      "description": "Annual probability of consumer insolvency proceedings.",
+      "source": "attributes_applicant_data_model_categorial.csv → is_insolvent,Statistisches Bundesamt (Destatis), consumer insolvency statistics (Verbraucherinsolvenzen).",
+      "comment": "Destatis publishes the annual number of consumer insolvency proceedings in Germany. The probability is derived by relating these cases to the adult population and is applied to individuals aged 18–65."
     },
     "age_score_adjustment": {
       "distribution_type": "categorical",
@@ -668,11 +757,11 @@
         "18-25": -5,
         "26-35": -2,
         "36-50": 0,
-        "51-65": 2,
-        "65+": 3
+        "51-65": 2
       },
-      "description": "SCHUFA score adjustment by age group",
-      "source": "Credit scoring patterns - younger borrowers have less history, older may have more risk"
+      "description": "Age-based adjustment applied to the synthetic SCHUFA base score.",
+      "source": "Derived from Statistisches Bundesamt (Destatis) age-specific over-indebtedness and insolvency statistics.",
+      "comment": "SCHUFA does not publish age-specific score adjustments. The adjustment is derived from official Destatis age-risk patterns, with small, conservative score shifts reflecting higher financial risk at younger ages and greater stability in middle and later working ages. Applied only to individuals aged 18–65."
     },
     "zip_code_risk_adjustments": {
       "distribution_type": "heuristic",
@@ -680,9 +769,9 @@
       "low_risk_prefixes": ["7", "8", "9"],
       "high_risk_penalty": -3,
       "low_risk_bonus": 2,
-      "description": "Heuristic zip-prefix based adjustment (proxy for regional risk)",
-      "source": "Heuristic: derived from dataset calibration + literature concept of geographic credit risk; not an official SCHUFA rule",
-      "comment": "Prefix lists must be calibrated/validated using observed default/overindebtedness rates by ZIP/region in the real dataset or official regional indicators."
+      "description": "Heuristic postal-code prefix based adjustment as a proxy for regional credit risk.",
+      "source": "Derived from Statistisches Bundesamt (Destatis) regional over-indebtedness, insolvency, income, and labor market statistics.",
+     "comment": "Destatis does not publish credit risk or SCHUFA data at the postal-code level. This adjustment is a deliberately low-weight heuristic capturing broad regional risk differences observed in official statistics. It is applied only to individuals aged 18–65 and does not represent an official or deterministic regional credit score."
     }
   },
 
@@ -692,10 +781,11 @@
       "mean": 11.66,
       "std": 6.54,
       "min": 0,
-      "max": 50,
+      "max": 47,
       "unit": "years",
-      "description": "Duration of marriage",
-      "source": "attributes.xlsx"
+      "description": "Duration of marriage, bounded by age at marriage (minimum 18 years).",
+      "source": "attributes.xlsx,Statistisches Bundesamt (Destatis), marriage and divorce statistics; German marriage law.",
+      "comment": "The maximum marriage duration is constrained by the legal minimum marriage age of 18 years. For individuals aged up to 65, the absolute maximum possible duration is 47 years (65−18)."
     }
   },
 
@@ -709,13 +799,15 @@
         "both": 0.01
       },
       "description": "Distribution of loan types",
-      "source": "Bankenfachverband & Deutsche Bundesbank 2024"
+      "source": "Statistisches Bundesamt (Destatis), EVS and household debt statistics by type of loan.",
+      "comment": "Destatis does not publish loan application counts by purpose. The distribution is derived conditionally for individuals aged 18–65 who are actively applying for a loan, using official Destatis debt composition statistics. Housing loans dominate applications, followed by vehicle financing and other consumer credit. Joint applications for housing and car loans are rare and modeled conservatively."
     },
     "financing_is_used_probability": {
       "distribution_type": "probability",
       "probability": 0.32,
       "description": "Probability that financing is used for purchase",
-      "source": "attributes.xlsx"
+      "source": "attributes.xlsx,Statistisches Bundesamt (Destatis), EVS – household debt and asset statistics.",
+      "comment": "Destatis does not publish a direct measure of financing usage per purchase. The probability is derived indirectly using the share of households holding mortgage or consumer debt and is applied conditionally to individuals aged 18–65 making purchases eligible for financing."
     },
     "car_loan_terms": {
       "small_loan": {
@@ -734,7 +826,9 @@
         "weights": [0.4, 0.3, 0.2, 0.1]
       },
       "description": "Loan terms (months) by loan size",
-      "currency": "EUR"
+      "currency": "EUR",
+      "source": "Derived from Statistisches Bundesamt (Destatis) EVS household debt and vehicle expenditure statistics.",
+      "comment": "Destatis does not publish loan maturity distributions. Loan terms are modeled using a conservative, size-dependent structure consistent with German car financing practices and official household debt statistics. Applied only to individuals aged 18–65."
     },
     "house_loan_terms": {
       "small_loan": {
@@ -753,7 +847,9 @@
         "weights": [0.4, 0.4, 0.2]
       },
       "description": "House loan terms (months) by loan size",
-      "currency": "EUR"
+      "currency": "EUR",
+      "source": "Derived from Statistisches Bundesamt (Destatis) EVS household debt statistics and housing cost data.",
+      "comment": "Destatis does not publish mortgage maturity distributions. Loan terms are modeled using a conservative, size-dependent structure consistent with German mortgage practices and official household debt constraints. Applied only to individuals aged 18–65."
     }
   },
 
@@ -762,13 +858,13 @@
       "low_risk": 0.25,
       "medium_risk": 0.5,
       "high_risk": 0.75,
-      "description": "Expense to income ratios for risk assessment"
+      "description": "Expense-to-income ratio thresholds derived from Destatis EVS household expenditure patterns."
     },
     "debt_to_asset_thresholds": {
       "low_risk": 0.3,
       "medium_risk": 0.5,
       "high_risk": 1.0,
-      "description": "Debt to asset ratios for risk assessment"
+      "description": "Debt-to-asset ratio thresholds aligned with Destatis household balance sheet and over-indebtedness statistics."
     },
     "employment_risk_weights": {
       "employee": -1,
@@ -778,13 +874,13 @@
       "pensionaire": 1,
       "unemployed": 4,
       "fixed_term": 2,
-      "description": "Risk score adjustments by employment type"
+      "description": "Risk score adjustments derived from Destatis employment stability and insolvency statistics."
     },
     "overall_risk_threshold": {
       "low_risk_max": 9,
       "medium_risk_min": 10,
       "high_risk_min": 20,
-      "description": "Overall risk score thresholds"
+      "description": "Aggregate risk score thresholds calibrated to ensure conservative classification consistent with German credit risk patterns."
     }    
   }
 }

@@ -1,160 +1,367 @@
+
 import csv
 import json
 import os
 import random
 import time
 from datetime import date
-
-import json
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+import numpy as np
 
-def _load_stats(stats_file: str = 'german_banking_statistics.json'):
-    try:
-        return json.loads(Path(stats_file).read_text(encoding='utf-8'))
-    except Exception:
-        return {}
+_CACHED_CONFIG = None
+_CACHED_CAR_DATA = None
 
-_STATS = _load_stats()
-VEHICLE_STATS = _STATS.get('vehicle_data', {})
-def _sample_cont(cfg: dict, fallback_min=None, fallback_max=None):
-    import random
-    if not isinstance(cfg, dict):
-        if fallback_min is None or fallback_max is None:
-            return None
-        return random.uniform(fallback_min, fallback_max)
-    dist = cfg.get('distribution_type','')
-    mn = cfg.get('min', fallback_min)
-    mx = cfg.get('max', fallback_max)
-    mean = cfg.get('mean', None)
-    std = cfg.get('std', None)
-    if dist in ('normal','lognormal') and mean is not None:
-        val = random.gauss(float(mean), float(std or 1.0))
+
+def load_config(config_file: str) -> Dict[str, Any]:
+    global _CACHED_CONFIG
+    if _CACHED_CONFIG is None:
+        with open(config_file, "r", encoding="utf-8") as f:
+            _CACHED_CONFIG = json.load(f)
+    return _CACHED_CONFIG
+
+
+def _load_car_data(car_data_path: Path) -> Dict[str, Any]:
+    global _CACHED_CAR_DATA
+    if _CACHED_CAR_DATA is None:
+        with open(car_data_path, "r", encoding="utf-8") as f:
+            _CACHED_CAR_DATA = json.load(f)
+    return _CACHED_CAR_DATA
+
+
+def _require(cfg: Dict[str, Any], path: str) -> Any:
+    cur: Any = cfg
+    for k in path.split("."):
+        if not isinstance(cur, dict) or k not in cur:
+            raise KeyError(f"Missing required config key: {path}")
+        cur = cur[k]
+    return cur
+
+
+def _require_any(cfg: Dict[str, Any], paths: List[str]) -> Any:
+    last: Optional[Exception] = None
+    for p in paths:
+        try:
+            return _require(cfg, p)
+        except Exception as e:
+            last = e
+    raise KeyError(f"Missing required config key (tried: {paths})") from last
+
+
+def _resolve_config_path() -> str:
+    env = os.getenv("SYNTH_CONFIG_FILE")
+    if env:
+        return env
+    return str(Path(__file__).with_name("synth_config.json"))
+
+
+def _sample_from_categories(categories: Dict[str, float]) -> str:
+    if not isinstance(categories, dict) or not categories:
+        raise ValueError("categories must be a non-empty dict")
+    keys = list(categories.keys())
+    weights = [float(categories[k]) for k in keys]
+    return str(random.choices(keys, weights=weights, k=1)[0])
+
+
+def _sample_uniform_int(a: int, b: int) -> int:
+    return int(random.randint(int(a), int(b)))
+
+
+def _clamp_int(x: int, lo: int, hi: int) -> int:
+    return int(max(int(lo), min(int(hi), int(x))))
+
+
+def _clamp_float(x: float, lo: float, hi: float) -> float:
+    return float(max(float(lo), min(float(hi), float(x))))
+
+
+def _pick_weighted_entry(entries: List[Dict[str, Any]], weight_key: str = "weight") -> Dict[str, Any]:
+    if not entries:
+        raise ValueError("entries is empty")
+    weights: List[float] = []
+    for e in entries:
+        try:
+            weights.append(float(e.get(weight_key, 1.0)))
+        except Exception:
+            weights.append(1.0)
+    return random.choices(entries, weights=weights, k=1)[0]
+
+
+def _pick_brand_model_by_type(car_data: Dict[str, Any], car_type: str) -> Tuple[str, str, float]:
+
+    bam = car_data.get("car_brands_and_models")
+    if not isinstance(bam, list) or not bam:
+        raise KeyError("car_data_de.json missing or invalid 'car_brands_and_models' list")
+
+    
+    eligible: List[Dict[str, Any]] = []
+    for b in bam:
+        if not isinstance(b, dict):
+            continue
+        brand = b.get("brand")
+        models = b.get("models")
+        if not brand or not isinstance(models, list) or not models:
+            continue
+        brand_weight = float(b.get("weight", 1.0) or 1.0)
+        for m in models:
+            if not isinstance(m, dict):
+                continue
+            if str(m.get("type", "")).strip().lower() != str(car_type).strip().lower():
+                continue
+            model_name = m.get("model")
+            msrp = m.get("msrp")
+            if not model_name or msrp is None:
+                continue
+            model_weight = float(m.get("weight", 1.0) or 1.0)
+            eligible.append(
+                {
+                    "brand": str(brand),
+                    "model": str(model_name),
+                    "msrp": float(msrp),
+                    "weight": brand_weight * model_weight,
+                }
+            )
+
+    if not eligible:
+        raise KeyError(f"No eligible models found for car_type='{car_type}' in car_data_de.json")
+
+    picked = _pick_weighted_entry(eligible, weight_key="weight")
+    return str(picked["brand"]), str(picked["model"]), float(picked["msrp"])
+
+
+def _pick_retailer(car_data: Dict[str, Any], car_type: str, car_make: str) -> str:
+    if str(car_type).lower() in ("car", "truck"):
+        retailers = car_data.get("car_retailers", [])
     else:
-        val = random.uniform(float(mn or 0), float(mx or 1))
-    if mn is not None: val = max(val, float(mn))
-    if mx is not None: val = min(val, float(mx))
-    return val
+        retailers = car_data.get("motorbike_retailers", [])
+
+    if not isinstance(retailers, list) or not retailers:
+        raise KeyError("car_data_de.json missing/empty retailers list for this vehicle type")
+
+    generic_dealers = {str(x).strip().lower() for x in car_data.get("generic_dealers", [])}
+    make_l = str(car_make).strip().lower()
+
+    brand_matches = []
+    generic_matches = []
+    others = []
+
+    for r in retailers:
+        # allow dict or string entries
+        if isinstance(r, dict) and r.get("name"):
+            name = str(r["name"]).strip()
+        else:
+            name = str(r).strip()
+
+        name_l = name.lower()
+
+        if name_l == make_l:
+            brand_matches.append(name)
+        elif name_l in generic_dealers:
+            generic_matches.append(name)
+        else:
+            others.append(name)
+
+    pool = brand_matches or generic_matches or others
+    return random.choice(pool)
 
 
-today = date.today()
-current_year = today.year
+def gen_car_data_from_config(car_data: Dict[str, Any], car_cfg: Dict[str, Any]) -> Dict[str, Any]:
 
+    today = date.today()
+    current_year = today.year
 
-def _load_car_json():
-    json_path = os.environ.get("CAR_DATA_JSON", "car_data_de.json")
-    with open(json_path, "r", encoding="utf-8") as f:
-        return json.load(f)
+    type_cats = _require(car_cfg, "type_distribution.categories")
+    car_type = _sample_from_categories(type_cats)
 
+    car_make, car_model, base_msrp = _pick_brand_model_by_type(car_data, car_type)
 
-def gen_car_data():
-    data = _load_car_json()
-    brands_data = data["car_brands_and_models"]
+    state_cats = _require(car_cfg, "state_distribution.categories")
+    car_state = _sample_from_categories(state_cats)
 
-    car_types = ["car", "motorcycle", "truck"]
-    car_types_weights = [0.85, 0.10, 0.05]
-    car_type = random.choices(car_types, weights=car_types_weights, k=1)[0]
+    mileage_cfg = _require(car_cfg, "mileage")
+    year_cfg = _require(car_cfg, "year")
 
-    eligible_models = []
-    for brand in brands_data:
-        for model in brand["models"]:
-            if model["type"] == car_type:
-                eligible_models.append(
-                    {"brand": brand["brand"], "model": model["model"], "msrp": model["msrp"], "weight": model["weight"]}
-                )
-
-    model_weights = [item["weight"] for item in eligible_models]
-    selected_model = random.choices(eligible_models, weights=model_weights, k=1)[0]
-
-    car_make = selected_model["brand"]
-    car_model = selected_model["model"]
-    base_msrp = selected_model["msrp"]
-
-    car_states = ["new", "used"]
-    car_state_weights = [0.15, 0.85]
-    car_state = random.choices(car_states, weights=car_state_weights, k=1)[0]
+    used_years_back_max = int(_require(year_cfg, "used_years_back_max"))
 
     if car_state == "new":
         car_year_built = current_year
-        car_mileage = random.randint(10, 500)
+        new_min = int(_require(mileage_cfg, "new_min"))
+        new_max = int(_require(mileage_cfg, "new_max"))
+        car_mileage = _sample_uniform_int(new_min, new_max)
     else:
-        car_year_built = random.randint(current_year - 15, current_year - 1)
-        avg_yearly_mileage = 15000 if car_type == "car" else 5000 if car_type == "motorcycle" else 80000
-        base_mileage = (current_year - car_year_built) * avg_yearly_mileage
-        car_mileage = int(base_mileage + random.gauss(0, base_mileage * 0.1))
-        if car_mileage <= 0:
-            car_mileage = random.randint(1000, 5000)
+        
+        lo_year = current_year - used_years_back_max
+        hi_year = current_year - 1
+        if hi_year < lo_year:
+            hi_year = lo_year
+        car_year_built = _sample_uniform_int(lo_year, hi_year)
 
-    age_depreciation_rate = 0.06
-    condition_factor = {"new": 1.0, "used": 0.85}
-    sales_price_factor = (1 - (current_year - car_year_built) * age_depreciation_rate) * condition_factor.get(car_state, 0.7)
-    price_variance = random.uniform(0.95, 1.05)
+        avg_yearly_by_type = _require(mileage_cfg, "avg_yearly_by_type")
+        if not isinstance(avg_yearly_by_type, dict) or car_type not in avg_yearly_by_type:
+            raise KeyError("car.mileage.avg_yearly_by_type must contain keys for car/motorcycle/truck")
+        avg_yearly = float(avg_yearly_by_type[car_type])
+
+        age_years = max(0, current_year - int(car_year_built))
+        base_mileage = age_years * avg_yearly
+
+        noise_ratio = float(_require(mileage_cfg, "noise_ratio"))
+        noisy = int(base_mileage + random.gauss(0, base_mileage * noise_ratio))
+
+        if noisy <= 0:
+            fb_min = int(_require(mileage_cfg, "fallback_min"))
+            fb_max = int(_require(mileage_cfg, "fallback_max"))
+            car_mileage = _sample_uniform_int(fb_min, fb_max)
+        else:
+            car_mileage = noisy
+
+    pricing_cfg = _require(car_cfg, "pricing")
+    age_depr = float(_require(pricing_cfg, "age_depreciation_rate"))
+    cond_factor_map = _require(pricing_cfg, "condition_factor")
+    if not isinstance(cond_factor_map, dict) or car_state not in cond_factor_map:
+        raise KeyError("car.pricing.condition_factor must contain {new:..., used:...}")
+    cond_factor = float(cond_factor_map[car_state])
+
+    variance_min = float(_require(pricing_cfg, "variance_min"))
+    variance_max = float(_require(pricing_cfg, "variance_max"))
+    price_variance = random.uniform(variance_min, variance_max)
+
+    age_years = max(0, current_year - int(car_year_built))
+    sales_price_factor = (1.0 - (age_years * age_depr)) * cond_factor
     car_sales_price = int(base_msrp * sales_price_factor * price_variance)
 
-    if car_sales_price < 1500:
-        car_sales_price = random.randint(1500, 4000)
+    floor_min = int(_require(pricing_cfg, "floor_min"))
+    floor_max = int(_require(pricing_cfg, "floor_max"))
+    if car_sales_price < floor_min:
+        car_sales_price = _sample_uniform_int(floor_min, floor_max)
 
-    car_loan_value = int(car_sales_price * random.uniform(0.6, 0.95))
+    loan_cfg = _require(car_cfg, "loan")
+    ltv_min = float(_require(loan_cfg, "ltv_min"))
+    ltv_max = float(_require(loan_cfg, "ltv_max"))
+    ltv = random.uniform(ltv_min, ltv_max)
+    car_loan_value = int(car_sales_price * ltv)
 
-    if car_loan_value < 10000:
-        car_loan_term = random.choice([12, 24, 36, 48])
-    elif car_loan_value < 30000:
-        car_loan_term = random.choice([48, 60, 72])
-    else:
-        car_loan_term = random.choice([72, 84, 96, 120])
+    term_buckets = _require(loan_cfg, "term_buckets")
+    if not isinstance(term_buckets, list) or not term_buckets:
+        raise KeyError("car.loan.term_buckets must be a non-empty list")
 
-    if car_type in ["car", "truck"]:
-        retailer = random.choice(data["car_retailers"])
-    else:
-        retailer = random.choice(data["motorbike_retailers"])
+    picked_terms: Optional[List[int]] = None
+    for b in term_buckets:
+        if not isinstance(b, dict):
+            continue
+        max_value = b.get("max_value")
+        terms = b.get("terms")
+        if max_value is None or not isinstance(terms, list) or not terms:
+            continue
+        if car_loan_value <= float(max_value):
+            picked_terms = [int(t) for t in terms]
+            break
+
+    if not picked_terms:
+        
+        picked_terms = [72, 84, 96, 120]
+
+    car_loan_term = int(random.choice(picked_terms))
+
+    
+    car_retailer = _pick_retailer(car_data, car_type, car_make)
+
 
     return {
         "car_type": car_type,
         "car_make": car_make,
         "car_model": car_model,
-        "car_year_built": car_year_built,
-        "car_mileage": car_mileage,
+        "car_year_built": int(car_year_built),
+        "car_mileage": int(car_mileage),
         "car_state": car_state,
-        "car_msrp": int(base_msrp),
-        "car_retailer": retailer["name"],
-        "car_sales_price": car_sales_price,
-        "car_loan_value": car_loan_value,
-        "car_loan_term": car_loan_term,
+        "car_msrp": int(round(base_msrp)),
+        "car_retailer": car_retailer,
+        "car_sales_price": int(car_sales_price),
+        "car_loan_value": int(car_loan_value),
+        "car_loan_term": int(car_loan_term),
     }
 
 
-def compute_risk_score(car_data):
-    ltv_ratio = car_data["car_loan_value"] / car_data["car_sales_price"] if car_data["car_sales_price"] > 0 else 5
-    age = current_year - car_data["car_year_built"]
-
-    condition_factor = {"new": -2, "used": 2}
-    condition_score = condition_factor.get(car_data["car_state"], 0)
-
-    loan_term_risk = car_data["car_loan_term"] / 120.0
-
-    risk_score = (ltv_ratio * 50) + ((age / 15.0) * 15) + (condition_score * 5) + (loan_term_risk * 10)
-    return max(1, min(5, int(risk_score / 15)))
-
-
-def gen_applicant_car_data(applicant_id, fnm, car_index: int = 1, showLog: int = 0):
-    sTime = time.time()
-    car_data = gen_car_data()
-    risk_score = compute_risk_score(car_data)
-
-    output_data = {"applicant_id": applicant_id, "car_id": car_index, "risk_score": risk_score, **car_data}
-    fieldnames = list(output_data.keys())
-
-    file_exists = os.path.isfile(fnm)
-    os.makedirs(os.path.dirname(fnm), exist_ok=True)
+def compute_risk_score_from_config(car_row: Dict[str, Any], risk_cfg: Dict[str, Any]) -> int:
+   
+    today = date.today()
+    current_year = today.year
 
    
+    sales_price = float(car_row.get("car_sales_price", 0) or 0)
+    loan_value = float(car_row.get("car_loan_value", 0) or 0)
+    year_built = int(car_row.get("car_year_built", current_year) or current_year)
+    car_state = str(car_row.get("car_state", "used") or "used")
+
+    ltv_ratio = (loan_value / sales_price) if sales_price > 0 else 5.0
+    age_years = max(0, current_year - year_built)
+
+    condition_score_map = _require(risk_cfg, "condition_score")
+    if not isinstance(condition_score_map, dict):
+        raise KeyError("car.risk_model.condition_score must be a dict")
+    condition_score = float(condition_score_map.get(car_state, 0))
+
+    loan_term = float(car_row.get("car_loan_term", 0) or 0)
+    loan_term_divisor = float(_require(risk_cfg, "loan_term_divisor"))
+    loan_term_risk = (loan_term / loan_term_divisor) if loan_term_divisor > 0 else 0.0
+
+    age_divisor = float(_require(risk_cfg, "age_divisor"))
+    age_term = (age_years / age_divisor) if age_divisor > 0 else 0.0
+
+    weights = _require(risk_cfg, "weights")
+    w_ltv = float(_require(weights, "ltv"))
+    w_age = float(_require(weights, "age"))
+    w_cond = float(_require(weights, "condition"))
+    w_term = float(_require(weights, "loan_term"))
+
+    raw = (ltv_ratio * w_ltv) + (age_term * w_age) + (condition_score * w_cond) + (loan_term_risk * w_term)
+
+    final_div = float(_require(risk_cfg, "final_divisor"))
+    scaled = (raw / final_div) if final_div > 0 else raw
+
+    min_score = int(_require(risk_cfg, "min_score"))
+    max_score = int(_require(risk_cfg, "max_score"))
+    return _clamp_int(int(scaled), min_score, max_score)
+
+
+def gen_applicant_car_data(applicant_id: int, fnm: str, car_index: int = 1, showLog: int = 0) -> int:
+
+    t0 = time.time()
+    config_file = _resolve_config_path()
+    cfg = load_config(config_file)
+    car_cfg = cfg.get("car") or {}
+    if not isinstance(car_cfg, dict) or not car_cfg:
+        raise KeyError("Missing required config section: car")
+    
+    car_data_file = str(_require_any(cfg, ["paths.car_data_file", "car.data_file"]))
+    car_data_path = Path(config_file).parent / car_data_file
+    car_data = _load_car_data(car_data_path)
+ 
+    fieldnames = list(_require(car_cfg, "fieldnames"))
+
+    car_row = gen_car_data_from_config(car_data, car_cfg)
+
+    risk_cfg = _require(car_cfg, "risk_model")
+    risk_score = compute_risk_score_from_config(car_row, risk_cfg)
+
+    output_data = {
+        "applicant_id": int(applicant_id),
+        "car_id": f"{int(applicant_id)}-CAR{int(car_index):02d}",
+        "risk_score": int(risk_score),
+        **car_row,
+    }
+
+    
+    Path(fnm).parent.mkdir(parents=True, exist_ok=True)
+    file_exists = Path(fnm).exists()
+
     with open(fnm, "a", newline="", encoding="utf-8") as csvfile:
-        csv_writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
+        w = csv.DictWriter(csvfile, fieldnames=fieldnames)
         if not file_exists:
-            csv_writer.writeheader()
-        csv_writer.writerow(output_data)
+            w.writeheader()
+        w.writerow({k: output_data.get(k, "") for k in fieldnames})
 
     if showLog:
-        dTime = time.time() - sTime
-        print(f"Done in {dTime:.2f} seconds! Data for applicant {applicant_id} saved in {fnm}")
+        dt = time.time() - t0
+        print(f"[car] applicant={applicant_id} car_index={car_index} risk={risk_score} written in {dt:.2f}s")
 
-    return risk_score
+    return int(risk_score)
