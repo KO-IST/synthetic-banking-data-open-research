@@ -17,6 +17,7 @@ __pycache__/
 data/synthetic/
 data/processed/
 data/evaluation/
+cache/
 
 # ---------------------------
 # Track model / schema CSVs
