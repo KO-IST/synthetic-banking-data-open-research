@@ -25,1226 +25,59 @@
     "income_other": 0.0,
     "expenses_other": 0.0,
     "currency": "EUR",
-    "cost_of_living_ratio_fallback": 0.7,
-    "min_cost_of_living": 800.0,
+    "cost_of_living_ratio_fallback":{
+      "value": 0.7,
+      "source":"Computed as mean(monthly_expenses) / mean(monthly_income) using calibrated Destatis-aligned parameters"
+      },
+    "min_cost_of_living":{
+      "value":950,
+      "source":"https://www.studying-in-germany.org/cost-of-living-in-germany/"
+     },
     "tax_id_length": 11,
-    "marriage_partner_take_prob_female": 0.75,
-    "marriage_partner_take_prob_male": 0.25,
-    "marriage_combined_prob_female": 0.3,
-    "marriage_combined_prob_male": 0.1,
-    "divorced_keep_birth_prob": 0.5,
-    "birthplace_same_citizenship_prob": 0.9,
-    "citizenship_is_germany_prob": 0.9,
+    "marriage_partner_take_prob_female": {
+      "value":0.75,
+      "source": "Assumed from destatis https://www.destatis.de/EN/Themes/Society-Environment/Population/Marriages-Divorces-Life-Partnerships/_node.html"
+    },
+      "marriage_partner_take_prob_male":{
+      "value":0.25,
+      "source": "Assumed from destatis https://www.destatis.de/EN/Themes/Society-Environment/Population/Marriages-Divorces-Life-Partnerships/_node.html"
+    },
+    "marriage_combined_prob_female": {
+      "value":0.3,
+      "source": "Assumed from destatis https://www.destatis.de/EN/Themes/Society-Environment/Population/Marriages-Divorces-Life-Partnerships/_node.html"
+    },
+    "marriage_combined_prob_male":{
+      "value":0.1,
+      "source": "Assumed from destatis https://www.destatis.de/EN/Themes/Society-Environment/Population/Marriages-Divorces-Life-Partnerships/_node.html"
+    },
+    "divorced_keep_birth_prob": {
+      "value":0.5,
+      "source": "Assumed from destatis https://www.destatis.de/EN/Themes/Society-Environment/Population/Marriages-Divorces-Life-Partnerships/_node.html"
+    },
+    "birthplace_same_citizenship_prob": {
+      "value":0.9,
+      "source":"Assumed from https://www.destatis.de/EN/Themes/Society-Environment/Population/Current-Population/Tables/census-sex-and-citizenship-2024.html"
+    },
+    "citizenship_is_germany_prob": {
+      "value":0.9,
+      "source":"Assumed from https://www.destatis.de/EN/Themes/Society-Environment/Population/Current-Population/Tables/census-sex-and-citizenship-2024.html"
+    },
     "dob_day_max": 28,
-     "loan_type_fallback": "others"
-  },
+     "loan_type_fallback": "others",
 
-  "german_addresses": {
-    "city_zip_mapping": {
-         
-   "Berlin": [
-        "10115",
-        "10117",
-        "10119",
-        "10178",
-        "10179",
-        "10243",
-        "10245",
-        "10247",
-        "10249",
-        "10315"
-      ],
-      "Hamburg": [
-        "20095",
-        "20097",
-        "20099",
-        "20144",
-        "20146",
-        "20148",
-        "20149",
-        "20249",
-        "20251",
-        "20253"
-      ],
-      "München": [
-        "80331",
-        "80333",
-        "80335",
-        "80336",
-        "80337",
-        "80339",
-        "80469",
-        "80538",
-        "80539",
-        "80636"
-      ],
-      "Köln": [
-        "50667",
-        "50668",
-        "50670",
-        "50672",
-        "50674",
-        "50676",
-        "50677",
-        "50678",
-        "50679",
-        "50733"
-      ],
-      "Frankfurt": [
-        "60306",
-        "60308",
-        "60310",
-        "60311",
-        "60313",
-        "60314",
-        "60316",
-        "60318",
-        "60320",
-        "60322"
-      ],
-      "Stuttgart": [
-        "70173",
-        "70174",
-        "70176",
-        "70178",
-        "70180",
-        "70182",
-        "70184",
-        "70186",
-        "70188",
-        "70190"
-      ],
-      "Düsseldorf": [
-        "40210",
-        "40211",
-        "40212",
-        "40213",
-        "40215",
-        "40217",
-        "40219",
-        "40221",
-        "40223",
-        "40225"
-      ],
-      "Dortmund": [
-        "44135",
-        "44137",
-        "44139",
-        "44141",
-        "44143",
-        "44145",
-        "44147",
-        "44149",
-        "44225",
-        "44227"
-      ],
-      "Essen": [
-        "45127",
-        "45128",
-        "45130",
-        "45131",
-        "45133",
-        "45134",
-        "45136",
-        "45138",
-        "45139",
-        "45141"
-      ],
-      "Leipzig": [
-        "04103",
-        "04105",
-        "04107",
-        "04109",
-        "04129",
-        "04155",
-        "04157",
-        "04159",
-        "04177",
-        "04179"
-      ],
-      "Bremen": [
-        "28195",
-        "28197",
-        "28199",
-        "28201",
-        "28203",
-        "28205",
-        "28207",
-        "28209",
-        "28211",
-        "28213"
-      ],
-      "Dresden": [
-        "01067",
-        "01069",
-        "01097",
-        "01099",
-        "01109",
-        "01127",
-        "01129",
-        "01139",
-        "01156",
-        "01159"
-      ],
-      "Hannover": [
-        "30159",
-        "30161",
-        "30163",
-        "30165",
-        "30167",
-        "30169",
-        "30171",
-        "30173",
-        "30175",
-        "30177"
-      ],
-      "Nürnberg": [
-        "90402",
-        "90403",
-        "90408",
-        "90409",
-        "90411",
-        "90419",
-        "90429",
-        "90431",
-        "90439",
-        "90441"
-      ],
-      "Duisburg": [
-        "47051",
-        "47053",
-        "47055",
-        "47057",
-        "47058",
-        "47059",
-        "47119",
-        "47137",
-        "47139",
-        "47166"
-      ],
-      "Bochum": [
-        "44787",
-        "44789",
-        "44791",
-        "44793",
-        "44795",
-        "44797",
-        "44799",
-        "44801",
-        "44803",
-        "44805"
-      ],
-      "Wuppertal": [
-        "42103",
-        "42105",
-        "42107",
-        "42109",
-        "42111",
-        "42113",
-        "42115",
-        "42117",
-        "42119",
-        "42275"
-      ],
-      "Bielefeld": [
-        "33602",
-        "33604",
-        "33605",
-        "33607",
-        "33609",
-        "33611",
-        "33613",
-        "33615",
-        "33617",
-        "33619"
-      ],
-      "Bonn": [
-        "53111",
-        "53113",
-        "53115",
-        "53117",
-        "53119",
-        "53121",
-        "53123",
-        "53125",
-        "53127",
-        "53129"
-      ],
-      "Münster": [
-        "48143",
-        "48145",
-        "48147",
-        "48149",
-        "48151",
-        "48153",
-        "48155",
-        "48157",
-        "48159",
-        "48161"
-      ],
-      "Karlsruhe": [
-        "76133",
-        "76135",
-        "76137",
-        "76139",
-        "76185",
-        "76187",
-        "76189",
-        "76199",
-        "76227",
-        "76228"
-      ],
-      "Mannheim": [
-        "68159",
-        "68161",
-        "68163",
-        "68165",
-        "68167",
-        "68169",
-        "68199",
-        "68219",
-        "68229",
-        "68239"
-      ],
-      "Augsburg": [
-        "86150",
-        "86152",
-        "86153",
-        "86154",
-        "86155",
-        "86156",
-        "86157",
-        "86159",
-        "86161",
-        "86163"
-      ],
-      "Wiesbaden": [
-        "65183",
-        "65185",
-        "65187",
-        "65189",
-        "65191",
-        "65193",
-        "65195",
-        "65197",
-        "65199",
-        "65201"
-      ],
-      "Gelsenkirchen": [
-        "45879",
-        "45881",
-        "45883",
-        "45884",
-        "45886",
-        "45888",
-        "45889",
-        "45891",
-        "45892",
-        "45894"
-      ],
-      "Mönchengladbach": [
-        "41061",
-        "41063",
-        "41065",
-        "41066",
-        "41068",
-        "41069",
-        "41179",
-        "41189",
-        "41199",
-        "41236"
-      ],
-      "Braunschweig": [
-        "38100",
-        "38102",
-        "38104",
-        "38106",
-        "38108",
-        "38110",
-        "38112",
-        "38114",
-        "38116",
-        "38118"
-      ],
-      "Aachen": [
-        "52062",
-        "52064",
-        "52066",
-        "52068",
-        "52070",
-        "52072",
-        "52074",
-        "52076",
-        "52078",
-        "52080"
-      ],
-      "Kiel": [
-        "24103",
-        "24105",
-        "24106",
-        "24107",
-        "24109",
-        "24111",
-        "24113",
-        "24114",
-        "24116",
-        "24118"
-      ],
-      "Chemnitz": [
-        "09111",
-        "09112",
-        "09113",
-        "09114",
-        "09116",
-        "09117",
-        "09119",
-        "09120",
-        "09122",
-        "09123"
-      ],
-      "Krefeld": [
-        "47798",
-        "47799",
-        "47800",
-        "47802",
-        "47803",
-        "47804",
-        "47805",
-        "47807",
-        "47809",
-        "47829"
-      ],
-      "Halle": [
-        "06108",
-        "06110",
-        "06112",
-        "06114",
-        "06116",
-        "06118",
-        "06120",
-        "06122",
-        "06124",
-        "06126"
-      ],
-      "Magdeburg": [
-        "39104",
-        "39106",
-        "39108",
-        "39110",
-        "39112",
-        "39114",
-        "39116",
-        "39118",
-        "39120",
-        "39122"
-      ],
-      "Freiburg": [
-        "79098",
-        "79100",
-        "79102",
-        "79104",
-        "79106",
-        "79108",
-        "79110",
-        "79112",
-        "79114",
-        "79115"
-      ],
-      "Lübeck": [
-        "23552",
-        "23554",
-        "23556",
-        "23558",
-        "23560",
-        "23562",
-        "23564",
-        "23566",
-        "23568",
-        "23570"
-      ],
-      "Erfurt": [
-        "99084",
-        "99085",
-        "99086",
-        "99087",
-        "99089",
-        "99091",
-        "99092",
-        "99094",
-        "99096",
-        "99097"
-      ],
-      "Oberhausen": [
-        "46045",
-        "46047",
-        "46049",
-        "46117",
-        "46119",
-        "46145",
-        "46147",
-        "46149",
-        "46242",
-        "46244"
-      ],
-      "Rostock": [
-        "18055",
-        "18057",
-        "18059",
-        "18069",
-        "18106",
-        "18107",
-        "18109",
-        "18119",
-        "18146",
-        "18147"
-      ],
-      "Kassel": [
-        "34117",
-        "34119",
-        "34121",
-        "34123",
-        "34125",
-        "34127",
-        "34128",
-        "34130",
-        "34131",
-        "34132"
-      ],
-      "Hagen": [
-        "58089",
-        "58091",
-        "58093",
-        "58095",
-        "58097",
-        "58099",
-        "58119",
-        "58135",
-        "58239",
-        "58256"
-      ],
-      "Hamm": [
-        "59063",
-        "59065",
-        "59067",
-        "59069",
-        "59071",
-        "59073",
-        "59075",
-        "59077",
-        "59174",
-        "59192"
-      ],
-      "Saarbrücken": [
-        "66111",
-        "66113",
-        "66115",
-        "66117",
-        "66119",
-        "66121",
-        "66123",
-        "66125",
-        "66126",
-        "66127"
-      ],
-      "Mainz": [
-        "55116",
-        "55118",
-        "55120",
-        "55122",
-        "55124",
-        "55126",
-        "55127",
-        "55128",
-        "55129",
-        "55131"
-      ],
-      "Mülheim": [
-        "45468",
-        "45470",
-        "45472",
-        "45473",
-        "45475",
-        "45476",
-        "45478",
-        "45479",
-        "45481",
-        "45549"
-      ],
-      "Solingen": [
-        "42651",
-        "42653",
-        "42655",
-        "42657",
-        "42659",
-        "42697",
-        "42699",
-        "42719",
-        "42781",
-        "42799"
-      ],
-      "Ludwigshafen": [
-        "67059",
-        "67061",
-        "67063",
-        "67065",
-        "67067",
-        "67069",
-        "67071",
-        "67073",
-        "67075",
-        "67098"
-      ],
-      "Leverkusen": [
-        "51373",
-        "51375",
-        "51377",
-        "51379",
-        "51381",
-        "51399",
-        "51427",
-        "51429",
-        "51465",
-        "51467"
-      ],
-      "Oldenburg": [
-        "26121",
-        "26122",
-        "26123",
-        "26125",
-        "26127",
-        "26129",
-        "26131",
-        "26133",
-        "26135",
-        "26160"
-      ],
-      "Osnabrück": [
-        "49074",
-        "49076",
-        "49078",
-        "49080",
-        "49082",
-        "49084",
-        "49086",
-        "49088",
-        "49090",
-        "49124"
-      ],
-      "Heidelberg": [
-        "69115",
-        "69117",
-        "69120",
-        "69121",
-        "69123",
-        "69124",
-        "69126",
-        "69151",
-        "69168",
-        "69181"
-      ],
-      "Darmstadt": [
-        "64283",
-        "64285",
-        "64287",
-        "64289",
-        "64291",
-        "64293",
-        "64295",
-        "64297",
-        "64319",
-        "64331"
-      ],
-      "Paderborn": [
-        "33098",
-        "33100",
-        "33102",
-        "33104",
-        "33106",
-        "33142",
-        "33154",
-        "33161",
-        "33165",
-        "33178"
-      ],
-      "Potsdam": [
-        "14467",
-        "14469",
-        "14471",
-        "14473",
-        "14476",
-        "14478",
-        "14480",
-        "14482",
-        "14612",
-        "14624"
-      ],
-      "Regensburg": [
-        "93047",
-        "93049",
-        "93051",
-        "93053",
-        "93055",
-        "93057",
-        "93059",
-        "93073",
-        "93077",
-        "93080"
-      ],
-      "Recklinghausen": [
-        "45657",
-        "45659",
-        "45661",
-        "45663",
-        "45665",
-        "45699",
-        "45721",
-        "45739",
-        "45768",
-        "45770"
-      ],
-      "Würzburg": [
-        "97070",
-        "97072",
-        "97074",
-        "97076",
-        "97078",
-        "97080",
-        "97082",
-        "97084",
-        "97199",
-        "97204"
-      ],
-      "Ingolstadt": [
-        "85049",
-        "85051",
-        "85053",
-        "85055",
-        "85057",
-        "85072",
-        "85074",
-        "85076",
-        "85077",
-        "85078"
-      ],
-      "Heilbronn": [
-        "74072",
-        "74074",
-        "74076",
-        "74078",
-        "74080",
-        "74081",
-        "74082",
-        "74083",
-        "74172",
-        "74177"
-      ],
-      "Ulm": [
-        "89073",
-        "89075",
-        "89077",
-        "89079",
-        "89081",
-        "89129",
-        "89231",
-        "89233",
-        "89250",
-        "89264"
-      ],
-      "Wolfsburg": [
-        "38440",
-        "38442",
-        "38444",
-        "38446",
-        "38448",
-        "38458",
-        "38518",
-        "38524",
-        "38528",
-        "38536"
-      ],
-      "Göttingen": [
-        "37073",
-        "37075",
-        "37077",
-        "37079",
-        "37081",
-        "37083",
-        "37085",
-        "37115",
-        "37120",
-        "37124"
-      ],
-      "Bottrop": [
-        "46236",
-        "46238",
-        "46240",
-        "46242",
-        "46244",
-        "46397",
-        "46399",
-        "46419",
-        "46535",
-        "46539"
-      ],
-      "Pforzheim": [
-        "75172",
-        "75173",
-        "75175",
-        "75177",
-        "75179",
-        "75181",
-        "75203",
-        "75217",
-        "75223",
-        "75228"
-      ],
-      "Reutlingen": [
-        "72760",
-        "72762",
-        "72764",
-        "72766",
-        "72768",
-        "72770",
-        "72793",
-        "72810",
-        "72818",
-        "72820"
-      ],
-      "Remscheid": [
-        "42853",
-        "42855",
-        "42857",
-        "42859",
-        "42897",
-        "42899",
-        "42929",
-        "42949",
-        "42951",
-        "42953"
-      ],
-      "Koblenz": [
-        "56068",
-        "56070",
-        "56072",
-        "56073",
-        "56075",
-        "56076",
-        "56077",
-        "56112",
-        "56130",
-        "56154"
-      ],
-      "Bremerhaven": [
-        "27568",
-        "27570",
-        "27572",
-        "27574",
-        "27576",
-        "27578",
-        "27580",
-        "27607",
-        "27612",
-        "27619"
-      ],
-      "Erlangen": [
-        "91052",
-        "91054",
-        "91056",
-        "91058",
-        "91080",
-        "91090",
-        "91093",
-        "91096",
-        "91126",
-        "91183"
-      ],
-      "Trier": [
-        "54290",
-        "54292",
-        "54293",
-        "54294",
-        "54295",
-        "54296",
-        "54298",
-        "54306",
-        "54309",
-        "54316"
-      ],
-      "Jena": [
-        "07743",
-        "07745",
-        "07747",
-        "07749",
-        "07751",
-        "07753",
-        "07768",
-        "07773",
-        "07778",
-        "07806"
-      ],
-      "Moers": [
-        "47441",
-        "47443",
-        "47445",
-        "47447",
-        "47475",
-        "47495",
-        "47506",
-        "47533",
-        "47551",
-        "47574"
-      ],
-      "Salzgitter": [
-        "38226",
-        "38228",
-        "38229",
-        "38239",
-        "38259",
-        "38268",
-        "38271",
-        "38272",
-        "38274",
-        "38275"
-      ],
-      "Siegen": [
-        "57072",
-        "57074",
-        "57076",
-        "57078",
-        "57080",
-        "57223",
-        "57234",
-        "57250",
-        "57258",
-        "57271"
-      ],
-      "Hildesheim": [
-        "31134",
-        "31135",
-        "31137",
-        "31139",
-        "31141",
-        "31224",
-        "31226",
-        "31228",
-        "31241",
-        "31246"
-      ],
-      "Cottbus": [
-        "03042",
-        "03044",
-        "03046",
-        "03048",
-        "03050",
-        "03051",
-        "03052",
-        "03053",
-        "03054",
-        "03055"
-      ],
-      "Gütersloh": [
-        "33330",
-        "33332",
-        "33334",
-        "33335",
-        "33378",
-        "33397",
-        "33415",
-        "33428",
-        "33442",
-        "33449"
-      ],
-      "Witten": [
-        "45452",
-        "45453",
-        "45454",
-        "45455",
-        "45456",
-        "45507",
-        "45509",
-        "45511",
-        "45513",
-        "45515"
-      ],
-      "Gera": [
-        "07545",
-        "07546",
-        "07548",
-        "07549",
-        "07551",
-        "07552",
-        "07554",
-        "07557",
-        "07570",
-        "07580"
-      ],
-      "Schwerin": [
-        "19053",
-        "19055",
-        "19057",
-        "19059",
-        "19061",
-        "19063",
-        "19065",
-        "19067",
-        "19069",
-        "19071"
-      ],
-      "Iserlohn": [
-        "58636",
-        "58638",
-        "58640",
-        "58642",
-        "58644",
-        "58675",
-        "58677",
-        "58690",
-        "58706",
-        "58708"
-      ],
-      "Zwickau": [
-        "08056",
-        "08058",
-        "08060",
-        "08062",
-        "08064",
-        "08066",
-        "08112",
-        "08115",
-        "08118",
-        "08120"
-      ],
-      "Düren": [
-        "52349",
-        "52351",
-        "52353",
-        "52355",
-        "52372",
-        "52379",
-        "52382",
-        "52385",
-        "52388",
-        "52391"
-      ],
-      "Esslingen": [
-        "73728",
-        "73730",
-        "73732",
-        "73733",
-        "73734",
-        "73760",
-        "73765",
-        "73770",
-        "73779",
-        "73793"
-      ],
-      "Ratingen": [
-        "40878",
-        "40880",
-        "40882",
-        "40883",
-        "40885",
-        "40822",
-        "40878",
-        "40880",
-        "40882",
-        "40883"
-      ],
-      "Lüdenscheid": [
-        "58507",
-        "58509",
-        "58511",
-        "58513",
-        "58515",
-        "58540",
-        "58553",
-        "58566",
-        "58579",
-        "58584"
-      ],
-      "Lünen": [
-        "44532",
-        "44534",
-        "44536",
-        "44575",
-        "44577",
-        "44579",
-        "44628",
-        "44629",
-        "44649",
-        "44651"
-      ],
-      "Villingen-Schwenningen": [
-        "78048",
-        "78050",
-        "78052",
-        "78054",
-        "78056",
-        "78083",
-        "78087",
-        "78089",
-        "78098",
-        "78112"
-      ],
-      "Konstanz": [
-        "78462",
-        "78464",
-        "78465",
-        "78467",
-        "78479",
-        "78532",
-        "78549",
-        "78554",
-        "78564",
-        "78576"
-      ],
-      "Worms": [
-        "67547",
-        "67549",
-        "67551",
-        "67574",
-        "67577",
-        "67578",
-        "67580",
-        "67582",
-        "67590",
-        "67592"
-      ],
-      "Marl": [
-        "45768",
-        "45770",
-        "45772",
-        "45879",
-        "45881",
-        "45883",
-        "45884",
-        "45886",
-        "45888",
-        "45889"
-      ],
-      "Velbert": [
-        "42549",
-        "42551",
-        "42553",
-        "42555",
-        "42579",
-        "42599",
-        "42653",
-        "42655",
-        "42697",
-        "42699"
-      ],
-      "Minden": [
-        "32423",
-        "32425",
-        "32427",
-        "32429",
-        "32457",
-        "32469",
-        "32479",
-        "32491",
-        "32545",
-        "32547"
-      ],
-      "Norderstedt": [
-        "22844",
-        "22846",
-        "22848",
-        "22850",
-        "22851",
-        "22869",
-        "22880",
-        "22885",
-        "22889",
-        "22891"
-      ],
-      "Neumünster": [
-        "24534",
-        "24536",
-        "24537",
-        "24539",
-        "24568",
-        "24576",
-        "24582",
-        "24589",
-        "24594",
-        "24598"
-      ],
-      "Delmenhorst": [
-        "27749",
-        "27751",
-        "27753",
-        "27755",
-        "27757",
-        "27777",
-        "27793",
-        "27798",
-        "27804",
-        "27809"
-      ],
-      "Viersen": [
-        "41747",
-        "41748",
-        "41749",
-        "41751",
-        "41812",
-        "41836",
-        "41849",
-        "41860",
-        "41885",
-        "41889"
-      ],
-      "Rheine": [
-        "48429",
-        "48431",
-        "48432",
-        "48441",
-        "48455",
-        "48465",
-        "48477",
-        "48480",
-        "48485",
-        "48488"
-      ],
-      "Gladbeck": [
-        "45964",
-        "45966",
-        "45968",
-        "45970",
-        "46236",
-        "46238",
-        "46240",
-        "46242",
-        "46244",
-        "46397"
-      ],
-      "Troisdorf": [
-        "53840",
-        "53842",
-        "53844",
-        "53859",
-        "53879",
-        "53881",
-        "53883",
-        "53885",
-        "53889",
-        "53894"
-      ],
-      "Fürth": [
-        "90762",
-        "90763",
-        "90765",
-        "90766",
-        "90768",
-        "90513",
-        "90518",
-        "90522",
-        "90530",
-        "90537"
-      ]
-
-      
-    }
+    "loan_runtime": {
+    "risk_house": 0.0,
+    "house_loan_value": 0.0,
+    "house_term": 0,
+    "house_monthly_installment": 0.0,
+    "risk_car": 0.0,
+    "car_loan_total": 0.0,
+    "car_term": 0,
+    "car_monthly_installment": 0.0,
+    "n_cars": 0,
+    "n_cars_owned": 0,
+    "n_cars_financed": 0
+  }
   },
 
   "identifiers": {
@@ -1257,7 +90,8 @@
       "algorithm": "iso_7064_mod_11_10",
       "description": "Follows German Tax ID digit distribution rules"
     },
-    "description": "Synthetic German Steuer-ID following authentic format rules"
+    "description": "Synthetic German Steuer-ID following authentic format rules",
+    "source":"https://www.oecd.org/content/dam/oecd/en/topics/policy-issue-focus/aeoi/germany-tin.pdf"
   }
 },
 
@@ -1266,29 +100,31 @@
     "age_max": 65,
     "min_employment_age_years": 16,
     "min_marriage_age_years": 18,
-    "pension_age_years": 60,
-    "dob_day_max": 28,
+    "pension_age_years": 50,
     "fixed_term_contract_days_min": 180,
     "fixed_term_contract_days_max": 730,
     "max_future_contract_end_days": 365,
-    "probation_days": 182
+    "dob_day_max": 28, 
+    "probation_days": 182,
+    "source":"https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Pensions_and_labour_market_participation_-_main_characteristics,https://www-genesis.destatis.de/datenbank/online/statistic/12251/table/12251-0007/search/s/MTIyNTE="  
   },
   "limits": {
     "max_cars": 3,
-    "max_securities": 10,
     "max_liabilities": 5,
     "securities_count": {
       "min": 0,
-      "max": 10
+      "max": 10     
     },
     "liabilities_count": {
       "min": 0,
-      "max": 5
+      "max": 5,
+      "source":" assumed https://www.destatis.de/EN/Themes/Society-Environment/Income-Consumption-Living-Conditions/Assets-Debts/Tables/household-owning-real-proberty-evs.html,https://www.destatis.de/EN/Themes/Society-Environment/Income-Consumption-Living-Conditions/Assets-Debts/Tables/gross-financial-assets-evs.html"    
     },
     "securities_min": 0,
     "securities_max": 10,
     "liabilities_min": 0,
-    "liabilities_max": 5
+    "liabilities_max": 5,
+     "source":" assumed https://www.destatis.de/EN/Themes/Society-Environment/Income-Consumption-Living-Conditions/Equipment-Consumer-Durables/Tables/liste-equipment-households-vehicles-germany.html?,https://www.destatis.de/EN/Themes/Society-Environment/Income-Consumption-Living-Conditions/Assets-Debts/Tables/household-owning-real-proberty-evs.html,https://www.destatis.de/EN/Themes/Society-Environment/Income-Consumption-Living-Conditions/Assets-Debts/Tables/gross-financial-assets-evs.html"
   },
   "fieldnames": [
     "id",
@@ -1319,6 +155,9 @@
     "marital_property_regime",
     "married_since",
     "n_cars",
+    "n_cars_owned",
+    "n_cars_financed",
+    "loan_purpose",
     "income_currency",
     "income_work",
     "income_rent",
@@ -1361,6 +200,7 @@
 
   "year_built_min": 1950,
   "year_built_max_offset": 1,
+  "source":"Asummed https://www.destatis.de/EN/Themes/Society-Environment/Housing/Tables/dwelling-units-buildings-with-housing-space-year.html",
 
   "residential": {
     "stories_choices": [0, 1, 2, 3, 4],
@@ -1369,7 +209,8 @@
     "property_size_max": 2000,
     "living_space_min": 60,
     "living_space_cap_ratio": 0.8,
-    "living_space_max_cap": 500
+    "living_space_max_cap": 500,
+    "source":"Assumed https://www.destatis.de/EN/Themes/Economy/Short-Term-Indicators/_node.html#252986, https://www.destatis.de/EN/Themes/Society-Environment/Housing/_node.html"
   },
 
   "commercial": {
@@ -1378,7 +219,8 @@
     "property_size_min": 500,
     "property_size_max": 10000,
     "living_space_min": 200,
-    "living_space_cap_ratio": 0.9
+    "living_space_cap_ratio": 0.9,
+    "source":"Assumed https://www.destatis.de/EN/Themes/Economy/Short-Term-Indicators/_node.html#252986, https://www.destatis.de/EN/Themes/Society-Environment/Housing/_node.html"
   },
 
   "rooms": { "sqm_per_room_min": 20, "sqm_per_room_max": 30 },
@@ -1396,7 +238,8 @@
     "age_cap_years": 50,
     "type_risk_commercial": 0.2,
     "usage_risk_rented": -0.1,
-    "weights": { "ltv": 0.5, "age": 0.3, "type": 0.1, "usage": 0.1 }
+    "weights": { "ltv": 0.5, "age": 0.3, "type": 0.1, "usage": 0.1 },
+    "source":"assumed https://www.destatis.de/Europa/EN/Topic/Population-Labour-Social-Issues/Social-issues-living-conditions/RentedAccommodation.html?,attributes_real_estate_model_features_cate.csv"
   },
 
   "fallbacks": {
@@ -1408,17 +251,13 @@
     "small_terms": [120, 180, 240],
     "medium_threshold": 400000,
     "medium_terms": [240, 300, 360],
-    "large_terms": [300, 360, 420]
+    "large_terms": [300, 360, 420],
+    "source":"Assumed https://www.bundesbank.de/resource/blob/908924/3ef9d9a4eaeae8a8779ccec3ac464970/mL/2023-04-vermoegensbefragung-data.pdf?,https://www.ecb.europa.eu/stats/ecb_surveys/hfcs/html/index.en.html,https://www.bundesbank.de/resource/blob/908924/3ef9d9a4eaeae8a8779ccec3ac464970/mL/2023-04-vermoegensbefragung-data.pdf?"
   }
 }
 
 },
 
-
-  "loan_types_trigger_house": [
-    "house",
-    "both"
-  ],
   "faker": {
     "locale": "de_DE"
   },
@@ -1458,6 +297,9 @@
       "marital_property_regime",
       "married_since",
       "n_cars",
+      "n_cars_owned",
+      "n_cars_financed",
+      "loan_purpose",
       "income_currency",
       "income_work",
       "income_rent",
@@ -1481,16 +323,15 @@
     "probation_days": 182,
     "fixed_term_contract_days_min": 180,
     "fixed_term_contract_days_max": 730,
-    "fixed_term_end_cap_days_ahead": 365
-  },
-  "loan": {
-    "house_trigger_types": [
-      "house",
-      "both"
-    ]
+    "fixed_term_end_cap_days_ahead": 365,
+    "source":"https://www.loc.gov/item/global-legal-monitor/2024-09-03/germany-act-to-protect-minors-in-foreign-marriages-enters-into-force/, https://www-genesis.destatis.de/datenbank/online/statistic/12251/table/12251-0007/search/s/MTIyNTE="
   },
 
-  
+  "loan": {
+    "house_trigger_types": ["house", "both"],
+    "car_trigger_types": ["car", "both"]
+  },
+
 
   "preprocess": {
     "processed_dir": "data/processed/",
@@ -1503,7 +344,6 @@
     "out_dir": "data/evaluation/"
     
   },
-
 
   "logging": {
     "progress_every": 1000
@@ -1527,11 +367,13 @@
       "car_loan_term"  
     ],
     "type_distribution": {
-    "categories": { "car": 0.85, "motorcycle": 0.10, "truck": 0.05 }
+    "categories": { "car": 0.85, "motorcycle": 0.10, "truck": 0.05 },
+    "source":"Assumed https://elib.dlr.de/118702/1/ISCTSC_11_paper_65.pdf"
   },
 
   "state_distribution": {
-    "categories": { "new": 0.15, "used": 0.85 }
+    "categories": { "new": 0.15, "used": 0.85 },
+    "source": "https://www.dbresearch.com/PROD/RPS_EN-PROD/PROD0000000000529231/More_and_older_cars_in_Germany.xhtml?,https://www.statista.com/topics/12379/used-vehicles-in-germany/?srsltid=AfmBOopYFOl4dndUkaFOuhpoc-Q-_AuJiKGHYjgZEg7WtNBsBEG0OKAw,attributes_vehicle_model_features.csv → price_used,Statistisches Bundesamt (Destatis), Consumer Price Index – Used passenger cars; vehicle stock and age structure statistics."
   },
 
   "year": {
@@ -1541,10 +383,11 @@
   "mileage": {
     "new_min": 10,
     "new_max": 500,
-    "avg_yearly_by_type": { "car": 15000, "motorcycle": 5000, "truck": 80000 },
+    "avg_yearly_by_type": { "car": 12320, "motorcycle": 2982, "truck": 23891 },
     "noise_ratio": 0.10,
     "fallback_min": 1000,
-    "fallback_max": 5000
+    "fallback_max": 5000,
+    "source":"assumed https://elib.dlr.de/118702/1/ISCTSC_11_paper_65.pdf"
   },
 
   "pricing": {
@@ -1553,7 +396,8 @@
     "variance_min": 0.95,
     "variance_max": 1.05,
     "floor_min": 1500,
-    "floor_max": 4000
+    "floor_max": 4000,
+    "source": "assumed https://tradingeconomics.com/germany/new-passenger-car-registrations-yoy, https://www.statista.com/statistics/810662/passenger-cars-stock-germany/?srsltid=AfmBOoqdx1zT7tLLiH2DNDSdQhXPltrSlLhidn9Qm5JC8T8lzuVRr47C, https://theicct.org/wp-content/uploads/2024/12/250114_Pocketbook_2024_25_Web_korr.pdf, attributes_vehicle_model_features.csv → price_new, Statistisches Bundesamt (Destatis), Consumer Price Index for new passenger cars; official vehicle registration and stock statistics."
   },
 
   "loan": {
@@ -1563,7 +407,8 @@
       { "max_value": 10000, "terms": [12, 24, 36, 48] },
       { "max_value": 30000, "terms": [48, 60, 72] },
       { "max_value": 999999999, "terms": [72, 84, 96, 120] }
-    ]
+    ],
+    "source":"assumed https://www.targobank.de/de/kredit/autokredit.html?, https://www.destatis.de/EN/Themes/Society-Environment/Income-Consumption-Living-Conditions/Equipment-Consumer-Durables/Tables/liste-equipment-households-vehicles-germany.html#55708,https://www.smava.de/kredit/loan/?,Derived from Statistisches Bundesamt (Destatis) EVS household debt and vehicle expenditure statistics."
   },
 
   "risk_model": {
@@ -1578,11 +423,72 @@
     },
     "final_divisor": 15.0,
     "min_score": 1,
-    "max_score": 5
+    "max_score": 5,
+    "source":"assumed https://tradingeconomics.com/germany/new-passenger-car-registrations-yoy, https://www.statista.com/statistics/810662/passenger-cars-stock-germany/?srsltid=AfmBOoqdx1zT7tLLiH2DNDSdQhXPltrSlLhidn9Qm5JC8T8lzuVRr47C, https://theicct.org/wp-content/uploads/2024/12/250114_Pocketbook_2024_25_Web_korr.pdf, attributes_vehicle_model_features.csv → price_new, Statistisches Bundesamt (Destatis), Consumer Price Index for new passenger cars; official vehicle registration and stock statistics."
+  },
+
+  "is_used": {
+    "distribution": {
+      "used": 0.6968,
+      "new": 0.3032
+    },
+    "description": "Probability that a privately owned car is used versus new at registration.",
+    "source": [
+      "Statista – Neuzulassungen von Pkw in Deutschland",
+      "https://de.statista.com/statistik/daten/studie/74433/umfrage/neuzulassungen-von-pkw-in-deutschland/",
+      "Statista – Besitzumschreibungen von Personenkraftwagen",
+      "https://de.statista.com/statistik/daten/studie/4756/umfrage/entwicklung-der-besitzumschreibungen-von-personenkraftwagen-in-deutschland/"
+    ]
+  },
+
+  "is_financed_new_car": {
+    "distribution": {
+      "yes": 0.49,
+      "no": 0.51
+    },
+    "description": "Share of newly purchased private cars financed via credit or leasing.",
+    "source": [
+      "Statista – Anteil der per Kredit oder Leasing finanzierten Pkw",
+      "https://de.statista.com/statistik/daten/studie/1065113/umfrage/anteil-der-per-kredit-oder-leasing-finanzierten-privaten-pkw-in-deutschland/"
+    ]
+  },
+
+  "is_financed_used_car": {
+    "distribution": {
+      "yes": 0.34,
+      "no": 0.66
+    },
+    "description": "Share of used private cars financed via credit or leasing.",
+    "source": [
+      "Statista – Anteil der per Kredit oder Leasing finanzierten Pkw",
+      "https://de.statista.com/statistik/daten/studie/1065113/umfrage/anteil-der-per-kredit-oder-leasing-finanzierten-privaten-pkw-in-deutschland/"
+    ]
+  },
+
+  "short_registration_new_only": {
+    "distribution": {
+      "yes": 0.0407,
+      "no": 0.9593
+    },
+    "description": "Probability of short-term registration (Kurzzulassung) for new cars only.",
+    "note": "Applied only if car_state == 'new'",
+    "source": [
+      "Kraftfahrt-Bundesamt (KBA) – Neuzulassungen",
+      "https://www.kba.de/DE/Statistik/Fahrzeuge/Neuzulassungen/neuzulassungen_node.html"
+    ]
   }
     
   },
   "constants": {
     "days_per_year": 365.2425
+  },
+
+  "address": {
+  "osm_pool": {
+    "enabled": true,
+    "path": "../data/osm_address_pool_de.json"
   }
+}
+
+
 }

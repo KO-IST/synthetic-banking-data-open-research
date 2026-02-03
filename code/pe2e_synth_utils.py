@@ -3,28 +3,24 @@ import csv
 import json
 import random
 import math
-from datetime import date, timedelta,datetime
-
-from typing import Dict, List, Tuple, Optional, Any
-
+import re
 import numpy as np
+from pathlib import Path
+from datetime import date, timedelta,datetime
+from typing import Dict, List, Tuple, Optional, Any
 from faker import Faker
-
 
 def load_config(config_file: str) -> Dict[str, Any]:
     with open(config_file, "r", encoding="utf-8") as f:
         return json.load(f)
 
-
 def _cfg_get(cfg: Dict[str, Any], path: str, default: Any = None) -> Any:
- 
     cur: Any = cfg
     for k in path.split("."):
         if not isinstance(cur, dict) or k not in cur:
             return default
         cur = cur[k]
     return cur
-
 
 def _safe_add_years(d: date, years: int, day_cap: int = 28) -> date:
     y = d.year + int(years)
@@ -43,7 +39,6 @@ def map_employment_to_job_type(employment_status: str) -> str:
         return employment_status
     return "other"
 
-
 def normalize_gender(g: str) -> str:
     """Normalize gender to 'male' / 'female' / 'other'."""
     s = str(g).strip().lower()
@@ -53,14 +48,12 @@ def normalize_gender(g: str) -> str:
         return "female"
     return "other"
 
-
 def _norm_cdf(x: float, mu: float, sigma: float) -> float:
     """Normal CDF using math.erf (no SciPy)."""
     if sigma <= 0:
         return 1.0 if x >= mu else 0.0
     z = (x - mu) / (sigma * math.sqrt(2.0))
     return 0.5 * (1.0 + math.erf(z))
-
 
 def _discretize_normal_to_0_3(dist_cfg: Dict) -> Dict[int, float]:
     mu = float(dist_cfg.get("mean", 1.0))
@@ -107,6 +100,15 @@ def _parse_reference_date(cfg: Dict[str, Any]) -> date:
         return date.today()
     return datetime.strptime(str(s), "%Y-%m-%d").date()
 
+def normalize_osm_housenumber(hn: str) -> str:
+    s = str(hn or "").strip()
+    if not s:
+        return s
+    s = re.sub(r"\s+", " ", s)
+    if ";" in s:
+        s = s.split(";", 1)[0].strip()
+    s = s.replace(" / ", "/").replace("/ ", "/").replace(" /", "/")
+    return s
 
 class StatisticsManager:
     def __init__(
@@ -170,11 +172,31 @@ class StatisticsManager:
             value = np.random.poisson(lambda_val)
             return float(np.clip(value, dist_config.get("min", 0), dist_config.get("max", np.inf)))
 
+        if dist_type == "beta_scaled":
+            alpha = float(dist_config.get("alpha", 2))
+            beta_param = float(dist_config.get("beta", 5))
+            min_val = float(dist_config.get("min", 0))
+            max_val = float(dist_config.get("max", 1))
+            value = np.random.beta(alpha, beta_param)
+            scaled_value = value * (max_val - min_val) + min_val
+            return float(scaled_value)
+        
+        if dist_type == "truncated_normal":
+            mean = float(dist_config["mean"])
+            std = float(dist_config["std"])
+            min_val = float(dist_config.get("min", mean - 3*std))
+            max_val = float(dist_config.get("max", mean + 3*std))
+            max_attempts = 100
+            for _ in range(max_attempts):
+                value = np.random.normal(mean, std)
+                if min_val <= value <= max_val:
+                    return float(value)
+            return float(np.clip(np.random.normal(mean, std), min_val, max_val))
+        
         if dist_type == "categorical":
             categories = dist_config.get("categories", {})
             if not isinstance(categories, dict) or not categories:
                 raise ValueError("categorical distribution missing 'categories'")
-
             keys = list(categories.keys())
             weights = []
             for k in keys:
@@ -183,23 +205,18 @@ class StatisticsManager:
                 except Exception:
                     w = 0.0
                 weights.append(max(0.0, w))
-
             s = sum(weights)
             if s <= 0:
                 return random.choice(keys)
-
             weights = [w / s for w in weights]
             return random.choices(keys, weights=weights, k=1)[0]
-
         if dist_type == "probability":
             prob = float(dist_config.get("probability", 0.0))
             return random.random() < prob
-
         if dist_type == "fixed":
             return dist_config.get("value")
-
         raise ValueError(f"Unknown distribution type: {dist_type}")
-
+    
     def save_statistics(self, filepath: str):
         with open(filepath, "w", encoding="utf-8") as f:
             json.dump(self.stats, f, indent=2, ensure_ascii=False)
@@ -209,38 +226,38 @@ class DataGenerator:
         self.stats = stats_manager
         self.fake = fake
         self.config = config or stats_manager.config or {}
-        self.age_min = int(_cfg_get(self.config, "constraints.age_min", 18))
-        self.age_max = int(_cfg_get(self.config, "constraints.age_max", 65))
-        self.pension_age_years = int(_cfg_get(self.config, "constraints.pension_age_years", 65))
-        self.min_employment_age_years = int(_cfg_get(self.config, "constraints.min_employment_age_years", 18))
-        self.min_marriage_age_years = int(_cfg_get(self.config, "constraints.min_marriage_age_years", 18))
+        self.age_min = int(_cfg_get(self.config, "constraints.age_min"))
+        self.age_max = int(_cfg_get(self.config, "constraints.age_max"))
+        self.pension_age_years = int(_cfg_get(self.config, "constraints.pension_age_years"))
+        self.min_employment_age_years = int(_cfg_get(self.config, "constraints.min_employment_age_years"))
+        self.min_marriage_age_years = int(_cfg_get(self.config, "constraints.min_marriage_age_years"))
         self.dob_day_max = int(_cfg_get(self.config, "constraints.dob_day_max",
-                                        _cfg_get(self.config, "defaults.dob_day_max", 28)))
-        self.default_country = str(_cfg_get(self.config, "defaults.country", "Deutschland"))
-        self.income_currency = str(_cfg_get(self.config, "defaults.income_currency", "EUR"))
-        self.min_cost_of_living = float(_cfg_get(self.config, "defaults.min_cost_of_living", 800.0))
-        self.cost_of_living_ratio_fallback = float(_cfg_get(self.config, "defaults.cost_of_living_ratio_fallback", 0.70))
+                                        _cfg_get(self.config, "defaults.dob_day_max")))
+        self.default_country = str(_cfg_get(self.config, "defaults.country"))
+        self.income_currency = str(_cfg_get(self.config, "defaults.income_currency"))
+        self.min_cost_of_living = float(_cfg_get(self.config, "defaults.min_cost_of_living.value"))
+        self.cost_of_living_ratio_fallback = float(_cfg_get(self.config, "defaults.cost_of_living_ratio_fallback.value"))
         self.tax_id_length = int(_cfg_get(self.config, "defaults.tax_id_length", 11))
-
-        self.birthplace_same_citizenship_prob = float(_cfg_get(self.config, "defaults.birthplace_same_citizenship_prob", 0.9))
-        self.citizenship_is_germany_prob = float(_cfg_get(self.config, "defaults.citizenship_is_germany_prob", 0.9))
-
-        self.marriage_take_partner_f = float(_cfg_get(self.config, "defaults.marriage_partner_take_prob_female", 0.75))
-        self.marriage_take_partner_m = float(_cfg_get(self.config, "defaults.marriage_partner_take_prob_male", 0.25))
-        self.marriage_combined_f = float(_cfg_get(self.config, "defaults.marriage_combined_prob_female", 0.30))
-        self.marriage_combined_m = float(_cfg_get(self.config, "defaults.marriage_combined_prob_male", 0.10))
-        self.divorced_keep_birth_prob = float(_cfg_get(self.config, "defaults.divorced_keep_birth_prob", 0.50))
-
-        self.probation_days = int(_cfg_get(self.config, "constraints.probation_days", 182))
-        self.fixed_term_contract_days_min = int(_cfg_get(self.config, "constraints.fixed_term_contract_days_min", 180))
-        self.fixed_term_contract_days_max = int(_cfg_get(self.config, "constraints.fixed_term_contract_days_max", 730))
-        self.max_future_contract_end_days = int(_cfg_get(self.config, "constraints.max_future_contract_end_days", 365))
-
-        self.max_cars = int(_cfg_get(self.config, "limits.max_cars", 3))
-        self.securities_min = int(_cfg_get(self.config, "limits.securities_count.min", 0))
-        self.securities_max = int(_cfg_get(self.config, "limits.securities_count.max", 10))
-        self.liabilities_min = int(_cfg_get(self.config, "limits.liabilities_count.min", 0))
-        self.liabilities_max = int(_cfg_get(self.config, "limits.liabilities_count.max", 5))
+        self.birthplace_same_citizenship_prob = float(_cfg_get(self.config, "defaults.birthplace_same_citizenship_prob.value"))
+        self.citizenship_is_germany_prob = float(_cfg_get(self.config, "defaults.citizenship_is_germany_prob.value"))
+        self.marriage_take_partner_f = float(_cfg_get(self.config, "defaults.marriage_partner_take_prob_female.value"))
+        self.marriage_take_partner_m = float(_cfg_get(self.config, "defaults.marriage_partner_take_prob_male.value"))
+        self.marriage_combined_f = float(_cfg_get(self.config, "defaults.marriage_combined_prob_female.value"))
+        self.marriage_combined_m = float(_cfg_get(self.config, "defaults.marriage_combined_prob_male.value"))
+        self.divorced_keep_birth_prob = float(_cfg_get(self.config, "defaults.divorced_keep_birth_prob.value"))
+        self.probation_days = int(_cfg_get(self.config, "constraints.probation_days"))
+        self.fixed_term_contract_days_min = int(_cfg_get(self.config, "constraints.fixed_term_contract_days_min"))
+        self.fixed_term_contract_days_max = int(_cfg_get(self.config, "constraints.fixed_term_contract_days_max"))
+        self.max_future_contract_end_days = int(_cfg_get(self.config, "constraints.max_future_contract_end_days"))
+        self.max_cars = int(_cfg_get(self.config, "limits.max_cars"))
+        self.securities_min = int(_cfg_get(self.config, "limits.securities_count.min"))
+        self.securities_max = int(_cfg_get(self.config, "limits.securities_count.max"))
+        self.liabilities_min = int(_cfg_get(self.config, "limits.liabilities_count.min"))
+        self.liabilities_max = int(_cfg_get(self.config, "limits.liabilities_count.max"))
+        self.osm_pool_enabled = bool(_cfg_get(self.config, "address.osm_pool.enabled", True))
+        self.osm_pool_path = str(_cfg_get(self.config, "address.osm_pool.path", "data/osm_address_pool_de.json"))
+        self.osm_pool_country_only = bool(_cfg_get(self.config, "address.osm_pool.only_for_germany", True))
+        self._osm_pool: Optional[List[Dict[str, str]]] = None
 
     @staticmethod
     def _parse_age_key(key: str) -> Tuple[Optional[int], Optional[int]]:
@@ -269,6 +286,50 @@ class DataGenerator:
             except Exception:
                 return None, None
         return None, None
+     
+    def _load_osm_pool(self) -> List[Dict[str, str]]:
+        if self._osm_pool is not None:
+            return self._osm_pool
+        p = Path(self.osm_pool_path)
+        if not p.exists():
+            raise FileNotFoundError(
+                f"OSM address pool not found: {self.osm_pool_path}. "
+                f"Generate it first (osm_address_pool.py)."
+            )
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except Exception as e:
+            raise RuntimeError(f"Failed to parse OSM pool JSON: {self.osm_pool_path} ({e})")
+        if not isinstance(data, list) or not data:
+            raise ValueError(f"OSM pool is empty/invalid list: {self.osm_pool_path}")
+        clean: List[Dict[str, str]] = []
+        for x in data:
+            if not isinstance(x, dict):
+                continue
+            street = str(x.get("street") or "").strip()
+            housenumber = str(x.get("housenumber") or "").strip()
+            zip_code = str(x.get("zip_code") or "").strip()
+            city = str(x.get("city") or "").strip()
+            if street and housenumber and zip_code and city:
+                clean.append({
+                    "street": street,
+                    "housenumber": housenumber,
+                    "zip_code": zip_code,
+                    "city": city,
+                    "country": str(x.get("country") or "Deutschland").strip(),
+                })
+        if not clean:
+            raise ValueError(
+                f"OSM pool contains no usable rows (missing street/hn/zip/city): {self.osm_pool_path}"
+            )
+        self._osm_pool = clean
+        return self._osm_pool
+
+    def _sample_osm_address(self) -> Dict[str, str]:
+        if not self.osm_pool_enabled:
+            raise RuntimeError("OSM pool is disabled in config, but you requested OSM-only addresses.")
+        pool = self._load_osm_pool()
+        return random.choice(pool)
 
     def _sample_categorical_by_age(self, cfg: Dict, age: int, fallback_dist: Optional[Dict] = None) -> Optional[str]:
         if not isinstance(cfg, dict) or cfg.get("distribution_type") != "categorical_by_age":
@@ -278,7 +339,6 @@ class DataGenerator:
                 except Exception:
                     return None
             return None
-
         groups = cfg.get("age_groups", {})
         if not isinstance(groups, dict) or not groups:
             if fallback_dist:
@@ -287,7 +347,6 @@ class DataGenerator:
                 except Exception:
                     return None
             return None
-
         for k, catmap in groups.items():
             lo, hi = self._parse_age_key(k)
             if lo is None and hi is None:
@@ -297,7 +356,6 @@ class DataGenerator:
                 keys = list(catmap.keys())
                 weights = list(catmap.values())
                 return random.choices(keys, weights=weights, k=1)[0]
-
         if fallback_dist:
             try:
                 return self.stats.sample_from_distribution(fallback_dist)
@@ -325,17 +383,13 @@ class DataGenerator:
                     lo, hi = int(bucket[:-1]), self.age_max
             except Exception:
                 lo, hi = self.age_min, self.age_max
-
             age = random.randint(max(lo, self.age_min), min(hi, self.age_max))
             return self._clamp_age(age)
-
         dist = self.stats.get_stat("demographics", "age_distribution") or {}
         if not dist:
             return self._clamp_age((self.age_min + self.age_max) // 2)
-
         x = float(self.stats.sample_from_distribution(dist))
         age = int(np.round(x))
-
         try:
             dist_min = int(np.floor(float(dist.get("min", self.age_min))))
         except Exception:
@@ -344,26 +398,20 @@ class DataGenerator:
             dist_max = int(np.ceil(float(dist.get("max", self.age_max))))
         except Exception:
             dist_max = self.age_max
-
         age = int(np.clip(age, dist_min, dist_max))
         return self._clamp_age(age)
 
-
-
     def gen_date_of_birth(self, age: Optional[int] = None) -> date:
-    
         if age is None:
             age = self.gen_age()
         age = self._clamp_age(age)
         y = self.stats.current_year - age
         max_month = self.stats.today.month
         month = random.randint(1, max_month)
-
         if month < max_month:
             max_day = self.dob_day_max
         else:
             max_day = min(self.stats.today.day, self.dob_day_max)
-
         day = random.randint(1, max(1, max_day))
         day = min(day, 28) 
         return date(y, month, day)
@@ -385,19 +433,15 @@ class DataGenerator:
 
     def gen_marital_status(self, date_of_birth: date) -> Tuple[str, Optional[date], Optional[str]]:
         age = self._clamp_age(self._age_on(date_of_birth, self.stats.today))
-
         by_age_cfg = self.stats.get_stat("demographics", "marital_status_by_age")
         fallback_cfg = self.stats.get_stat("demographics", "marital_status_distribution")
-
         if age < self.age_min:
             marital_status = "single"
         else:
             ms = self._sample_categorical_by_age(by_age_cfg, age, fallback_dist=fallback_cfg)
             marital_status = ms if ms else (self.stats.sample_from_distribution(fallback_cfg) if fallback_cfg else "single")
-
         married_since: Optional[date] = None
         marital_property_regime: Optional[str] = None
-
         if marital_status == "married":
             if age < self.min_marriage_age_years:
                 marital_status = "single"
@@ -430,13 +474,10 @@ class DataGenerator:
             first_name = self.fake.first_name_female()
         else:
             first_name = random.choice([self.fake.first_name_male(), self.fake.first_name_female()])
-
         birth_name = self.fake.last_name()
         surname = birth_name
-
         if marital_status in ["married", "divorced"]:
             partner_surname = self.fake.last_name()
-
             if marital_status == "married":
                 prob_take_partner = self.marriage_take_partner_f if g == "female" else self.marriage_take_partner_m
                 if random.random() < prob_take_partner:
@@ -446,7 +487,6 @@ class DataGenerator:
                         surname = f"{birth_name}-{partner_surname}"
             elif marital_status == "divorced":
                 surname = birth_name if random.random() < self.divorced_keep_birth_prob else partner_surname
-
         return first_name, surname, birth_name
 
     def gen_citizenship(self) -> str:
@@ -460,40 +500,16 @@ class DataGenerator:
 
     def gen_place_of_birth(self, citizenship: str) -> str:
         return citizenship if random.random() < self.birthplace_same_citizenship_prob else self.fake.country()
-
+        
     def gen_address(self) -> Tuple[str, str, str, str]:
-
-        city_zip_map = _cfg_get(self.config, "german_addresses.city_zip_mapping", None)
-        if city_zip_map and isinstance(city_zip_map, dict) and city_zip_map:
-            city = random.choice(list(city_zip_map.keys()))
-            zipcode = random.choice(city_zip_map[city])
-        else:
-            city = self.fake.city()
-            zipcode = self.fake.postcode()
-        street = self.fake.street_name()
-        house_number = self._gen_german_house_number()
+        osm = self._sample_osm_address()
+        street = str(osm.get("street") or "").strip()
+        house_number = normalize_osm_housenumber(osm.get("housenumber"))
+        zipcode = str(osm.get("zip_code") or "").strip()
+        city = str(osm.get("city") or "").strip()
+        if not (street and house_number and zipcode and city):
+            raise ValueError(f"Invalid OSM address row: {osm}")
         return street, house_number, zipcode, city
-    
-    def _gen_german_house_number(self) -> str:
-        rand = random.random()
-        beta_sample = random.betavariate(2, 5)  
-        base_num = int(1 + beta_sample * 199)
-        if rand < 0.70:
-            return str(base_num)
-        elif rand < 0.90:
-            letter = random.choice(['a', 'b', 'c', 'd'])
-            return f"{base_num}{letter}"
-        elif rand < 0.98:
-            span = random.choice([2, 2, 4])
-            end_num = base_num + span
-            if base_num % 2 != end_num % 2:
-                end_num += 1
-            return f"{base_num}-{end_num}"
-        else:
-            if base_num % 2 == 1:
-                base_num += 1
-            second_num = base_num + 2
-            return f"{base_num}/{second_num}"
 
     def gen_tax_id(self) -> str:
         cfg = _cfg_get(self.config, "identifiers.tax_id", {}) or {}
@@ -528,32 +544,24 @@ class DataGenerator:
     
     def gen_employment_status(self, age: int, is_pensioneer: bool) -> str:
         age = self._clamp_age(age)
-
         if is_pensioneer:
             return "pensionaire"
-
         by_age_cfg = self.stats.get_stat("employment", "employment_status_by_age")
         fallback_cfg = self.stats.get_stat("employment", "employment_status")
-
         v = self._sample_categorical_by_age(by_age_cfg, age, fallback_dist=fallback_cfg)
         if v:
             if v == "pensionaire":
              return "not_employed"
             return v
-
         if not fallback_cfg:
             return "not_employed"
-
         status = str(self.stats.sample_from_distribution(fallback_cfg))
         if status == "pensionaire":
             return "not_employed"
-
         allowed = set((fallback_cfg.get("categories") or {}).keys())
         if allowed and status not in allowed:
             return "not_employed"
-
         return status
-
 
     def gen_job(self, employment_status: str) -> Optional[str]:
         if employment_status in {"unemployed", "not_employed"}:
@@ -580,7 +588,6 @@ class DataGenerator:
         fixed_term_employment = False
         end_of_contract = None
         probation_end = None
-
         if employment_status not in ["unemployed", "not_employed","pensionaire"]:
             earliest_employment_date = _safe_add_years(date_of_birth, self.min_employment_age_years, day_cap=self.dob_day_max)
             if earliest_employment_date >= self.stats.today:
@@ -590,35 +597,27 @@ class DataGenerator:
                 return None, False, None, None
             random_days = random.randint(0, days_range)
             employed_since = earliest_employment_date + timedelta(days=random_days)
-
             fixed_term_prob = self.stats.get_stat("employment", "fixed_term_employment_rate")
             fixed_term_employment = bool(self.stats.sample_from_distribution(fixed_term_prob)) if fixed_term_prob else False
-
             if fixed_term_employment:
                 contract_duration = timedelta(days=random.randint(self.fixed_term_contract_days_min, self.fixed_term_contract_days_max))
-
                 if employed_since < self.stats.today - timedelta(days=730):  
                     future_days = random.randint(30, self.max_future_contract_end_days)
                     end_of_contract = self.stats.today + timedelta(days=future_days)
                 else:
                     end_of_contract = min(employed_since + contract_duration, self.stats.today + timedelta(days=self.max_future_contract_end_days))
-
             probation_end = employed_since + timedelta(days=self.probation_days)
-
         return employed_since, bool(fixed_term_employment), end_of_contract, probation_end
 
     def gen_income_from_employment(self, employment_status: str) -> float:
         if employment_status in {"unemployed", "not_employed", "pensionaire"}:
             return 0.0
-
         income_key = f"income_{employment_status}"
         if income_key not in (self.stats.stats.get("income", {}) or {}):
             income_key = "income_employee"
-
         income_dist = self.stats.get_stat("income", income_key)
         if not income_dist:
             return 0.0
-
         monthly_income = self.stats.sample_from_distribution(income_dist)
         return round(float(monthly_income), 2)
 
@@ -649,7 +648,6 @@ class DataGenerator:
         if exp_dist:
             val = float(self.stats.sample_from_distribution(exp_dist))
             return round(val, 2)
-
         ratio_dist = self.stats.get_stat("expenses", "cost_of_living_ratio")
         ratio = float(self.stats.sample_from_distribution(ratio_dist)) if ratio_dist else self.cost_of_living_ratio_fallback
         expenses = float(total_income) * ratio
@@ -682,22 +680,18 @@ class DataGenerator:
         cars_dist = self.stats.get_stat("assets_liabilities", "number_of_cars")
         if not cars_dist:
             return 0
-
         dist_type = cars_dist.get("distribution_type")
-
         if dist_type == "categorical":
             v = self.stats.sample_from_distribution(cars_dist)
             try:
                 return int(np.clip(int(v), 0, self.max_cars))
             except Exception:
                 return 0
-
         if dist_type == "normal":
             probs = _discretize_normal_to_0_3(cars_dist)
             keys = list(probs.keys())
             weights = [probs[k] for k in keys]
             return int(np.clip(int(random.choices(keys, weights=weights, k=1)[0]), 0, self.max_cars))
-
         x = float(self.stats.sample_from_distribution(cars_dist))
         n_cars = int(np.round(x))
         return int(np.clip(n_cars, 0, self.max_cars))
@@ -721,12 +715,10 @@ class DataGenerator:
         securities_dist = self.stats.get_stat("assets_liabilities", "number_of_securities")
         n_securities = int(self.stats.sample_from_distribution(securities_dist)) if securities_dist else 0
         n_securities = int(np.clip(n_securities, self.securities_min, self.securities_max))
-
         total_value = 0.0
         if n_securities > 0:
             security_type_dist = self.stats.get_stat("assets_liabilities", "security_type_distribution")
             security_value_dist = self.stats.get_stat("assets_liabilities", "security_value")
-
             rows = []
             for i in range(n_securities):
                 sec_type = self.stats.sample_from_distribution(security_type_dist) if security_type_dist else "other"
@@ -741,24 +733,59 @@ class DataGenerator:
                     }
                 )
                 total_value += sec_value
-
             self._write_to_csv(fnm, rows, write_header=(applicant_id == 1))
-
         return n_securities, round(total_value, 2)
 
-    def gen_number_of_liabilities(self, applicant_id: int, fnm: str) -> Tuple[int, float]:
+    def gen_number_of_liabilities(self, applicant_id: int, fnm: str, loan_purpose: str = "others",house_loan_value: float = 0.0,) -> Tuple[int, float]:  
+        purpose = str(loan_purpose or "others").strip().lower()
+        needs_mortgage = purpose in {"house", "both"} and float(house_loan_value or 0) > 0
+        forbid_mortgage = purpose in {"car", "others", ""}
+        if needs_mortgage:
+            forbid_mortgage = True  
         liabilities_dist = self.stats.get_stat("assets_liabilities", "number_of_liabilities")
         n_liabilities = int(self.stats.sample_from_distribution(liabilities_dist)) if liabilities_dist else 0
         n_liabilities = int(np.clip(n_liabilities, self.liabilities_min, self.liabilities_max))
-
+        if needs_mortgage and n_liabilities < 1:
+            n_liabilities = 1
         total_value = 0.0
+        rows: List[Dict[str, Any]] = []
         if n_liabilities > 0:
             liability_type_dist = self.stats.get_stat("assets_liabilities", "liability_type_distribution")
 
-            rows = []
-            for i in range(n_liabilities):
-                liab_type = self.stats.sample_from_distribution(liability_type_dist) if liability_type_dist else "other_loans"
-
+            def _sample_type() -> str:
+                t = str(self.stats.sample_from_distribution(liability_type_dist)) if liability_type_dist else "other_loans"
+                t = str(t).strip().lower()
+                if t in {"mortgage", "mortgage loan"}:
+                    t = "mortgage_loan"
+                elif t in {"consumer", "consumer loan"}:
+                    t = "consumer_loan"
+                elif t in {"creditcard", "credit card"}:
+                    t = "credit_card"
+                return t
+            next_id = 1
+            if needs_mortgage:
+                liab_value = float(house_loan_value or 0.0)
+                rows.append(
+                    {
+                        "id": next_id,
+                        "applicant_id": applicant_id,
+                        "name": f"mortgage_loan_{next_id}",
+                        "value": round(liab_value, 2),
+                        "liability_type": "mortgage_loan",
+                    }
+                )
+                total_value += liab_value
+                next_id += 1
+            remaining = n_liabilities - (1 if needs_mortgage else 0)
+            for _ in range(remaining):
+                liab_type = _sample_type()
+                if forbid_mortgage and liab_type == "mortgage_loan":
+                    for _try in range(10):
+                        liab_type = _sample_type()
+                        if liab_type != "mortgage_loan":
+                            break
+                    if liab_type == "mortgage_loan":
+                        liab_type = "consumer_loan"  
                 if liab_type == "mortgage_loan":
                     value_dist = self.stats.get_stat("assets_liabilities", "mortgage_loan_value")
                 elif liab_type == "consumer_loan":
@@ -767,31 +794,28 @@ class DataGenerator:
                     value_dist = self.stats.get_stat("assets_liabilities", "credit_card_debt")
                 else:
                     value_dist = self.stats.get_stat("assets_liabilities", "consumer_loan_value")
-
                 liab_value = float(self.stats.sample_from_distribution(value_dist)) if value_dist else 0.0
                 rows.append(
                     {
-                        "id": i + 1,
+                        "id": next_id,
                         "applicant_id": applicant_id,
-                        "name": f"{liab_type}_{i+1}",
+                        "name": f"{liab_type}_{next_id}",
                         "value": round(liab_value, 2),
                         "liability_type": liab_type,
                     }
                 )
                 total_value += liab_value
+                next_id += 1
+            if rows:
+                self._write_to_csv(fnm, rows, write_header=(applicant_id == 1))
+        return int(len(rows)), round(total_value, 2)
 
-            self._write_to_csv(fnm, rows, write_header=(applicant_id == 1))
-
-        return n_liabilities, round(total_value, 2)
-
-    
     def _age_adjustment_from_config(self, age: int, cfg: Dict) -> float:
         if not cfg:
             return 0.0
         mapping = cfg.get("age_groups") or cfg.get("categories") or {}
         if not isinstance(mapping, dict) or not mapping:
             return 0.0
-
         for k, v in mapping.items():
             lo, hi = self._parse_age_key(k)
             if lo is None and hi is None:
@@ -828,25 +852,19 @@ class DataGenerator:
     def gen_schufa_score(self, applicant_id: int, fnm: str, atts: Dict, showLog: int = 0) -> float:
         base_score_dist = self.stats.get_stat("credit_scoring", "schufa_base_score")
         basis_score = float(self.stats.sample_from_distribution(base_score_dist)) if base_score_dist else 50.0
-
         birthdate = atts.get("birthdate")
         if isinstance(birthdate, date):
             age = self._clamp_age(self._age_on(birthdate, self.stats.today))
-
         else:
             try:
                 age = self._clamp_age(int(atts.get("age", (self.age_min + self.age_max) // 2)))
             except Exception:
                 age = self._clamp_age((self.age_min + self.age_max) // 2)
-
         age_adj_cfg = self.stats.get_stat("credit_scoring", "age_score_adjustment")
         basis_score += self._age_adjustment_from_config(age, age_adj_cfg)
-
         zip_cfg = self.stats.get_stat("credit_scoring", "zip_code_risk_adjustments")
         basis_score += self._zip_adjustment_from_config(atts.get("zip_code", ""), zip_cfg)
-
         schufa_score = round(float(np.clip(basis_score, 0.0, 100.0)), 2)
-
         schufa_data = {
             "applicant_id": applicant_id,
             "name": atts.get("name", ""),
@@ -861,14 +879,12 @@ class DataGenerator:
             "zip_code": atts.get("zip_code", ""),
             "basis_score": schufa_score,
         }
-
         file_exists = os.path.isfile(fnm)
         with open(fnm, "a", newline="", encoding="utf-8") as csvfile:
             w = csv.DictWriter(csvfile, fieldnames=list(schufa_data.keys()))
             if (not file_exists) or (applicant_id == 1):
                 w.writeheader()
             w.writerow(schufa_data)
-
         risk_score = 5 - int((schufa_score / 100) * 5)
         return risk_score
 
@@ -880,9 +896,10 @@ class DataGenerator:
         risk_car: float,
         risk_house: float,
         risk_schufa: float,
+        car_monthly_installment: float = 0.0,
+        house_monthly_installment: float = 0.0,
     ) -> str:
         risk_score = 0.0
-
         total_income = (
             float(atts.get("income_work", 0) or 0)
             + float(atts.get("income_rent", 0) or 0)
@@ -890,7 +907,6 @@ class DataGenerator:
             + float(atts.get("income_capital", 0) or 0)
             + float(atts.get("income_other", 0) or 0)
         )
-
         total_expenses = (
             float(atts.get("expenses_cost_of_living", 0) or 0)
             + float(atts.get("expenses_loans_other", 0) or 0)
@@ -898,9 +914,15 @@ class DataGenerator:
             + float(atts.get("expenses_car", 0) or 0)
             + float(atts.get("expenses_other", 0) or 0)
         )
-
+        purpose = str(atts.get("loan_purpose", "others") or "others").strip().lower()
+        loan_cfg = self.config.get("loan", {}) if isinstance(self.config, dict) else {}
+        house_triggers = set([str(x).lower() for x in loan_cfg.get("house_trigger_types", ["house", "both"])])
+        car_triggers   = set([str(x).lower() for x in loan_cfg.get("car_trigger_types", ["car", "both"])])
+        if purpose in car_triggers:
+            total_expenses += float(car_monthly_installment or 0)
+        if purpose in house_triggers:
+            total_expenses += float(house_monthly_installment or 0)
         income_expense_ratio = (total_expenses / total_income) if total_income > 0 else 999.0
-
         thresholds = self.stats.get_stat("risk_calculation", "income_to_expenses_thresholds") or {}
         if income_expense_ratio > float(thresholds.get("high_risk", 0.75)):
             risk_score += 5
@@ -908,31 +930,26 @@ class DataGenerator:
             risk_score += 3
         elif income_expense_ratio > float(thresholds.get("low_risk", 0.25)):
             risk_score += 1
-
         employment_weights = self.stats.get_stat("risk_calculation", "employment_risk_weights") or {}
         job_type = atts.get("job_type", "other")
         risk_score += float(employment_weights.get(job_type, 0))
-
         if bool(atts.get("fixed_term_employment", False)):
             risk_score += float(employment_weights.get("fixed_term", 2))
-
         debt_asset_ratio = (float(liabilities_value) / float(securities_value)) if securities_value > 0 else 999.0
         debt_thresholds = self.stats.get_stat("risk_calculation", "debt_to_asset_thresholds") or {}
-
         if debt_asset_ratio > float(debt_thresholds.get("high_risk", 1.0)):
             risk_score += 5
         elif debt_asset_ratio > float(debt_thresholds.get("medium_risk", 0.5)):
             risk_score += 3
         elif debt_asset_ratio > float(debt_thresholds.get("low_risk", 0.3)):
             risk_score += 1
-
         if bool(atts.get("debt_proceedings", False)):
             risk_score += 3
-
-        risk_score += float(risk_car or 0)
-        risk_score += float(risk_house or 0)
+        if purpose in car_triggers:
+            risk_score += float(risk_car or 0)
+        if purpose in house_triggers:
+            risk_score += float(risk_house or 0)
         risk_score += float(risk_schufa or 0)
-
         overall_thresholds = self.stats.get_stat("risk_calculation", "overall_risk_threshold") or {}
         high_min = float(overall_thresholds.get("high_risk_min", 20))
         medium_min = float(overall_thresholds.get("medium_risk_min", 10))
@@ -940,5 +957,4 @@ class DataGenerator:
             return "High"
         elif risk_score >= medium_min:
             return "Medium"
-        else:
-            return "Low"
+        return "Low"
