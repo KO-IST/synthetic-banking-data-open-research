@@ -1,0 +1,113 @@
+import numpy as np
+import json
+import matplotlib.pyplot as plt
+
+# ----------------------------
+# INPUTS (from your JSON)
+# ----------------------------
+overall = {
+    "employee_subject_to_social_insurance": 0.410695,
+    "employee_not_subject_to_social_insurance": 0.000465,
+    "self_employed": 0.123995,
+    "not_employed": 0.464845
+}
+
+age_weights = {
+    "18-29": 0.2117,
+    "30-44": 0.3159,
+    "45-65": 0.4724
+}
+
+cats = list(overall.keys())
+groups = list(age_weights.keys())
+
+# ----------------------------
+# MODELLING ASSUMPTION (shape)
+# (You can edit these multipliers)
+# ----------------------------
+mult = {
+    "18-29": {
+        "employee_subject_to_social_insurance": 0.75,
+        "employee_not_subject_to_social_insurance": 1.20,
+        "self_employed": 0.55,
+        "not_employed": 1.35
+    },
+    "30-44": {
+        "employee_subject_to_social_insurance": 1.25,
+        "employee_not_subject_to_social_insurance": 0.90,
+        "self_employed": 0.90,
+        "not_employed": 0.75
+    },
+    "45-65": {
+        "employee_subject_to_social_insurance": 0.95,
+        "employee_not_subject_to_social_insurance": 0.95,
+        "self_employed": 1.40,
+        "not_employed": 1.05
+    }
+}
+
+# ----------------------------
+# 1) Build initial P(status|group)
+# ----------------------------
+P0 = np.zeros((len(groups), len(cats)))
+for i, g in enumerate(groups):
+    tmp = np.array([overall[c] * mult[g][c] for c in cats], dtype=float)
+    tmp = tmp / tmp.sum()
+    P0[i, :] = tmp
+
+# Convert to "mass" matrix M where rows sum to age_weights
+w = np.array([age_weights[g] for g in groups], dtype=float)
+M = (P0.T * w).T
+
+target_cols = np.array([overall[c] for c in cats], dtype=float)
+
+# ----------------------------
+# 2) RAKING / IPF: match column totals AND keep row sums = age_weights
+# ----------------------------
+for _ in range(1000):
+    # scale columns to match target
+    col_sums = M.sum(axis=0)
+    M = M * (target_cols / col_sums)
+
+    # scale rows back to weights
+    row_sums = M.sum(axis=1)
+    M = (M.T * (w / row_sums)).T
+
+    # stop if matched
+    if np.max(np.abs(M.sum(axis=0) - target_cols)) < 1e-12:
+        break
+
+# Back to probabilities P(status|group)
+P = (M.T / w).T  # shape: (age_groups, categories)
+
+# ----------------------------
+# 3) Print JSON-ready output
+# ----------------------------
+result = {"distribution_type": "categorical_by_age", "age_groups": {}}
+for i, g in enumerate(groups):
+    result["age_groups"][g] = {cats[j]: round(float(P[i, j]), 6) for j in range(len(cats))}
+
+print("\nJSON-ready employment_status_by_age:")
+print(json.dumps(result, indent=2))
+
+# ----------------------------
+# 4) Stacked bar chart: Employment by age group
+# ----------------------------
+x = np.arange(len(groups))
+bottom = np.zeros(len(groups), dtype=float)
+
+plt.figure()
+
+for j, cat in enumerate(cats):
+    vals = P[:, j]
+    plt.bar(x, vals, bottom=bottom, label=cat)
+    bottom += vals
+
+plt.xticks(x, groups)
+plt.ylim(0, 1)
+plt.xlabel("Age group")
+plt.ylabel("Probability (within age group)")
+plt.title("Employment status by age group (constructed via raking/IPF)")
+plt.legend()
+plt.tight_layout()
+plt.show()

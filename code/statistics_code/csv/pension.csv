@@ -1,0 +1,9 @@
+﻿time,2_variable_label,2_variable_attribute_code,2_variable_attribute_label,3_variable_code,3_variable_label,3_variable_attribute_code,3_variable_attribute_label,value
+01-07-2023,Insurance branch,RENTE-ALLG,General pension insurance,RENAT2,Type of pension,RENTE-WIT,Widow's / widower's pension,4759556
+01-07-2023,Insurance branch,RENTE-ALLG,General pension insurance,RENAT2,Type of pension,RENTE-ERZ,Child-raising pension,6655
+01-07-2023,Insurance branch,,Total,RENAT2,Type of pension,RENTE-WIT,Widow's / widower's pension,5103032
+01-07-2023,Insurance branch,RENTE-KNAPP,Miners' pension insurance,RENAT2,Type of pension,RENTE-WIT,Widow's / widower's pension,343476
+01-07-2023,Insurance branch,RENTE-KNAPP,Miners' pension insurance,RENAT2,Type of pension,RENTE-ERZ,Child-raising pension,42
+01-07-2023,Insurance branch,RENTE-KNAPP,Miners' pension insurance,RENAT2,Type of pension,RENTE-EWM,Reduced earning capacity pension,40316
+01-07-2023,Insurance branch,,Total,RENAT2,Type of pension,RENTE-ERZ,Child-raising pension,6697
+01-07-2023,Insurance branch,RENTE-ALLG,General pension insurance,RENAT2,Type of pension,RENTE-EWM,Reduced earning capacity pension,1643780
