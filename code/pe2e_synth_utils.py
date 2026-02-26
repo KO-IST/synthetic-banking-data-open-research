@@ -9,11 +9,18 @@ from pathlib import Path
 from datetime import date, timedelta,datetime
 from typing import Dict, List, Tuple, Optional, Any
 from faker import Faker
+from functools import lru_cache
+from typing import Optional, Dict
+from faker import Faker
+from faker.config import AVAILABLE_LOCALES 
+try:
+    from babel import Locale
+except ImportError:
+    Locale = None
 
 def load_config(config_file: str) -> Dict[str, Any]:
     with open(config_file, "r", encoding="utf-8") as f:
         return json.load(f)
-
 def _cfg_get(cfg: Dict[str, Any], path: str, default: Any = None) -> Any:
     cur: Any = cfg
     for k in path.split("."):
@@ -21,16 +28,13 @@ def _cfg_get(cfg: Dict[str, Any], path: str, default: Any = None) -> Any:
             return default
         cur = cur[k]
     return cur
-
 def _safe_add_years(d: date, years: int, day_cap: int = 28) -> date:
     y = d.year + int(years)
     m = d.month
     dd = min(d.day, int(day_cap))
     dd = min(dd, 28)
     return date(y, m, dd)
-
 def map_employment_to_job_type(employment_status: str) -> str:
-    """Map detailed employment status to simplified job_type labels."""
     if employment_status in ("employee_subject_to_social_insurance", "employee_not_subject_to_social_insurance"):
         return "employee"
     if employment_status == "self_employed":
@@ -38,27 +42,62 @@ def map_employment_to_job_type(employment_status: str) -> str:
     if employment_status in ("civil_servant", "pensionaire", "soldier"):
         return employment_status
     return "other"
-
 def normalize_gender(g: str) -> str:
-    """Normalize gender to 'male' / 'female' / 'other'."""
     s = str(g).strip().lower()
     if s in ("m", "male", "man"):
         return "male"
     if s in ("f", "female", "woman"):
         return "female"
     return "other"
-
 def _norm_cdf(x: float, mu: float, sigma: float) -> float:
-    """Normal CDF using math.erf (no SciPy)."""
     if sigma <= 0:
         return 1.0 if x >= mu else 0.0
     z = (x - mu) / (sigma * math.sqrt(2.0))
     return 0.5 * (1.0 + math.erf(z))
+def _norm_pdf(z: float) -> float:
+    return math.exp(-0.5 * z * z) / math.sqrt(2.0 * math.pi)
 
+def _truncnorm_moments(mu: float, sigma: float, lo: float, hi: float) -> Tuple[float, float]:
+    if sigma <= 0:
+        m = min(max(mu, lo), hi)
+        return m, 0.0
+    a = (lo - mu) / sigma
+    b = (hi - mu) / sigma
+    Fa = _norm_cdf(lo, mu, sigma)
+    Fb = _norm_cdf(hi, mu, sigma)
+    Z = Fb - Fa
+    if Z <= 0:
+        m = min(max(mu, lo), hi)
+        return m, 0.0
+    phi_a = _norm_pdf(a)
+    phi_b = _norm_pdf(b)
+    mean = mu + sigma * (phi_a - phi_b) / Z
+    var = sigma * sigma * (1.0 + (a * phi_a - b * phi_b) / Z - ((phi_a - phi_b) / Z) ** 2)
+    var = max(0.0, var)
+    return mean, math.sqrt(var)
+
+def _solve_sigma_for_trunc_std(mu: float, target_std: float, lo: float, hi: float) -> float:
+    target_std = float(target_std)
+    if target_std <= 0:
+        return 1e-9
+    lo_sig = 1e-6
+    hi_sig = max(1.0, target_std * 5.0)
+    for _ in range(60):
+        _, s = _truncnorm_moments(mu, hi_sig, lo, hi)
+        if s >= target_std * 0.999:
+            break
+        hi_sig *= 1.5
+    for _ in range(80):
+        mid = 0.5 * (lo_sig + hi_sig)
+        _, s = _truncnorm_moments(mu, mid, lo, hi)
+        if s < target_std:
+            lo_sig = mid
+        else:
+            hi_sig = mid
+    return hi_sig
 def _discretize_normal_to_0_3(dist_cfg: Dict) -> Dict[int, float]:
     mu = float(dist_cfg.get("mean", 1.0))
     sigma = float(dist_cfg.get("std", 0.5))
-
     min_v = dist_cfg.get("min", -float("inf"))
     max_v = dist_cfg.get("max", float("inf"))
     try:
@@ -69,14 +108,12 @@ def _discretize_normal_to_0_3(dist_cfg: Dict) -> Dict[int, float]:
         max_v = float(max_v)
     except Exception:
         max_v = float("inf")
-
     bins = {
         0: (-float("inf"), 0.5),
         1: (0.5, 1.5),
         2: (1.5, 2.5),
         3: (2.5, float("inf")),
     }
-
     probs: Dict[int, float] = {}
     for k, (lo, hi) in bins.items():
         lo2 = max(lo, min_v)
@@ -85,21 +122,17 @@ def _discretize_normal_to_0_3(dist_cfg: Dict) -> Dict[int, float]:
             probs[k] = 0.0
         else:
             probs[k] = max(0.0, _norm_cdf(hi2, mu, sigma) - _norm_cdf(lo2, mu, sigma))
-
     s = sum(probs.values())
     if s <= 0:
         kk = int(round(mu))
         kk = max(0, min(3, kk))
         return {i: (1.0 if i == kk else 0.0) for i in range(4)}
-
     return {k: v / s for k, v in probs.items()}
-
 def _parse_reference_date(cfg: Dict[str, Any]) -> date:
     s = _cfg_get(cfg, "reference_date", None)
     if not s:
         return date.today()
     return datetime.strptime(str(s), "%Y-%m-%d").date()
-
 def normalize_osm_housenumber(hn: str) -> str:
     s = str(hn or "").strip()
     if not s:
@@ -109,6 +142,187 @@ def normalize_osm_housenumber(hn: str) -> str:
         s = s.split(";", 1)[0].strip()
     s = s.replace(" / ", "/").replace("/ ", "/").replace(" /", "/")
     return s
+def _repair_mojibake(s: str) -> str:
+    if not s:
+        return s
+    try:
+        return s.encode("latin1", errors="ignore").decode("utf-8", errors="ignore") or s
+    except Exception:
+        return s
+@lru_cache(maxsize=1)
+def _de_territory_name_to_code() -> Dict[str, str]:
+    if Locale is None:
+        return {}
+    de = Locale("de")
+    m = {}
+    for code, name in de.territories.items():
+        if isinstance(code, str) and len(code) == 2 and code.isalpha():
+            m[str(name).strip().lower()] = code.upper()
+    return m
+@lru_cache(maxsize=2048)
+def _best_faker_locale_for_territory(alpha2: str) -> Optional[str]:
+    if not alpha2:
+        return None
+    alpha2 = alpha2.upper()
+    matches = [loc for loc in AVAILABLE_LOCALES if loc.upper().endswith("_" + alpha2)]
+    if not matches:
+        return None
+    preferred_prefixes = ["en_", "de_", "fr_", "es_", "pt_", "it_", "nl_", "ar_", "hi_", "tr_"]
+    for pref in preferred_prefixes:
+        for loc in matches:
+            if loc.lower().startswith(pref):
+                return loc
+    return matches[0]
+
+class NamePoolManager:
+    def __init__(self, pool_dir: str, min_given: int = 40, min_last: int = 80):
+        self.pool_dir = Path(pool_dir)
+        self.min_given = int(min_given)
+        self.min_last = int(min_last)
+        self._cache: Dict[str, Optional[Dict[str, List[str]]]] = {}
+    def load_pool(self, iso2: str) -> Optional[Dict[str, List[str]]]:
+        iso2 = str(iso2 or "").upper().strip()
+        if not iso2:
+            return None
+        if iso2 in self._cache:
+            return self._cache[iso2]
+        fp = self.pool_dir / f"{iso2}.json"
+        if not fp.exists():
+            self._cache[iso2] = None
+            return None
+        try:
+            data = json.loads(fp.read_text(encoding="utf-8"))
+        except Exception:
+            self._cache[iso2] = None
+            return None
+        male_first = data.get("male_first")
+        female_first = data.get("female_first")
+        last = data.get("last")
+        given = data.get("given") 
+        if isinstance(given, list) and (not isinstance(male_first, list)) and (not isinstance(female_first, list)):
+            male_first = list(given)
+            female_first = list(given)
+        if not isinstance(last, list):
+            self._cache[iso2] = None
+            return None
+        if not isinstance(male_first, list):
+            male_first = []
+        if not isinstance(female_first, list):
+            female_first = []
+        _qid_re = re.compile(r"^Q\d+$", re.IGNORECASE)
+
+        def _clean_list(lst):
+            out = []
+            for x in lst:
+                s = str(x).strip()
+                if not s:
+                    continue
+                if _qid_re.match(s):  
+                    continue
+                out.append(s)
+            return list(dict.fromkeys(out))
+        male_first = _clean_list(male_first)
+        female_first = _clean_list(female_first)
+        last = _clean_list(last)
+        given_count = len(male_first) + len(female_first)
+        if given_count < self.min_given or len(last) < self.min_last:
+            self._cache[iso2] = None
+            return None
+        self._cache[iso2] = {"male_first": male_first, "female_first": female_first, "last": last}
+        return self._cache[iso2]
+    def sample_first_last(self, iso2: str, gender: str = "other") -> Optional[Tuple[str, str]]:
+        pool = self.load_pool(iso2)
+        if not pool:
+            return None
+        g = normalize_gender(gender)
+        if g == "male" and pool["male_first"]:
+            first = random.choice(pool["male_first"])
+        elif g == "female" and pool["female_first"]:
+            first = random.choice(pool["female_first"])
+        else:
+            candidates = (pool["male_first"] + pool["female_first"]) or pool["male_first"] or pool["female_first"]
+            if not candidates:
+                return None
+            first = random.choice(candidates)
+        last = random.choice(pool["last"]) if pool["last"] else None
+        if not last:
+            return None
+        return first, last
+class LocaleAwareNameFactory:
+    def __init__(self, default_locale: str = "de_DE"):
+        self.default_locale = default_locale
+        self._faker_cache: Dict[str, Faker] = {}
+    def _get_faker(self, locale: str) -> Faker:
+        if locale not in self._faker_cache:
+            self._faker_cache[locale] = Faker(locale)
+        return self._faker_cache[locale]
+    def _first_available_locale(self, candidates):   # ✅ add self
+        for loc in candidates:
+            if loc in AVAILABLE_LOCALES:
+                return loc
+        return None
+    def faker_for_citizenship(self, citizenship: str) -> Faker:
+        c = _repair_mojibake(str(citizenship or "").strip())
+        if not c:
+            return self._get_faker(self.default_locale)
+        if c.lower() in {"deutschland", "germany"}:
+            return self._get_faker("de_DE")
+        name2code = _de_territory_name_to_code()
+        alpha2 = name2code.get(c.lower())
+        if not alpha2:
+            return self._get_faker(self.default_locale)
+        loc = _best_faker_locale_for_territory(alpha2)
+        if not loc:
+            alpha2 = alpha2.upper()
+            regional_fallbacks = {
+                "IN": ["en_IN", "hi_IN", "en_GB"],
+                "BD": ["bn_BD", "en_GB"],
+                "PK": ["ur_PK", "en_GB"],
+                "BH": ["ar_SA", "ar_EG", "en_GB"],
+                "AE": ["ar_SA", "ar_EG", "en_GB"],
+                "QA": ["ar_SA", "ar_EG", "en_GB"],
+                "OM": ["ar_SA", "ar_EG", "en_GB"],
+            }
+            loc = self._first_available_locale(regional_fallbacks.get(alpha2, []))  # ✅ use self.
+        return self._get_faker(loc or self.default_locale)
+class SpecialPoolManager:
+    def __init__(self):
+        self._cache: Dict[str, Optional[Dict[str, List[str]]]] = {}
+
+    def load_pool(self, filepath: str) -> Optional[Dict[str, List[str]]]:
+        fp = str(filepath)
+        if fp in self._cache:
+            return self._cache[fp]
+
+        p = Path(fp)
+        if not p.exists():
+            self._cache[fp] = None
+            return None
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            self._cache[fp] = None
+            return None
+        given = data.get("given")
+        last = data.get("last")
+        if not isinstance(given, list) or not isinstance(last, list) or not given or not last:
+            self._cache[fp] = None
+            return None
+        def _clean(lst):
+            out = []
+            for x in lst:
+                s = str(x).strip()
+                if s:
+                    out.append(s)
+            return list(dict.fromkeys(out))
+        pool = {"given": _clean(given), "last": _clean(last)}
+        self._cache[fp] = pool
+        return pool
+    def sample_first_last(self, filepath: str) -> Optional[Tuple[str, str]]:
+        pool = self.load_pool(filepath)
+        if not pool:
+            return None
+        return random.choice(pool["given"]), random.choice(pool["last"])
 
 class StatisticsManager:
     def __init__(
@@ -119,14 +333,11 @@ class StatisticsManager:
         self.config = config or {}
         cfg_stats_file = _cfg_get(self.config, "stats_file", None) or _cfg_get(self.config, "paths.stats_file", None)
         self.stats_file = stats_file or cfg_stats_file or "german_banking_statistics.json"
-
         self.age_min = int(_cfg_get(self.config, "constraints.age_min", 18))
         self.age_max = int(_cfg_get(self.config, "constraints.age_max", 65))
-
         self.stats = self._load_statistics()
         self.today = _parse_reference_date(self.config)
         self.current_year = self.today.year
-
     def _load_statistics(self) -> Dict:
         try:
             with open(self.stats_file, "r", encoding="utf-8") as f:
@@ -135,20 +346,15 @@ class StatisticsManager:
             raise FileNotFoundError(f"Statistics file not found: {self.stats_file}")
         except json.JSONDecodeError as e:
             raise ValueError(f"Statistics JSON invalid: {e}")
-
     def get_stat(self, category: str, attribute: str) -> Dict:
         return self.stats.get(category, {}).get(attribute, {}) or {}
-
     def sample_from_distribution(self, dist_config: Dict) -> Any:
         if not isinstance(dist_config, dict) or not dist_config:
             raise ValueError("Empty or invalid distribution config provided")
-
         dist_type = dist_config.get("distribution_type", "normal")
-
         if dist_type == "normal":
             value = np.random.normal(float(dist_config["mean"]), float(dist_config["std"]))
             return float(np.clip(value, dist_config.get("min", -np.inf), dist_config.get("max", np.inf)))
-
         if dist_type == "lognormal":
             mean = float(dist_config["mean"])
             std = float(dist_config["std"])
@@ -158,7 +364,6 @@ class StatisticsManager:
             mu = np.log(mean) - sigma**2 / 2
             value = np.random.lognormal(mu, sigma)
             return float(np.clip(value, dist_config.get("min", 0), dist_config.get("max", np.inf)))
-
         if dist_type == "beta":
             alpha = float(dist_config.get("alpha", 2))
             beta = float(dist_config.get("beta", 5))
@@ -166,12 +371,10 @@ class StatisticsManager:
             max_val = float(dist_config.get("max", 1))
             value = np.random.beta(alpha, beta)
             return float(value * (max_val - min_val) + min_val)
-
         if dist_type == "poisson":
             lambda_val = float(dist_config.get("lambda", 1))
             value = np.random.poisson(lambda_val)
             return float(np.clip(value, dist_config.get("min", 0), dist_config.get("max", np.inf)))
-
         if dist_type == "beta_scaled":
             alpha = float(dist_config.get("alpha", 2))
             beta_param = float(dist_config.get("beta", 5))
@@ -180,19 +383,20 @@ class StatisticsManager:
             value = np.random.beta(alpha, beta_param)
             scaled_value = value * (max_val - min_val) + min_val
             return float(scaled_value)
-        
         if dist_type == "truncated_normal":
-            mean = float(dist_config["mean"])
-            std = float(dist_config["std"])
-            min_val = float(dist_config.get("min", mean - 3*std))
-            max_val = float(dist_config.get("max", mean + 3*std))
-            max_attempts = 100
-            for _ in range(max_attempts):
-                value = np.random.normal(mean, std)
-                if min_val <= value <= max_val:
-                    return float(value)
-            return float(np.clip(np.random.normal(mean, std), min_val, max_val))
-        
+            mu = float(dist_config["mean"])
+            target_trunc_std = float(dist_config["std"])
+            lo = float(dist_config.get("min", mu - 3 * target_trunc_std))
+            hi = float(dist_config.get("max", mu + 3 * target_trunc_std))
+            sigma = float(dist_config.get("sigma_solved", 0.0) or 0.0)
+            if sigma <= 0.0:
+                sigma = _solve_sigma_for_trunc_std(mu, target_trunc_std, lo, hi)
+                dist_config["sigma_solved"] = sigma  # cache
+            for _ in range(200):
+                x = np.random.normal(mu, sigma)
+                if lo <= x <= hi:
+                    return float(x)
+            return float(np.clip(np.random.normal(mu, sigma), lo, hi))
         if dist_type == "categorical":
             categories = dist_config.get("categories", {})
             if not isinstance(categories, dict) or not categories:
@@ -215,8 +419,7 @@ class StatisticsManager:
             return random.random() < prob
         if dist_type == "fixed":
             return dist_config.get("value")
-        raise ValueError(f"Unknown distribution type: {dist_type}")
-    
+        raise ValueError(f"Unknown distribution type: {dist_type}")    
     def save_statistics(self, filepath: str):
         with open(filepath, "w", encoding="utf-8") as f:
             json.dump(self.stats, f, indent=2, ensure_ascii=False)
@@ -240,6 +443,7 @@ class DataGenerator:
         self.tax_id_length = int(_cfg_get(self.config, "defaults.tax_id_length", 11))
         self.birthplace_same_citizenship_prob = float(_cfg_get(self.config, "defaults.birthplace_same_citizenship_prob.value"))
         self.citizenship_is_germany_prob = float(_cfg_get(self.config, "defaults.citizenship_is_germany_prob.value"))
+        self.name_factory = LocaleAwareNameFactory(default_locale="de_DE")
         self.marriage_take_partner_f = float(_cfg_get(self.config, "defaults.marriage_partner_take_prob_female.value"))
         self.marriage_take_partner_m = float(_cfg_get(self.config, "defaults.marriage_partner_take_prob_male.value"))
         self.marriage_combined_f = float(_cfg_get(self.config, "defaults.marriage_combined_prob_female.value"))
@@ -258,6 +462,39 @@ class DataGenerator:
         self.osm_pool_path = str(_cfg_get(self.config, "address.osm_pool.path", "data/osm_address_pool_de.json"))
         self.osm_pool_country_only = bool(_cfg_get(self.config, "address.osm_pool.only_for_germany", True))
         self._osm_pool: Optional[List[Dict[str, str]]] = None
+        self.city_weights_enabled = bool(_cfg_get(self.config, "address.city_weights.enabled", False))
+        self.city_weights_file = str(_cfg_get(self.config, "address.city_weights.file", "city_population_weights_destatis.json"))
+        self._city_weights: Optional[Dict[str, float]] = None
+        self._osm_pool_by_city: Optional[Dict[str, List[Dict[str, str]]]] = None
+        self._city_list: Optional[List[str]] = None
+        self._city_wts: Optional[List[float]] = None
+        self.name_style_from = str(_cfg_get(self.config, "names.style_from", "birthplace")).strip().lower()
+        self.name_pool_dir = str(_cfg_get(self.config, "names.pool_dir", "data/name_pools_lang"))
+        self.name_pool_min_given = int(_cfg_get(self.config, "names.min_given", 40))
+        self.name_pool_min_last = int(_cfg_get(self.config, "names.min_last", 80))
+        self.name_pool = NamePoolManager(
+            pool_dir=self.name_pool_dir,
+            min_given=self.name_pool_min_given,
+            min_last=self.name_pool_min_last,
+        )      
+        self.special_pool = SpecialPoolManager()
+        self.special_pools_cfg = _cfg_get(self.config, "names.special_pools", {}) or {}
+        self._iso2_label_map: Dict[str, str] = {}
+        self._iso2_to_en_label: Dict[str, str] = {}
+        try:
+            p = Path(str(_cfg_get(self.config, "names.countries_iso2_file",
+                          "data/wikidata_countries_iso2_report.json")))
+            if p.exists():
+                raw = json.loads(p.read_text(encoding="utf-8"))
+                ok = raw.get("ok", {}) if isinstance(raw, dict) else {}
+                for iso2, meta in ok.items():
+                    lab = str((meta or {}).get("label", "")).strip()
+                    if lab:
+                        self._iso2_to_en_label[iso2.upper()] = lab
+                for iso2, lab in self._iso2_to_en_label.items():
+                    self._iso2_label_map[lab.strip().lower()] = iso2
+        except Exception:
+            pass
 
     @staticmethod
     def _parse_age_key(key: str) -> Tuple[Optional[int], Optional[int]]:
@@ -285,8 +522,7 @@ class DataGenerator:
                 return int(a.strip()), int(b.strip())
             except Exception:
                 return None, None
-        return None, None
-     
+        return None, None    
     def _load_osm_pool(self) -> List[Dict[str, str]]:
         if self._osm_pool is not None:
             return self._osm_pool
@@ -324,13 +560,62 @@ class DataGenerator:
             )
         self._osm_pool = clean
         return self._osm_pool
-
+    def _load_city_weights(self) -> Dict[str, float]:
+        if self._city_weights is not None:
+            return self._city_weights
+        p = Path(self.city_weights_file)
+        if not p.exists():
+            raise FileNotFoundError(f"City weights file not found: {self.city_weights_file}")
+        w = json.loads(p.read_text(encoding="utf-8"))
+        if not isinstance(w, dict) or not w:
+            raise ValueError(f"Invalid city weights JSON: {self.city_weights_file}")
+        weights: Dict[str, float] = {}
+        for k, v in w.items():
+            city = str(k).strip()
+            try:
+                val = float(v)
+            except Exception:
+                continue
+            if city and val > 0:
+                weights[city] = val
+        s = sum(weights.values())
+        if s <= 0:
+            raise ValueError("City weights sum to 0")
+        weights = {k: v / s for k, v in weights.items()}
+        self._city_weights = weights
+        self._city_list = list(weights.keys())
+        self._city_wts = list(weights.values())
+        return self._city_weights
+    def _index_osm_pool_by_city(self) -> Dict[str, List[Dict[str, str]]]:
+        if self._osm_pool_by_city is not None:
+            return self._osm_pool_by_city
+        pool = self._load_osm_pool()
+        by_city: Dict[str, List[Dict[str, str]]] = {}
+        for row in pool:
+            c = str(row.get("city") or "").strip()
+            if not c:
+                continue
+            by_city.setdefault(c, []).append(row)
+        self._osm_pool_by_city = by_city
+        return by_city
+    def _sample_osm_address_weighted_by_city(self) -> Dict[str, str]:
+        weights = self._load_city_weights()
+        by_city = self._index_osm_pool_by_city()
+        common_cities = [c for c in weights.keys() if c in by_city]
+        if not common_cities:
+            return self._sample_osm_address()
+        wts = [weights[c] for c in common_cities]
+        s = sum(wts)
+        wts = [x / s for x in wts]
+        city = random.choices(common_cities, weights=wts, k=1)[0]
+        return random.choice(by_city[city])
     def _sample_osm_address(self) -> Dict[str, str]:
         if not self.osm_pool_enabled:
             raise RuntimeError("OSM pool is disabled in config, but you requested OSM-only addresses.")
+        if self.city_weights_enabled:
+            return self._sample_osm_address_weighted_by_city()
         pool = self._load_osm_pool()
         return random.choice(pool)
-
     def _sample_categorical_by_age(self, cfg: Dict, age: int, fallback_dist: Optional[Dict] = None) -> Optional[str]:
         if not isinstance(cfg, dict) or cfg.get("distribution_type") != "categorical_by_age":
             if fallback_dist:
@@ -362,14 +647,11 @@ class DataGenerator:
             except Exception:
                 return None
         return None
-
     def _clamp_age(self, age: int) -> int:
         return int(np.clip(int(age), self.age_min, self.age_max))
-
     def gen_gender(self) -> str:
         dist = self.stats.get_stat("demographics", "gender_distribution")
         return self.stats.sample_from_distribution(dist)
-
     def gen_age(self) -> int:
         age_group_cfg = self.stats.get_stat("demographics", "age_group_distribution")
         if isinstance(age_group_cfg, dict) and age_group_cfg.get("distribution_type") == "categorical":
@@ -400,7 +682,6 @@ class DataGenerator:
             dist_max = self.age_max
         age = int(np.clip(age, dist_min, dist_max))
         return self._clamp_age(age)
-
     def gen_date_of_birth(self, age: Optional[int] = None) -> date:
         if age is None:
             age = self.gen_age()
@@ -415,7 +696,6 @@ class DataGenerator:
         day = random.randint(1, max(1, max_day))
         day = min(day, 28) 
         return date(y, month, day)
-
     def gen_is_pensioneer(self, age: int) -> bool:
         age = self._clamp_age(age)
         if age < self.pension_age_years:
@@ -424,13 +704,11 @@ class DataGenerator:
         if isinstance(pension_cfg, dict) and pension_cfg.get("distribution_type") == "probability":
             return bool(self.stats.sample_from_distribution(pension_cfg))
         return False
-
     def _age_on(self, dob: date, ref: date) -> int:
         years = ref.year - dob.year
         if (ref.month, ref.day) < (dob.month, dob.day):
             years -= 1
         return years
-
     def gen_marital_status(self, date_of_birth: date) -> Tuple[str, Optional[date], Optional[str]]:
         age = self._clamp_age(self._age_on(date_of_birth, self.stats.today))
         by_age_cfg = self.stats.get_stat("demographics", "marital_status_by_age")
@@ -465,19 +743,89 @@ class DataGenerator:
                 if regime_dist:
                     marital_property_regime = self.stats.sample_from_distribution(regime_dist)
         return marital_status, married_since, marital_property_regime
-
-    def gen_names(self, gender: str, marital_status: str) -> Tuple[str, str, str]:
+    def _country_to_iso2(self, country_name: str) -> Optional[str]:
+        s = _repair_mojibake(str(country_name or "")).strip()
+        if not s:
+            return None
+        sl = s.lower()
+        if sl in {"deutschland", "germany"}:
+            return "DE"
+        name2code = _de_territory_name_to_code() 
+        if name2code:
+            iso2 = name2code.get(sl)
+            if iso2:
+                return iso2.upper()
+        iso2 = self._iso2_label_map.get(sl)
+        if iso2:
+            return iso2.upper()
+        return None  
+    def gen_names(self, gender: str, marital_status: str, citizenship: str, birthplace: Optional[str] = None):
         g = normalize_gender(gender)
+        driver = citizenship
+        if self.name_style_from == "birthplace" and birthplace:
+            driver = birthplace
+        iso2 = self._country_to_iso2(driver)
+        if iso2 and isinstance(self.special_pools_cfg, dict):
+            for _, meta in self.special_pools_cfg.items():
+                try:
+                    pool_file = meta.get("file")
+                    iso2_list = meta.get("iso2", [])
+                except Exception:
+                    continue
+                iso2_list = [str(x).upper().strip() for x in (iso2_list or [])]
+                if pool_file and iso2.upper() in iso2_list:
+                    pick = self.special_pool.sample_first_last(pool_file)
+                    if pick:
+                        first_name, birth_last = pick
+                        birth_name = birth_last
+                        surname = birth_last
+                        partner_last = birth_last
+                        partner_pick = self.special_pool.sample_first_last(pool_file)
+                        if partner_pick:
+                            partner_last = partner_pick[1]
+                        if marital_status == "married":
+                            prob_take_partner = self.marriage_take_partner_f if g == "female" else self.marriage_take_partner_m
+                            if random.random() < prob_take_partner:
+                                surname = partner_last
+                                prob_combined = self.marriage_combined_f if g == "female" else self.marriage_combined_m
+                                if random.random() < prob_combined:
+                                    surname = f"{birth_last}-{partner_last}"
+                        elif marital_status == "divorced":
+                            surname = birth_last if random.random() < self.divorced_keep_birth_prob else partner_last
+                        return first_name, surname, birth_name
+        pooled: Optional[Tuple[str, str]] = None
+        if iso2:
+            pooled = self.name_pool.sample_first_last(iso2, gender=g)
+        if pooled:
+            first_name, birth_last = pooled
+            birth_name = birth_last
+            surname = birth_last
+            partner_last = birth_last
+            if marital_status in ["married", "divorced"] and iso2:
+                partner = self.name_pool.sample_first_last(iso2, gender="other")
+                if partner:
+                    partner_last = partner[1]
+            if marital_status == "married":
+                prob_take_partner = self.marriage_take_partner_f if g == "female" else self.marriage_take_partner_m
+                if random.random() < prob_take_partner:
+                    surname = partner_last
+                    prob_combined = self.marriage_combined_f if g == "female" else self.marriage_combined_m
+                    if random.random() < prob_combined:
+                        surname = f"{birth_last}-{partner_last}"
+            elif marital_status == "divorced":
+                surname = birth_last if random.random() < self.divorced_keep_birth_prob else partner_last
+            return first_name, surname, birth_name
+        f = self.name_factory.faker_for_citizenship(driver)
         if g == "male":
-            first_name = self.fake.first_name_male()
+            first_name = getattr(f, "first_name_male", f.first_name)()
         elif g == "female":
-            first_name = self.fake.first_name_female()
+            first_name = getattr(f, "first_name_female", f.first_name)()
         else:
-            first_name = random.choice([self.fake.first_name_male(), self.fake.first_name_female()])
-        birth_name = self.fake.last_name()
+            first_name = f.first_name()
+        birth_name = f.last_name()
         surname = birth_name
         if marital_status in ["married", "divorced"]:
-            partner_surname = self.fake.last_name()
+            partner_surname = f.last_name()
             if marital_status == "married":
                 prob_take_partner = self.marriage_take_partner_f if g == "female" else self.marriage_take_partner_m
                 if random.random() < prob_take_partner:
@@ -488,7 +836,6 @@ class DataGenerator:
             elif marital_status == "divorced":
                 surname = birth_name if random.random() < self.divorced_keep_birth_prob else partner_surname
         return first_name, surname, birth_name
-
     def gen_citizenship(self) -> str:
         citizen_dist = self.stats.get_stat("demographics", "citizenship_distribution")
         citizenship_type = self.stats.sample_from_distribution(citizen_dist) if citizen_dist else self.default_country
@@ -497,10 +844,8 @@ class DataGenerator:
         if random.random() < self.citizenship_is_germany_prob:
             return "Deutschland"
         return self.fake.country()
-
     def gen_place_of_birth(self, citizenship: str) -> str:
         return citizenship if random.random() < self.birthplace_same_citizenship_prob else self.fake.country()
-        
     def gen_address(self) -> Tuple[str, str, str, str]:
         osm = self._sample_osm_address()
         street = str(osm.get("street") or "").strip()
@@ -510,7 +855,6 @@ class DataGenerator:
         if not (street and house_number and zipcode and city):
             raise ValueError(f"Invalid OSM address row: {osm}")
         return street, house_number, zipcode, city
-
     def gen_tax_id(self) -> str:
         cfg = _cfg_get(self.config, "identifiers.tax_id", {}) or {}
         length = int(cfg.get("length", 11))
@@ -541,7 +885,6 @@ class DataGenerator:
             checksum = 0
         tax_id = "".join(map(str, first_ten)) + str(checksum)
         return tax_id.zfill(11)
-    
     def gen_employment_status(self, age: int, is_pensioneer: bool) -> str:
         age = self._clamp_age(age)
         if is_pensioneer:
@@ -551,7 +894,7 @@ class DataGenerator:
         v = self._sample_categorical_by_age(by_age_cfg, age, fallback_dist=fallback_cfg)
         if v:
             if v == "pensionaire":
-             return "not_employed"
+               return "not_employed"
             return v
         if not fallback_cfg:
             return "not_employed"
@@ -562,7 +905,6 @@ class DataGenerator:
         if allowed and status not in allowed:
             return "not_employed"
         return status
-
     def gen_job(self, employment_status: str) -> Optional[str]:
         if employment_status in {"unemployed", "not_employed"}:
             return "unemployed"
@@ -571,14 +913,12 @@ class DataGenerator:
         if employment_status in {"civil_servant", "soldier", "self_employed"}:
             return employment_status
         return self.fake.job()
-
     def gen_employer(self, employment_status: str) -> str:
         if employment_status in ["civil_servant", "soldier"]:
             return "state"
         if employment_status in ["self_employed", "unemployed", "not_employed", "pensionaire"]:
             return "None"
         return self.fake.company()
-
     def gen_job_dates(
         self,
         employment_status: str,
@@ -608,7 +948,6 @@ class DataGenerator:
                     end_of_contract = min(employed_since + contract_duration, self.stats.today + timedelta(days=self.max_future_contract_end_days))
             probation_end = employed_since + timedelta(days=self.probation_days)
         return employed_since, bool(fixed_term_employment), end_of_contract, probation_end
-
     def gen_income_from_employment(self, employment_status: str) -> float:
         if employment_status in {"unemployed", "not_employed", "pensionaire"}:
             return 0.0
@@ -620,13 +959,11 @@ class DataGenerator:
             return 0.0
         monthly_income = self.stats.sample_from_distribution(income_dist)
         return round(float(monthly_income), 2)
-
     def gen_income_from_pension(self, is_pensioneer: bool) -> float:
         if not is_pensioneer:
             return 0.0
         pension_dist = self.stats.get_stat("income", "income_pension")
         return round(float(self.stats.sample_from_distribution(pension_dist)), 2) if pension_dist else 0.0
-
     def gen_income_from_rent(self) -> float:
         rent_prob = self.stats.get_stat("income", "income_rent_probability")
         has_rent_income = bool(self.stats.sample_from_distribution(rent_prob)) if rent_prob else False
@@ -634,7 +971,6 @@ class DataGenerator:
             rent_dist = self.stats.get_stat("income", "income_rent_amount")
             return round(float(self.stats.sample_from_distribution(rent_dist)), 2) if rent_dist else 0.0
         return 0.0
-
     def gen_income_from_capital_gains(self) -> float:
         capital_prob = self.stats.get_stat("income", "income_capital_probability")
         has_capital_income = bool(self.stats.sample_from_distribution(capital_prob)) if capital_prob else False
@@ -642,7 +978,6 @@ class DataGenerator:
             capital_dist = self.stats.get_stat("income", "income_capital_amount")
             return round(float(self.stats.sample_from_distribution(capital_dist)), 2) if capital_dist else 0.0
         return 0.0
-
     def gen_expenses_cost_of_living(self, total_income: float) -> float:
         exp_dist = self.stats.get_stat("expenses", "monthly_expenses")
         if exp_dist:
@@ -652,7 +987,6 @@ class DataGenerator:
         ratio = float(self.stats.sample_from_distribution(ratio_dist)) if ratio_dist else self.cost_of_living_ratio_fallback
         expenses = float(total_income) * ratio
         return round(max(expenses, self.min_cost_of_living), 2)
-
     def gen_expenses_for_rent(self) -> float:
         rent_prob = self.stats.get_stat("expenses", "rent_probability")
         pays_rent = bool(self.stats.sample_from_distribution(rent_prob)) if rent_prob else False
@@ -660,14 +994,12 @@ class DataGenerator:
             rent_dist = self.stats.get_stat("expenses", "rent_amount")
             return round(float(self.stats.sample_from_distribution(rent_dist)), 2) if rent_dist else 0.0
         return 0.0
-
     def gen_expenses_cars(self, n_cars: int) -> float:
         if int(n_cars) <= 0:
             return 0.0
         car_expense_dist = self.stats.get_stat("expenses", "car_expenses_per_car")
         expense_per_car = float(self.stats.sample_from_distribution(car_expense_dist)) if car_expense_dist else 0.0
         return round(int(n_cars) * expense_per_car, 2)
-
     def gen_expenses_loans(self) -> float:
         loan_prob = self.stats.get_stat("expenses", "other_loan_expenses_probability")
         has_loans = bool(self.stats.sample_from_distribution(loan_prob)) if loan_prob else False
@@ -675,7 +1007,6 @@ class DataGenerator:
             loan_dist = self.stats.get_stat("expenses", "other_loan_expenses_amount")
             return round(float(self.stats.sample_from_distribution(loan_dist)), 2) if loan_dist else 0.0
         return 0.0
-
     def gen_n_cars(self) -> int:
         cars_dist = self.stats.get_stat("assets_liabilities", "number_of_cars")
         if not cars_dist:
@@ -695,11 +1026,9 @@ class DataGenerator:
         x = float(self.stats.sample_from_distribution(cars_dist))
         n_cars = int(np.round(x))
         return int(np.clip(n_cars, 0, self.max_cars))
-
     def gen_debt_proceedings(self) -> bool:
         debt_prob = self.stats.get_stat("assets_liabilities", "debt_proceedings_probability")
         return bool(self.stats.sample_from_distribution(debt_prob)) if debt_prob else False
-
     def _write_to_csv(self, fnm: str, data_list: List[Dict], write_header: bool):
         if not data_list:
             return
@@ -710,7 +1039,6 @@ class DataGenerator:
             if (not file_exists) or write_header:
                 w.writeheader()
             w.writerows(data_list)
-
     def gen_number_of_securities(self, applicant_id: int, fnm: str) -> Tuple[int, float]:
         securities_dist = self.stats.get_stat("assets_liabilities", "number_of_securities")
         n_securities = int(self.stats.sample_from_distribution(securities_dist)) if securities_dist else 0
@@ -735,7 +1063,6 @@ class DataGenerator:
                 total_value += sec_value
             self._write_to_csv(fnm, rows, write_header=(applicant_id == 1))
         return n_securities, round(total_value, 2)
-
     def gen_number_of_liabilities(self, applicant_id: int, fnm: str, loan_purpose: str = "others",house_loan_value: float = 0.0,) -> Tuple[int, float]:  
         purpose = str(loan_purpose or "others").strip().lower()
         needs_mortgage = purpose in {"house", "both"} and float(house_loan_value or 0) > 0
@@ -809,7 +1136,6 @@ class DataGenerator:
             if rows:
                 self._write_to_csv(fnm, rows, write_header=(applicant_id == 1))
         return int(len(rows)), round(total_value, 2)
-
     def _age_adjustment_from_config(self, age: int, cfg: Dict) -> float:
         if not cfg:
             return 0.0
@@ -827,7 +1153,6 @@ class DataGenerator:
                 if lo <= age <= hi:
                     return float(v)
         return 0.0
-
     def _zip_adjustment_from_config(self, zipcode: str, cfg: Dict) -> float:
         if not cfg:
             return 0.0
@@ -838,7 +1163,6 @@ class DataGenerator:
         if isinstance(high_prefixes, list) or isinstance(low_prefixes, list):
             penalty = float(cfg.get("high_risk_penalty", -1.0))
             bonus = float(cfg.get("low_risk_bonus", 1.0))
-
             if isinstance(high_prefixes, list):
                 for p in high_prefixes:
                     if z.startswith(str(p)):
@@ -848,7 +1172,6 @@ class DataGenerator:
                     if z.startswith(str(p)):
                         return bonus
         return 0.0
-
     def gen_schufa_score(self, applicant_id: int, fnm: str, atts: Dict, showLog: int = 0) -> float:
         base_score_dist = self.stats.get_stat("credit_scoring", "schufa_base_score")
         basis_score = float(self.stats.sample_from_distribution(base_score_dist)) if base_score_dist else 50.0
@@ -887,7 +1210,6 @@ class DataGenerator:
             w.writerow(schufa_data)
         risk_score = 5 - int((schufa_score / 100) * 5)
         return risk_score
-
     def gen_risk(
         self,
         atts: Dict,

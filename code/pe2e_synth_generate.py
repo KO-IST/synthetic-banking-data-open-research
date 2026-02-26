@@ -2,6 +2,7 @@ import os
 import time
 import csv
 import json
+import random
 from typing import Any, Dict, Optional
 from pathlib import Path
 from faker import Faker
@@ -196,14 +197,16 @@ def main(
             row["marital_status"] = marital_status
             row["married_since"] = married_since
             row["marital_property_regime"] = regime
+            
+            row["citizenship"] = generator.gen_citizenship()
+            row["birthplace"] = generator.gen_place_of_birth(row["citizenship"])
 
-            first_name, surname, birth_name = generator.gen_names(row["gender"], marital_status)
+            first_name, surname, birth_name = generator.gen_names(row["gender"], marital_status,row["citizenship"],row["birthplace"],)
             row["name"] = first_name
             row["surname"] = surname
             row["birth_name"] = birth_name
 
-            row["citizenship"] = generator.gen_citizenship()
-            row["birthplace"] = generator.gen_place_of_birth(row["citizenship"])
+            
 
             street, house_no, zipcode, city = generator.gen_address()
             row["street"] = street
@@ -261,7 +264,7 @@ def main(
             row["n_cars"] = n_owned
 
             if loan_type in car_trigger_types and n_owned > 0:
-                row["n_cars_financed"] = 1  
+                row["n_cars_financed"] = random.randint(1, n_owned)  
             else:
                 row["n_cars_financed"] = 0
             row["expenses_car"] = generator.gen_expenses_cars(int(row["n_cars"]))

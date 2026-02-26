@@ -1,3 +1,4 @@
+
 import argparse
 import json
 import math
@@ -9,6 +10,7 @@ from typing import Dict, List, Optional, Tuple, Any
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+
 
 def _load_json(path: str) -> Dict:
     with open(path, "r", encoding="utf-8") as f:
@@ -125,15 +127,19 @@ def _norm_cdf(x: float, mu: float, sigma: float) -> float:
     z = (x - mu) / (sigma * math.sqrt(2.0))
     return 0.5 * (1.0 + math.erf(z))
 
+
 def _norm_ppf(p: float) -> float:
     if p <= 0.0:
         return -float("inf")
     if p >= 1.0:
         return float("inf")
-    a = [-3.969683028665376e+01,2.209460984245205e+02,-2.759285104469687e+02,1.383577518672690e+02,-3.066479806614716e+01,2.506628277459239e+00,]
-    b = [-5.447609879822406e+01,1.615858368580409e+02,-1.556989798598866e+02,6.680131188771972e+01,-1.328068155288572e+01,]
-    c = [-7.784894002430293e-03,-3.223964580411365e-01,-2.400758277161838e+00,-2.549732539343734e+00,4.374664141464968e+00,2.938163982698783e+00,]
-    d = [7.784695709041462e-03,3.224671290700398e-01,2.445134137142996e+00,3.754408661907416e+00,]
+    a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02,
+         1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00]
+    b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02,
+         6.680131188771972e+01, -1.328068155288572e+01]
+    c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00,
+         -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00]
+    d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00]
     plow = 0.02425
     phigh = 1 - plow
     if p < plow:
@@ -148,7 +154,6 @@ def _norm_ppf(p: float) -> float:
             (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5])
             / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1)
         )
-
     q = p - 0.5
     r = q * q
     return (
@@ -156,21 +161,70 @@ def _norm_ppf(p: float) -> float:
         / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1)
     )
 
+def _norm_pdf(x: float) -> float:
+    return math.exp(-0.5 * x * x) / math.sqrt(2.0 * math.pi)
+
+def _truncnorm_moments(mu: float, sigma: float, lo: float, hi: float) -> Tuple[float, float]:
+    if sigma <= 0:
+        m = min(max(mu, lo), hi)
+        return m, 0.0
+
+    a = (lo - mu) / sigma
+    b = (hi - mu) / sigma
+    Fa = _norm_cdf(lo, mu, sigma)
+    Fb = _norm_cdf(hi, mu, sigma)
+    Z = Fb - Fa
+    if Z <= 0:
+        m = min(max(mu, lo), hi)
+        return m, 0.0
+
+    phi_a = _norm_pdf(a)
+    phi_b = _norm_pdf(b)
+
+    mean = mu + sigma * (phi_a - phi_b) / Z
+    var = sigma * sigma * (1.0 + (a * phi_a - b * phi_b) / Z - ((phi_a - phi_b) / Z) ** 2)
+    var = max(0.0, var)
+    return mean, math.sqrt(var)
+
+def _solve_sigma_for_trunc_std(mu: float, target_std: float, lo: float, hi: float) -> float:
+    target_std = float(target_std)
+    if target_std <= 0:
+        return 1e-9
+    lo_sig = 1e-6
+    hi_sig = max(1.0, target_std * 5.0)
+    for _ in range(60):
+        _, s = _truncnorm_moments(mu, hi_sig, lo, hi)
+        if s >= target_std * 0.999:
+            break
+        hi_sig *= 1.5
+    for _ in range(80):
+        mid = 0.5 * (lo_sig + hi_sig)
+        _, s = _truncnorm_moments(mu, mid, lo, hi)
+        if s < target_std:
+            lo_sig = mid
+        else:
+            hi_sig = mid
+    return hi_sig
+
 def _pick_first_existing(df: pd.DataFrame, candidates: List[str]) -> Optional[str]:
     for c in candidates:
         if c in df.columns:
             return c
     return None
+
+
 EMPLOYEE_ONLY_STATUSES = {
     "employee_subject_to_social_insurance",
     "employee_not_subject_to_social_insurance",
 }
+
 
 def _mask_employee_only(dfx: pd.DataFrame) -> pd.Series:
     if "employment_status" not in dfx.columns:
         return pd.Series([True] * len(dfx), index=dfx.index)
     s = dfx["employment_status"].astype(str).str.strip()
     return s.isin(EMPLOYEE_ONLY_STATUSES)
+
 
 def _age_from_birthdate(df: pd.DataFrame, cfg: Dict[str, Any], birthdate_col: str = "birthdate") -> pd.Series:
     if birthdate_col not in df.columns:
@@ -183,6 +237,7 @@ def _age_from_birthdate(df: pd.DataFrame, cfg: Dict[str, Any], birthdate_col: st
     age = age.mask(age < 0, pd.NA)
     age = age.mask(birth.isna(), pd.NA)
     return age
+
 
 def _filter_df_to_age_constraints(df: pd.DataFrame, cfg: Dict[str, Any]) -> pd.DataFrame:
     age_min = int(cfg_require(cfg, "constraints.age_min"))
@@ -199,6 +254,7 @@ def _filter_df_to_age_constraints(df: pd.DataFrame, cfg: Dict[str, Any]) -> pd.D
     mask = mask.fillna(False)
     return dfx.loc[mask].copy()
 
+
 def _bucketize_age_working(age: float, cfg: Dict[str, Any]) -> Optional[str]:
     if age is None or (isinstance(age, float) and np.isnan(age)):
         return None
@@ -213,12 +269,14 @@ def _bucketize_age_working(age: float, cfg: Dict[str, Any]) -> Optional[str]:
         return "30-44"
     return "45-65"
 
+
 def _tvd(target: Dict[str, float], gen: Dict[str, float]) -> float:
     keys = set(target.keys()) | set(gen.keys())
     s = 0.0
     for k in keys:
         s += abs(float(target.get(k, 0.0)) - float(gen.get(k, 0.0)))
     return 0.5 * s
+
 
 def _poisson_truncated_pmf(lam: float, min_v: int, max_v: int) -> Dict[str, float]:
     ks = np.arange(min_v, max_v + 1)
@@ -229,14 +287,12 @@ def _poisson_truncated_pmf(lam: float, min_v: int, max_v: int) -> Dict[str, floa
     pmf = pmf / s
     return {str(int(k)): float(p) for k, p in zip(ks, pmf)}
 
+
 def _beta_scaled_sample_quantiles(alpha: float, beta: float, lo: float, hi: float, qs=(0.1, 0.5, 0.9), n=200000) -> Dict[str, float]:
     x = np.random.beta(alpha, beta, size=n)
     x = lo + (hi - lo) * x
-    return {
-        "q10": float(np.quantile(x, qs[0])),
-        "q50": float(np.quantile(x, qs[1])),
-        "q90": float(np.quantile(x, qs[2])),
-    }
+    return {"q10": float(np.quantile(x, qs[0])), "q50": float(np.quantile(x, qs[1])), "q90": float(np.quantile(x, qs[2]))}
+
 
 def _ensure_normal_quantiles(obj: Dict[str, Any]) -> None:
     if not isinstance(obj, dict):
@@ -262,56 +318,59 @@ def _ensure_normal_quantiles(obj: Dict[str, Any]) -> None:
     obj.setdefault("q10", mu + sigma * _norm_ppf(0.10))
     obj.setdefault("q90", mu + sigma * _norm_ppf(0.90))
 
+
 def _ensure_truncnorm_quantiles(obj: Dict[str, Any]) -> None:
     if not isinstance(obj, dict):
         return
+
     mu = obj.get("mean", None)
-    sigma = obj.get("std", None)
-    if mu is None or sigma is None:
+    target_std = obj.get("std", None)
+    if mu is None or target_std is None:
         return
+
     try:
         mu = float(mu)
-        sigma = float(sigma)
+        target_std = float(target_std)
     except Exception:
         return
-    if sigma <= 0:
-        obj.setdefault("median", mu)
-        obj.setdefault("q50", mu)
-        obj.setdefault("q10", mu)
-        obj.setdefault("q90", mu)
-        return
+
     lo = obj.get("min", None)
     hi = obj.get("max", None)
     if lo is None or hi is None:
         _ensure_normal_quantiles(obj)
         return
+
     try:
         lo = float(lo)
         hi = float(hi)
     except Exception:
         _ensure_normal_quantiles(obj)
         return
+
     if hi <= lo:
         _ensure_normal_quantiles(obj)
         return
-    a = (lo - mu) / sigma
-    b = (hi - mu) / sigma
+    sigma = _solve_sigma_for_trunc_std(mu, target_std, lo, hi)
     Fa = _norm_cdf(lo, mu, sigma)
     Fb = _norm_cdf(hi, mu, sigma)
     Z = Fb - Fa
     if Z <= 0:
         _ensure_normal_quantiles(obj)
         return
-    
+
     def q_trunc(p: float) -> float:
         u = Fa + p * Z
         z = _norm_ppf(u)
         return mu + sigma * z
+
     if obj.get("median", None) is None and obj.get("q50", None) is None:
         obj["median"] = q_trunc(0.50)
         obj["q50"] = obj["median"]
+
     obj.setdefault("q10", q_trunc(0.10))
     obj.setdefault("q90", q_trunc(0.90))
+    obj.setdefault("sigma_solved", sigma)
+
 
 def _ensure_lognormal_quantiles(obj: Dict[str, Any]) -> None:
     if not isinstance(obj, dict):
@@ -339,13 +398,71 @@ def _ensure_lognormal_quantiles(obj: Dict[str, Any]) -> None:
     sigma = math.sqrt(sigma2)
     mu = math.log(m) - 0.5 * sigma2
     q10 = math.exp(mu + sigma * _norm_ppf(0.10))
-    q50 = math.exp(mu)  # median
+    q50 = math.exp(mu)
     q90 = math.exp(mu + sigma * _norm_ppf(0.90))
     obj.setdefault("q10", q10)
     if obj.get("median", None) is None:
         obj["median"] = q50
     obj.setdefault("q50", obj.get("median", q50))
     obj.setdefault("q90", q90)
+
+_ALLOWED_MARITAL = {"single", "married", "divorced"}
+_MARITAL_MAP = {
+    "not_married": "single",
+    "not married": "single",
+    "never_married": "single",
+    "never married": "single",
+    "unmarried": "single",
+    "separated": "divorced", 
+}
+
+
+def _normalize_marital_status(x: Any) -> Optional[str]:
+    if x is None or (isinstance(x, float) and np.isnan(x)):
+        return None
+    s = str(x).strip().lower()
+    if s == "" or s in ("nan", "none", "null"):
+        return None
+    s = _MARITAL_MAP.get(s, s)
+    if s in _ALLOWED_MARITAL:
+        return s
+    return "other"
+
+def derive_overall_from_by_age_cfg(
+    by_age_cfg: Dict[str, Any],
+    age_bucket_weights: Dict[str, float],
+    allowed: Optional[List[str]] = None,
+) -> Dict[str, float]:
+    if allowed is None:
+        allowed = ["single", "married", "divorced"]
+
+    age_groups = by_age_cfg.get("age_groups", {}) if isinstance(by_age_cfg, dict) else {}
+    out = {k: 0.0 for k in allowed}
+
+    if not isinstance(age_groups, dict) or not age_groups:
+        return out
+
+    for bucket, w in (age_bucket_weights or {}).items():
+        try:
+            w = float(w)
+        except Exception:
+            continue
+        if w <= 0:
+            continue
+        dist = age_groups.get(bucket, {})
+        if not isinstance(dist, dict) or not dist:
+            continue
+        for ms in allowed:
+            try:
+                out[ms] += w * float(dist.get(ms, 0.0))
+            except Exception:
+                out[ms] += 0.0
+
+    s = sum(out.values())
+    if s > 0:
+        out = {k: v / s for k, v in out.items()}
+    return out
+
 
 class SyntheticDataEvaluator:
     def __init__(self, stats_file: str, cfg: Dict[str, Any]):
@@ -358,7 +475,10 @@ class SyntheticDataEvaluator:
         self.min_adult_age = self.age_min
         self.work_age_range: Tuple[int, int] = (self.age_min, min(64, self.age_max))
         self._df_last: Optional[pd.DataFrame] = None
+        self._age_bucket_weights_eval: Dict[str, float] = {}
+        self._derived_marital_target_overall: Optional[Dict[str, float]] = None
         self._autofill_target_quantiles()
+
     def _autofill_target_quantiles(self) -> None:
         if not isinstance(self.target_stats, dict):
             return
@@ -387,6 +507,7 @@ class SyntheticDataEvaluator:
     def collect_statistics(self, df: pd.DataFrame) -> Dict:
         dfx = _filter_df_to_age_constraints(df, self.cfg)
         self._df_last = dfx.copy()
+
         stats: Dict = {
             "demographics": {},
             "employment": {},
@@ -403,6 +524,11 @@ class SyntheticDataEvaluator:
         else:
             age = pd.Series([np.nan] * len(dfx), index=dfx.index)
         dfx["_age_eval"] = age
+        buckets = _safe_num(dfx["_age_eval"]).apply(lambda a: _bucketize_age_working(a, self.cfg)).dropna()
+        if len(buckets):
+            self._age_bucket_weights_eval = buckets.value_counts(normalize=True).to_dict()
+        else:
+            self._age_bucket_weights_eval = {}
         ages = _safe_num(dfx["_age_eval"]).dropna()
         if len(ages):
             stats["demographics"]["age_distribution"] = {
@@ -419,32 +545,37 @@ class SyntheticDataEvaluator:
         if gcol:
             g = dfx[gcol].apply(_normalize_gender)
             stats["demographics"]["gender_distribution"] = {"categories": g.value_counts(normalize=True).to_dict()}
-
         if "marital_status" in dfx.columns:
-            ms = dfx["marital_status"].astype(str).str.strip().str.lower()
-            ms = ms.replace({"not_married": "single", "not married": "single"})
+            ms_norm = dfx["marital_status"].apply(_normalize_marital_status)
             adult_mask = dfx["_age_eval"].ge(self.min_adult_age)
-            ms_adult = ms.loc[adult_mask & ms.notna()]
+            ms_adult = ms_norm.loc[adult_mask & ms_norm.notna()]
             if len(ms_adult):
-                stats["demographics"]["marital_status_distribution"] = {
-                    "categories": ms_adult.value_counts(normalize=True).to_dict(),
-                    "notes": f"Computed on age >= {self.min_adult_age}",
-                }
+                ms_main = ms_adult[ms_adult.isin(list(_ALLOWED_MARITAL))]
+                if len(ms_main):
+                    stats["demographics"]["marital_status_distribution"] = {
+                        "categories": ms_main.value_counts(normalize=True).to_dict(),
+                        "notes": f"Computed on age >= {self.min_adult_age}; restricted to {sorted(_ALLOWED_MARITAL)}",
+                    }
 
-            tmp = dfx.loc[ms.notna(), ["_age_eval"]].copy()
+                if (ms_adult == "other").any():
+                    stats["demographics"]["marital_status_other_rate"] = {
+                        "probability": float((ms_adult == "other").mean()),
+                        "notes": "Fraction of marital_status values outside {single, married, divorced}",
+                    }
+            tmp = dfx.loc[ms_norm.notna(), ["_age_eval"]].copy()
             tmp["bucket"] = dfx["_age_eval"].apply(lambda a: _bucketize_age_working(a, self.cfg))
-            tmp["marital_status"] = ms
+            tmp["marital_status"] = ms_norm
             by_bucket = {}
             for b, sub in tmp.dropna(subset=["bucket"]).groupby("bucket"):
-                by_bucket[b] = sub["marital_status"].value_counts(normalize=True).to_dict()
+                sub_main = sub[sub["marital_status"].isin(list(_ALLOWED_MARITAL))]
+                if len(sub_main):
+                    by_bucket[b] = sub_main["marital_status"].value_counts(normalize=True).to_dict()
             if by_bucket:
                 stats["demographics"]["marital_status_by_age_generated"] = by_bucket
-
         emp_col = _pick_first_existing(dfx, ["employment_status", "job_type"])
         if emp_col:
             lo, hi = self.work_age_range
             work_mask = dfx["_age_eval"].between(lo, hi, inclusive="both")
-
             pension_flag_col = _pick_first_existing(dfx, ["is_pensioner", "pensioner", "is_pensioneer", "pensioneer"])
             if pension_flag_col is not None:
                 try:
@@ -452,7 +583,6 @@ class SyntheticDataEvaluator:
                     work_mask = work_mask & non_pension
                 except Exception:
                     pass
-
             sub = dfx.loc[work_mask]
             if len(sub):
                 stats["employment"]["employment_status"] = {
@@ -489,24 +619,24 @@ class SyntheticDataEvaluator:
             stats["assets_liabilities"]["risk_label_distribution"] = {"categories": rr.value_counts(normalize=True).to_dict()}
 
         emp_mask = _mask_employee_only(dfx)
-
         for col in ["income_work", "income_pension", "income_rent", "income_capital"]:
             if col in dfx.columns:
                 vv = _safe_num(dfx[col])
                 if col == "income_work":
                     vv = vv[emp_mask]
-            v = vv.dropna()
-            v = v[v > 0]
-            if len(v):
-                stats["income"][col] = {
-                    "mean": float(v.mean()),
-                    "std": float(v.std()),
-                    "min": float(v.min()),
-                    "max": float(v.max()),
-                    "median": float(v.median()),
-                    "q10": float(v.quantile(0.10)),
-                    "q90": float(v.quantile(0.90)),
-                }
+                v = vv.dropna()
+                v = v[v > 0]
+                if len(v):
+                    stats["income"][col] = {
+                        "mean": float(v.mean()),
+                        "std": float(v.std()),
+                        "min": float(v.min()),
+                        "max": float(v.max()),
+                        "median": float(v.median()),
+                        "q10": float(v.quantile(0.10)),
+                        "q90": float(v.quantile(0.90)),
+                    }
+
         if "monthly_income" in dfx.columns:
             v = _safe_num(dfx["monthly_income"]).dropna()
             v = v[v > 0]
@@ -520,6 +650,7 @@ class SyntheticDataEvaluator:
                     "q10": float(v.quantile(0.10)),
                     "q90": float(v.quantile(0.90)),
                 }
+
         for col in ["expenses_cost_of_living", "expenses_rent", "expenses_car", "monthly_expenses"]:
             if col in dfx.columns:
                 v = _safe_num(dfx[col]).dropna()
@@ -539,7 +670,6 @@ class SyntheticDataEvaluator:
             stats["assets_liabilities"]["number_of_cars"] = {
                 "categories": {str(k): float(v) for k, v in c.value_counts(normalize=True).to_dict().items()}
             }
-
         if "debt_proceedings" in dfx.columns:
             stats["assets_liabilities"]["debt_proceedings_probability"] = {
                 "probability": float(_normalize_bool_series(dfx["debt_proceedings"]).mean())
@@ -557,10 +687,19 @@ class SyntheticDataEvaluator:
                     "q10": float(v.quantile(0.10)),
                     "q90": float(v.quantile(0.90)),
                 }
+        tgt_by_age = self._target_obj("demographics", "marital_status_by_age")
+        if isinstance(tgt_by_age, dict) and tgt_by_age.get("distribution_type") == "categorical_by_age" and self._age_bucket_weights_eval:
+            self._derived_marital_target_overall = derive_overall_from_by_age_cfg(
+                by_age_cfg=tgt_by_age,
+                age_bucket_weights=self._age_bucket_weights_eval,
+                allowed=["single", "married", "divorced"],
+            )
+        else:
+            self._derived_marital_target_overall = None
 
         self.generated_stats = stats
         return stats
-    
+
     def _target_value(self, category: str, attribute: str, stat: str) -> Optional[float]:
         obj = self.target_stats.get(category, {}).get(attribute, {})
         if not isinstance(obj, dict):
@@ -739,11 +878,7 @@ class SyntheticDataEvaluator:
         tgt = self._target_obj(category, attribute)
         gen = self._gen_obj(category, attribute)
 
-        mapping = {
-            "q10": ("q10", "q10"),
-            "median": ("median", "median"),
-            "q90": ("q90", "q90"),
-        }
+        mapping = {"q10": ("q10", "q10"), "median": ("median", "median"), "q90": ("q90", "q90")}
 
         rows: List[Dict] = []
         for k in keys:
@@ -857,19 +992,11 @@ class SyntheticDataEvaluator:
         if series is not None:
             s = _safe_num(series).dropna()
             if len(s):
-                q_gen = {
-                    "q10": float(s.quantile(0.10)),
-                    "q50": float(s.quantile(0.50)),
-                    "q90": float(s.quantile(0.90)),
-                }
+                q_gen = {"q10": float(s.quantile(0.10)), "q50": float(s.quantile(0.50)), "q90": float(s.quantile(0.90))}
         else:
             gen = self._gen_obj(category, attribute)
             if "q10" in gen and ("median" in gen or "q50" in gen) and "q90" in gen:
-                q_gen = {
-                    "q10": float(gen["q10"]),
-                    "q50": float(gen.get("median", gen.get("q50"))),
-                    "q90": float(gen["q90"]),
-                }
+                q_gen = {"q10": float(gen["q10"]), "q50": float(gen.get("median", gen.get("q50"))), "q90": float(gen["q90"])}
 
         if not q_gen:
             return []
@@ -894,21 +1021,23 @@ class SyntheticDataEvaluator:
 
     def evaluate_all(self) -> pd.DataFrame:
         comps: List[Dict] = []
-
         comps += self.compare_mean_std("demographics", "age_distribution")
-
-        # ---- categorical blocks (NO residence) ----
+        comps.extend(self.compare_categorical("demographics", "gender_distribution"))
+        if self._derived_marital_target_overall is not None:
+            comps.extend(self.compare_categorical(
+                "demographics",
+                "marital_status_distribution",
+                target_override=self._derived_marital_target_overall
+            ))
+        else:
+            comps.extend(self.compare_categorical("demographics", "marital_status_distribution"))
         for cat, attr in [
-            ("demographics", "gender_distribution"),
-            ("demographics", "marital_status_distribution"),
             ("employment", "employment_status"),
             ("assets_liabilities", "risk_label_distribution"),
         ]:
             comps.extend(self.compare_categorical(cat, attr))
-
         comps.extend(self.compare_categorical_by_age("demographics", "marital_status_by_age", "marital_status_by_age_generated", "marital_status"))
         comps.extend(self.compare_categorical_by_age("employment", "employment_status_by_age", "employment_status_by_age_generated", "employment_status"))
-
         for cat, attr in [
             ("employment", "fixed_term_employment_rate"),
             ("assets_liabilities", "debt_proceedings_probability"),
@@ -916,7 +1045,6 @@ class SyntheticDataEvaluator:
             r = self.compare_probability(cat, attr)
             if r:
                 comps.append(r)
-
         income_map = [
             ("income_work", "income_employee"),
             ("income_pension", "income_pension"),
@@ -939,34 +1067,27 @@ class SyntheticDataEvaluator:
                 if r:
                     r["attribute"] = f"{json_key} (from {gen_key})"
                     comps.append(r)
-
             elif dist in ("normal", "truncated_normal"):
                 rows = self.compare_mean_std("income", json_key)
                 for rr in rows:
                     rr["attribute"] = f"{json_key} (from {gen_key})"
                 comps += rows
-
-                # NEW: quantiles will exist if they could be derived; compare if present
                 rows = self.compare_quantiles("income", json_key, keys=("q10", "median", "q90"))
                 for rr in rows:
                     rr["attribute"] = f"{json_key} (from {gen_key})"
                 comps += rows
-
             elif dist == "lognormal":
                 rows = self.compare_quantiles("income", json_key, keys=("q10", "median", "q90"))
                 for rr in rows:
                     rr["attribute"] = f"{json_key} (from {gen_key})"
                 comps += rows
-
             else:
                 rows = self.compare_mean_std("income", json_key)
                 for rr in rows:
                     rr["attribute"] = f"{json_key} (from {gen_key})"
                 comps += rows
-
         if "expenses_cost_of_living" in self.generated_stats.get("expenses", {}):
             self.generated_stats["expenses"]["monthly_expenses"] = self.generated_stats["expenses"]["expenses_cost_of_living"]
-
         tgt_exp = self._target_obj("expenses", "monthly_expenses")
         dist_exp = str(tgt_exp.get("distribution_type", "")).lower()
         if dist_exp == "fixed":
@@ -979,12 +1100,10 @@ class SyntheticDataEvaluator:
             for rr in rows:
                 rr["attribute"] = "monthly_expenses (from expenses_cost_of_living)"
             comps += rows
-
             rows = self.compare_quantiles("expenses", "monthly_expenses", keys=("q10", "median", "q90"))
             for rr in rows:
                 rr["attribute"] = "monthly_expenses (from expenses_cost_of_living)"
             comps += rows
-
         cars_tgt = self._target_obj("assets_liabilities", "number_of_cars")
         cars_dist = str(cars_tgt.get("distribution_type", "")).lower()
         if cars_dist == "poisson" and self._df_last is not None:
@@ -995,13 +1114,11 @@ class SyntheticDataEvaluator:
                 comps += self.compare_categorical("assets_liabilities", "number_of_cars")
         else:
             comps += self.compare_categorical("assets_liabilities", "number_of_cars")
-
         schufa_tgt = self._target_obj("credit_scoring", "schufa_base_score")
         if str(schufa_tgt.get("distribution_type", "")).lower() == "beta_scaled" and self._df_last is not None:
             schufa_col = _pick_first_existing(self._df_last, ["schufa_base_score", "schufa_score", "credit_score"])
             if schufa_col:
                 comps += self.compare_beta_scaled("credit_scoring", "schufa_base_score", self._df_last[schufa_col])
-
         df = pd.DataFrame(comps)
         self.comparison_results = df
         return df
@@ -1009,7 +1126,7 @@ class SyntheticDataEvaluator:
     def print_synth_report(self, n_rows: int, processing_seconds: float, df_raw: Optional[pd.DataFrame] = None):
         w = _terminal_width(120)
         print("=" * w)
-        print(" GERMAN BANKING SYNTHETIC DATA - EVALUATION REPORT (distribution-aware)")
+        print(" GERMAN BANKING SYNTHETIC DATA - EVALUATION REPORT")
         print("=" * w)
         print()
         print(f"processing time in seconds: {processing_seconds:.3f}")
@@ -1031,22 +1148,34 @@ class SyntheticDataEvaluator:
             print(f"Maximum Relative Error : {_fmt_pct(mx)} %")
             print()
 
-        print("----------- Ratios / Distributions -----------")
+        print("----------- Ratios / Distributions (generated v/s target) -----------")
 
-        def _print_cat_block(category: str, attribute: str, title: str, top_k: Optional[int] = None):
+        def _print_cat_block(
+            category: str,
+            attribute: str,
+            title: str,
+            top_k: Optional[int] = None,
+            force_keys: Optional[List[str]] = None,
+            target_override: Optional[Dict[str, float]] = None,
+        ):
             tgt = self._target_obj(category, attribute)
             gen = self._gen_obj(category, attribute)
             tgt_c = tgt.get("categories", {}) if isinstance(tgt, dict) else {}
             gen_c = gen.get("categories", {}) if isinstance(gen, dict) else {}
             if not isinstance(gen_c, dict) or not gen_c:
                 return
+            if target_override is not None:
+                tgt_c = target_override
 
-            if isinstance(tgt_c, dict) and tgt_c:
-                order = sorted(tgt_c.items(), key=lambda kv: -float(kv[1]))
-                keys = [k for k, _ in order]
+            if force_keys is not None:
+                keys = force_keys
             else:
-                order = sorted(gen_c.items(), key=lambda kv: -float(kv[1]))
-                keys = [k for k, _ in order]
+                if isinstance(tgt_c, dict) and tgt_c:
+                    order = sorted(tgt_c.items(), key=lambda kv: -float(kv[1]))
+                    keys = [k for k, _ in order]
+                else:
+                    order = sorted(gen_c.items(), key=lambda kv: -float(kv[1]))
+                    keys = [k for k, _ in order]
 
             if top_k is not None:
                 keys = keys[:top_k]
@@ -1059,9 +1188,25 @@ class SyntheticDataEvaluator:
             print()
 
         _print_cat_block("demographics", "gender_distribution", "Gender ratios:")
-        _print_cat_block("demographics", "marital_status_distribution", "Marital status:")
-        _print_cat_block("employment", "employment_status", f"Employment status :")
+        
+        marital_target_to_print = self._derived_marital_target_overall
+        _print_cat_block(
+            "demographics",
+            "marital_status_distribution",
+            "Marital status:",
+            force_keys=["single", "married", "divorced"],
+            target_override=marital_target_to_print
+        )
+
+        _print_cat_block("employment", "employment_status", "Employment status :")
         _print_cat_block("assets_liabilities", "number_of_cars", "Number of cars:", top_k=10)
+
+        if "marital_status_other_rate" in self.generated_stats.get("demographics", {}):
+            other_obj = self.generated_stats["demographics"]["marital_status_other_rate"]
+            if isinstance(other_obj, dict) and "probability" in other_obj:
+                print("Marital status (other/unknown labels):")
+                _print_ratio_line(" other", float(other_obj["probability"]) * 100.0, None)
+                print()
 
         def _print_prob_line(category: str, attribute: str, label: str):
             tgt = self._target_obj(category, attribute)
@@ -1082,16 +1227,13 @@ class SyntheticDataEvaluator:
             tgt = self._target_obj(category, attribute)
             gen = self._gen_obj(category, attribute)
             dist = str(tgt.get("distribution_type", "")).lower()
-
             if not gen:
                 return
-
             if dist == "fixed":
                 t = tgt.get("value", np.nan)
                 g = gen.get("median", gen.get("mean", np.nan))
                 print(f"{label}: value gen={_fmt_num(g,2)} vs tgt={_fmt_num(t,2)}")
                 return
-
             if dist == "lognormal":
                 print(
                     f"{label}: "
@@ -1103,30 +1245,19 @@ class SyntheticDataEvaluator:
                     f"{_fmt_num(tgt.get('q90', np.nan),2)})"
                 )
                 return
-
             if dist in ("normal", "truncated_normal"):
                 print(
-                    f"{label}: mean/std gen={_fmt_num(gen.get('mean', np.nan),2)}/{_fmt_num(gen.get('std', np.nan),2)} "
-                    f"vs tgt={_fmt_num(tgt.get('mean', np.nan),2)}/{_fmt_num(tgt.get('std', np.nan),2)}"
+                    f"{label}: "
+                    f"q10={_fmt_num(gen.get('q10', np.nan),2)} "
+                    f"med={_fmt_num(gen.get('median', gen.get('q50', np.nan)),2)} "
+                    f"q90={_fmt_num(gen.get('q90', np.nan),2)} "
+                    f"vs tgt(q10/med/q90)=({_fmt_num(tgt.get('q10', np.nan),2)}/"
+                    f"{_fmt_num(tgt.get('median', tgt.get('q50', np.nan)),2)}/"
+                    f"{_fmt_num(tgt.get('q90', np.nan),2)})"
                 )
-                if any(k in tgt for k in ("q10", "median", "q50", "q90")):
-                    print(
-                        f"  quantiles gen(q10/med/q90)=({_fmt_num(gen.get('q10', np.nan),2)}/"
-                        f"{_fmt_num(gen.get('median', gen.get('q50', np.nan)),2)}/"
-                        f"{_fmt_num(gen.get('q90', np.nan),2)}) "
-                        f"vs tgt=({_fmt_num(tgt.get('q10', np.nan),2)}/"
-                        f"{_fmt_num(tgt.get('median', tgt.get('q50', np.nan)),2)}/"
-                        f"{_fmt_num(tgt.get('q90', np.nan),2)})"
-                    )
                 return
-            if "mean" in gen:
-                print(
-                    f"{label}: mean/std gen={_fmt_num(gen.get('mean', np.nan),2)}/{_fmt_num(gen.get('std', np.nan),2)} "
-                    f"vs tgt={_fmt_num(tgt.get('mean', np.nan),2)}/{_fmt_num(tgt.get('std', np.nan),2)}"
-                )
 
         _print_cont_or_quant("demographics", "age_distribution", "Age")
-
         for gen_key, json_key, label in [
             ("income_work", "income_employee", "Income (employee)"),
             ("income_pension", "income_pension", "Income (pension)"),
@@ -1143,7 +1274,6 @@ class SyntheticDataEvaluator:
             _print_cont_or_quant("expenses", "monthly_expenses", "Monthly expenses")
 
         print()
-
         tvd_rows = self.comparison_results[self.comparison_results["statistic"] == "TVD"].copy()
         if len(tvd_rows):
             print("----------- TVD Summary (lower is better) -----------")
@@ -1154,34 +1284,26 @@ class SyntheticDataEvaluator:
 
         if len(scored_re):
             print("----------- Largest relative errors (top 10) -----------")
-            worst = scored_re.nlargest(10, "relative_error_pct")[
-                ["category", "attribute", "subcategory", "statistic", "target", "generated", "relative_error_pct"]
-            ]
+            worst = scored_re.nlargest(10, "relative_error_pct")[["category", "attribute", "subcategory", "statistic", "target", "generated", "relative_error_pct"]]
             for r in worst.itertuples(index=False):
                 print(
                     f"- {r.category}.{r.attribute} [{r.subcategory}] stat={r.statistic} "
                     f"target={_fmt_num(r.target,4)} gen={_fmt_num(r.generated,4)} err%={_fmt_pct(r.relative_error_pct,2)}"
                 )
             print()
-
         print("=" * w)
+
 
     def create_visualizations(self, df_raw: pd.DataFrame, out_dir: str):
         Path(out_dir).mkdir(parents=True, exist_ok=True)
         df = _filter_df_to_age_constraints(df_raw, self.cfg)
-
         if "age" not in df.columns:
             df["age"] = _age_from_birthdate(df, self.cfg, "birthdate")
 
-        # 0) Age group distribution
         ages = _safe_num(df["age"]).dropna()
         buckets = ages.apply(lambda a: _bucketize_age_working(a, self.cfg)).dropna()
         if len(buckets):
-            pct = (
-                (buckets.value_counts(normalize=True) * 100.0)
-                .reindex(["18-29", "30-44", "45-65"])
-                .fillna(0)
-            )
+            pct = (buckets.value_counts(normalize=True) * 100.0).reindex(["18-29", "30-44", "45-65"]).fillna(0)
             plt.figure(figsize=(10, 6))
             plt.bar(pct.index.astype(str), pct.values, edgecolor="black")
             plt.xlabel("Age group")
@@ -1194,34 +1316,36 @@ class SyntheticDataEvaluator:
         risk_col = _pick_first_existing(df, ["risk", "default", "risk_label", "schufa_class", "risk_class"])
         income_col = _pick_first_existing(df, ["monthly_income", "income_work", "income_employee", "income"])
 
-        # 1) Age group × Risk
         if risk_col and "age" in df.columns:
             d = df[["age", risk_col]].dropna()
             if len(d):
                 age_bins = [18, 30, 45, 66]
                 age_labels = ["18-29", "30-44", "45-65"]
                 d["age_group"] = pd.cut(d["age"], bins=age_bins, labels=age_labels, right=False)
-
-                counts = d.groupby(["age_group", risk_col]).size().unstack(fill_value=0)
+                risk_order = ["Low", "Medium", "High"]
+                counts = (
+                    d.groupby(["age_group", risk_col], observed=False)
+                    .size()
+                    .unstack(fill_value=0)
+                    .reindex(columns=risk_order, fill_value=0)
+                )
                 percentages = counts.div(counts.sum(axis=1), axis=0) * 100.0
-
-                percentages.plot(kind="bar", stacked=True, figsize=(10, 6), edgecolor="black")
+                ax = percentages.plot(kind="bar", stacked=True, figsize=(10, 6), edgecolor="black")
                 plt.xlabel("Age group")
                 plt.ylabel("Risk percentage (%)")
                 plt.title("Risk distribution by age group [18–65]")
                 plt.legend(title="Risk label")
+                plt.ylim(0, 105)
                 plt.tight_layout()
                 plt.savefig(str(Path(out_dir) / "chart_age_group_risk.png"), dpi=200)
                 plt.close()
 
-        # 2) Income vs risk
         if risk_col and income_col:
             d = df[[income_col, risk_col]].copy()
             d[income_col] = _safe_num(d[income_col])
             d[risk_col] = d[risk_col].astype(str).str.strip()
             d = d.dropna(subset=[income_col, risk_col])
             d = d[d[income_col] > 0]
-
             if len(d):
                 g = d.groupby(risk_col)[income_col]
                 stats = pd.DataFrame({
@@ -1230,12 +1354,10 @@ class SyntheticDataEvaluator:
                     "q3": g.quantile(0.75),
                     "n": g.size()
                 }).sort_values("median")
-
                 x = np.arange(len(stats))
                 y = stats["median"].values
                 yerr_low = (stats["median"] - stats["q1"]).values
                 yerr_high = (stats["q3"] - stats["median"]).values
-
                 plt.figure(figsize=(10, 6))
                 plt.bar(x, y, edgecolor="black")
                 plt.errorbar(x, y, yerr=[yerr_low, yerr_high], fmt="none", capsize=4)
@@ -1247,7 +1369,6 @@ class SyntheticDataEvaluator:
                 plt.savefig(str(Path(out_dir) / "chart_2_income_by_risk.png"), dpi=200)
                 plt.close()
 
-        # 4) Error distribution (excluding TVD)
         scored = self.comparison_results.copy()
         scored = scored[scored["statistic"] != "TVD"].dropna(subset=["relative_error_pct"])
         if len(scored):
@@ -1259,7 +1380,6 @@ class SyntheticDataEvaluator:
             plt.tight_layout()
             plt.savefig(str(Path(out_dir) / "chart_0_error_distribution.png"), dpi=200)
             plt.close()
-
         print(f"✓ Saved plots to {out_dir}")
 
     def save_results(self, out_dir: str):
@@ -1269,7 +1389,7 @@ class SyntheticDataEvaluator:
         with open(str(Path(out_dir) / "generated_statistics.json"), "w", encoding="utf-8") as f:
             json.dump(self.generated_stats, f, indent=2, ensure_ascii=False)
         print(f"✓ Saved results to {out_dir}")
-        
+
 def parse_args():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config_file", default="synth_config.json", help="Path to synth_config.json")
@@ -1279,7 +1399,6 @@ def parse_args():
     ap.add_argument("--out_dir", default=None, help="Overrides config evaluation.out_dir")
     ap.add_argument("--reference_date", default=None, help="Overrides reference_date (YYYY-MM-DD or 'today')")
     return ap.parse_args()
-
 
 def main():
     args = parse_args()
@@ -1297,30 +1416,25 @@ def main():
 
     stats_file = args.stats or resolve_stats_file(cfg)
     data_file = args.data or build_main_data_path(cfg, n_samples)
-
     out_dir = Path(args.out_dir or resolve_eval_out_dir(cfg))
     out_dir.mkdir(parents=True, exist_ok=True)
+
     log_path = out_dir / "log_banking.txt"
-
     start = time.time()
-
     print("=" * _terminal_width(120))
-    print("SYNTHETIC GERMAN BANKING DATA EVALUATION (distribution-aware)")
+    print("SYNTHETIC GERMAN BANKING DATA EVALUATION")
     print("=" * _terminal_width(120))
     print()
-
     df = pd.read_csv(data_file)
     print(f"Loaded file: {data_file}")
     print(f"Records (raw): {len(df):,}")
     print()
-
     df_eval = _filter_df_to_age_constraints(df, cfg)
     print(
         f"Records (age-filtered {int(cfg_require(cfg,'constraints.age_min'))}-{int(cfg_require(cfg,'constraints.age_max'))}): "
         f"{len(df_eval):,}"
     )
     print()
-
     evaluator = SyntheticDataEvaluator(stats_file, cfg)
     evaluator.collect_statistics(df_eval)
     evaluator.evaluate_all()
@@ -1328,24 +1442,18 @@ def main():
 
     from contextlib import redirect_stdout
     import io
-
     buf = io.StringIO()
     with redirect_stdout(buf):
         evaluator.print_synth_report(n_rows=len(df_eval), processing_seconds=processing_seconds, df_raw=df_eval)
     report_text = buf.getvalue()
-
     print(report_text)
     log_path.write_text(report_text, encoding="utf-8")
     print(f"\nSaved log: {log_path}")
-
     print("\n----------- Creating charts -----------")
     evaluator.create_visualizations(df_raw=df_eval, out_dir=str(out_dir))
-
     print("\n----------- Saving outputs -----------")
     evaluator.save_results(str(out_dir))
-
     print("\nAll tasks are done!")
-
 
 if __name__ == "__main__":
     main()

@@ -97,13 +97,10 @@ def sample_car_state_and_financing(car_cfg: Dict[str, Any]) -> Tuple[str, bool]:
 
 def _sample_uniform_int(a: int, b: int) -> int:
     return int(random.randint(int(a), int(b)))
-
 def _clamp_int(x: int, lo: int, hi: int) -> int:
     return int(max(int(lo), min(int(hi), int(x))))
-
 def _clamp_float(x: float, lo: float, hi: float) -> float:
     return float(max(float(lo), min(float(hi), float(x))))
-
 def _pick_weighted_entry(entries: List[Dict[str, Any]], weight_key: str = "weight") -> Dict[str, Any]:
     if not entries:
         raise ValueError("entries is empty")
@@ -114,9 +111,7 @@ def _pick_weighted_entry(entries: List[Dict[str, Any]], weight_key: str = "weigh
         except Exception:
             weights.append(1.0)
     return random.choices(entries, weights=weights, k=1)[0]
-
 def _pick_brand_model_by_type(car_data: Dict[str, Any], car_type: str) -> Tuple[str, str, float]:
-
     bam = car_data.get("car_brands_and_models")
     if not isinstance(bam, list) or not bam:
         raise KeyError("car_data_de.json missing or invalid 'car_brands_and_models' list")
@@ -147,12 +142,10 @@ def _pick_brand_model_by_type(car_data: Dict[str, Any], car_type: str) -> Tuple[
                     "weight": brand_weight * model_weight,
                 }
             )
-
     if not eligible:
         raise KeyError(f"No eligible models found for car_type='{car_type}' in car_data_de.json")
     picked = _pick_weighted_entry(eligible, weight_key="weight")
     return str(picked["brand"]), str(picked["model"]), float(picked["msrp"])
-
 def _pick_retailer(car_data: Dict[str, Any], car_type: str, car_make: str) -> str:
     if str(car_type).lower() in ("car", "truck"):
         retailers = car_data.get("car_retailers", [])
@@ -179,7 +172,6 @@ def _pick_retailer(car_data: Dict[str, Any], car_type: str, car_make: str) -> st
             others.append(name)
     pool = brand_matches or generic_matches or others
     return random.choice(pool)
-
 def gen_car_data_from_config(car_data: Dict[str, Any], car_cfg: Dict[str, Any], forced_state: Optional[str] = None) -> Dict[str, Any]:
     today = date.today()
     current_year = today.year

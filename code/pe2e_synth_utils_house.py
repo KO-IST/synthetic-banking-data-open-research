@@ -16,14 +16,12 @@ def load_config(config_file: str) -> Dict[str, Any]:
         with open(config_file, "r", encoding="utf-8") as f:
             _CACHED_CONFIG = json.load(f)
     return _CACHED_CONFIG
-
 def _load_stats(stats_file: str) -> Dict[str, Any]:
     global _CACHED_STATS
     if _CACHED_STATS is None:
         with open(stats_file, "r", encoding="utf-8") as f:
             _CACHED_STATS = json.load(f)
     return _CACHED_STATS
-
 def _require(cfg: Dict[str, Any], path: str) -> Any:
     cur: Any = cfg
     for k in path.split("."):
@@ -31,7 +29,6 @@ def _require(cfg: Dict[str, Any], path: str) -> Any:
             raise KeyError(f"Missing required config key: {path}")
         cur = cur[k]
     return cur
-
 def _require_any(cfg: Dict[str, Any], paths) -> Any:
     last: Optional[Exception] = None
     for p in paths:
@@ -40,19 +37,16 @@ def _require_any(cfg: Dict[str, Any], paths) -> Any:
         except Exception as e:
             last = e
     raise KeyError(f"Missing required config key (tried: {paths})") from last
-
 def _resolve_config_path() -> str:
     env = os.getenv("SYNTH_CONFIG_FILE")
     if env:
         return env
     return str(Path(__file__).with_name("synth_config.json"))
-
 def _sample_lognormal(mean: float, std: float) -> float:
     variance = std**2
     mu = np.log((mean**2) / np.sqrt(variance + mean**2))
     sigma = np.sqrt(np.log(1 + (variance / (mean**2))))
     return float(np.random.lognormal(mu, sigma))
-
 def _sample_from_dist(dist: Dict[str, Any]) -> Any:
     dt = dist.get("distribution_type")
     if dt == "fixed":
@@ -101,10 +95,8 @@ def _sample_from_dist(dist: Dict[str, Any]) -> Any:
                 return float(value)
         return float(np.clip(np.random.normal(mean, std), min_val, max_val))
     raise ValueError(f"Unsupported distribution_type: {dt}")
-
 def _sample_factor(cfg_range: Dict[str, Any]) -> float:
     return random.uniform(float(cfg_range["min"]), float(cfg_range["max"]))
-
 def _pick_house_loan_term(stats: Dict[str, Any], house_cfg: Dict[str, Any], loan_value: float) -> int:
     la = (stats.get("loan_applications") or {}).get("house_loan_terms") or {}
     buckets = []
@@ -132,7 +124,6 @@ def _pick_house_loan_term(stats: Dict[str, Any], house_cfg: Dict[str, Any], loan
     if loan_value < med_thr:
         return int(random.choice(list(_require(fb, "medium_terms"))))
     return int(random.choice(list(_require(fb, "large_terms"))))
-
 def gen_applicant_house_data(
     applicant_id: str,
     house_fnm: str,

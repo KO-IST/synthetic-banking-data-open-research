@@ -1,4 +1,3 @@
-# code/osm_address_pool.py
 import json
 import random
 import time
@@ -6,7 +5,6 @@ import re
 from pathlib import Path
 from typing import List, Dict, Tuple, Optional
 from OSMPythonTools.overpass import Overpass
-
 GER_BBOX = (47.27, 5.87, 55.06, 15.04)
 
 def _fix_mojibake(s: str) -> str:
@@ -21,7 +19,6 @@ def _fix_mojibake(s: str) -> str:
         .replace("Ã¤", "ä")
         .replace("ÃŸ", "ß")
     )
-
 def normalize_osm_housenumber(hn: str) -> str:
     s = str(hn or "").strip()
     if not s:
@@ -31,7 +28,6 @@ def normalize_osm_housenumber(hn: str) -> str:
         s = s.split(";", 1)[0].strip()
     s = s.replace(" / ", "/").replace("/ ", "/").replace(" /", "/")
     return s
-
 def _split_bbox(bbox: Tuple[float, float, float, float], rows: int, cols: int):
     south, west, north, east = bbox
     lat_step = (north - south) / rows
@@ -46,7 +42,6 @@ def _split_bbox(bbox: Tuple[float, float, float, float], rows: int, cols: int):
             tiles.append((s, w, n, e))
     random.shuffle(tiles)
     return tiles
-
 def _build_query(s: float, w: float, n: float, e: float, out_limit: int) -> str:
     return f"""
 (
@@ -66,7 +61,6 @@ def _overpass_query_addresses(
 ) -> List[Dict]:
     s, w, n, e = bbox
     q = _build_query(s, w, n, e, out_limit=out_limit)
-
     last_err: Optional[Exception] = None
     for attempt in range(1, retries + 1):
         try:
@@ -77,9 +71,7 @@ def _overpass_query_addresses(
             sleep_for = base_sleep * (2 ** (attempt - 1)) + random.random()
             print(f"[overpass retry {attempt}/{retries}] failed: {e}  (sleep {sleep_for:.1f}s)")
             time.sleep(sleep_for)
-
     raise last_err if last_err else RuntimeError("Overpass failed with unknown error")
-
 def build_pool(
     n: int = 8000,
     out_path: str = "data/osm_address_pool_de.json",
@@ -97,7 +89,6 @@ def build_pool(
 
     pool: List[Dict[str, str]] = []
     seen = set()
-
     if out_file.exists():
         try:
             pool = json.loads(out_file.read_text(encoding="utf-8"))
@@ -105,27 +96,22 @@ def build_pool(
                 pool = []
         except Exception:
             pool = []
-
         for r in pool:
             if not isinstance(r, dict):
                 continue
             key = (r.get("street"), r.get("housenumber"), r.get("zip_code"), r.get("city"))
             if all(key):
                 seen.add(key)
-
         print(f"Resume: already have {len(pool)} addresses in {out_path}")
         if len(pool) >= n:
             out_file.write_text(json.dumps(pool[:n], ensure_ascii=False, indent=2), encoding="utf-8")
             print(f"\nSaved {n} addresses → {out_path}")
             return
-
     overpass = Overpass()
     tiles = _split_bbox(GER_BBOX, rows=rows, cols=cols)
-
     for i, tile in enumerate(tiles, start=1):
         if len(pool) >= n:
             break
-
         try:
             elems = _overpass_query_addresses(
                 overpass,
@@ -139,28 +125,22 @@ def build_pool(
             print(f"[tile {i}/{len(tiles)}] FAILED permanently: {e}")
             time.sleep(sleep_s)
             continue
-
         random.shuffle(elems)
         if per_tile_cap > 0:
             elems = elems[:per_tile_cap]
-
         added = 0
         for el in elems:
             tags = el.get("tags", {}) or {}
-
             street = _fix_mojibake(tags.get("addr:street"))
             housenumber = normalize_osm_housenumber(_fix_mojibake(tags.get("addr:housenumber")))
             zipcode = _fix_mojibake(tags.get("addr:postcode"))
             city = _fix_mojibake(tags.get("addr:city"))
-
             if not (street and housenumber and zipcode and city):
                 continue
-
             key = (street, housenumber, zipcode, city)
             if key in seen:
                 continue
             seen.add(key)
-
             pool.append(
                 {
                     "street": street,
@@ -171,13 +151,10 @@ def build_pool(
                 }
             )
             added += 1
-
             if len(pool) >= n:
                 break
-
         print(f"[tile {i}/{len(tiles)}] +{added}  total={len(pool)}")
         out_file.write_text(json.dumps(pool, ensure_ascii=False, indent=2), encoding="utf-8")
-
         time.sleep(sleep_s)
     pool = pool[:n]
     out_file.write_text(json.dumps(pool, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -341,7 +341,9 @@
   },
 
   "evaluation": {
-    "out_dir": "data/evaluation/"
+    "out_dir": "data/evaluation/",
+    "city_top_k": 50,
+  "city_weights_file": "data/city_population_weights_destatis.json"
     
   },
 
@@ -486,9 +488,26 @@
   "address": {
   "osm_pool": {
     "enabled": true,
-    "path": "../data/osm_address_pool_de.json"
+    "path": "../data/osm_address_pool_de.json",
+    "only_for_germany": true
+  },
+  "city_weights": {
+    "enabled": true,
+    "file": "city_population_weights_destatis.json"
+  }
+},
+
+  "names": {
+  "special_pools": {
+    "muslim": {
+      "file": "../data/name_pools_lang/names.json",
+      "iso2": ["AE","SA","QA","OM","BH","KW","YE","IQ","SY","JO","LB","PS","EG","SD","LY","TN","DZ","MA","MR","PK","BD","AF","IR"]
+    }
   }
 }
+
+
+
 
 
 }
