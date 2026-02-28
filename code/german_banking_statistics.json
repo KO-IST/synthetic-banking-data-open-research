@@ -1,5 +1,6 @@
 {
   "demographics": {
+    "invalid_birthplaces": ["Antarktis"],
     "age_distribution": {
       "distribution_type": "normal",
       "mean": 43.02,
@@ -111,6 +112,77 @@
       "description": "Residence distribution of the working-age population (18–65 inclusive) between the former territory of the Federal Republic of Germany and the new federal states",
       "source": "attributes_applicant_data_model_categorial.csv → residence,Derived from Statistisches Bundesamt (Destatis), GENESIS table 12411-0012 (Population: Federal states, reference date, age in years); ages 18–65 inclusive aggregated and federal states grouped into former federal territory and new federal states"
     },
+    "foreign_citizenship_distribution": {
+  "distribution_type": "categorical",
+  "categories": {
+    "Romania": 909755,
+    "Poland": 864980,
+    "Italy": 636730,
+    "Bulgaria": 432080,
+    "Croatia": 425810,
+    "Greece": 353730,
+    "Hungary": 216140,
+    "Spain": 201810,
+    "Austria": 181510,
+    "Netherlands": 148560,
+    "Portugal": 140185,
+    "France": 138250,
+    "EEA-States/Switzerland": 49520,
+    "Turkey": 1544480,
+    "Ukraine": 1334005,
+    "Kosovo": 313615,
+    "Russian Federation": 302315,
+    "Serbia": 272690,
+
+    "United States": 120385,
+
+    "Syria": 975060,
+    "Afghanistan": 442020,
+    "India": 277455,
+    "Iraq": 268785,
+    "China": 163000,
+    "Australia and Oceania": 17555
+  },
+  "comment": "Counts from Central Register of Foreigners, 31 Dec 2024. Weights will be normalized in code. ",
+  "source": "https://www.destatis.de/EN/Themes/Society-Environment/Population/Migration-Integration/Tables/foreigner-place-of-birth.html?view=main[Print]"
+},
+"born_in_germany_probability_by_citizenship": {
+  "distribution_type": "mapping_probability",
+   "map": {
+  "Romania": 0.0924,
+    "Poland": 0.0692,
+    "Italy": 0.2383,
+    "Bulgaria": 0.0959,
+    "Croatia": 0.1464,
+    "Greece": 0.2011,
+    "Hungary": 0.0635,
+    "Spain": 0.1440,
+    "Austria": 0.1316,
+    "Netherlands": 0.1891,
+    "Portugal": 0.1651,
+    "France": 0.0865,
+    "EEA-States/Switzerland": 0.1101,
+
+    "Turkey": 0.2334,
+    "Ukraine": 0.0175,
+    "Kosovo": 0.1568,
+    "Russian Federation": 0.0535,
+    "Serbia": 0.1865,
+
+    "United States": 0.0439,
+
+    "Syria": 0.1311,
+    "Afghanistan": 0.0969,
+    "India": 0.0482,
+    "Iraq": 0.1331,
+    "China": 0.0490,
+    "Australia and Oceania": 0.0282
+   
+  },
+  "default": 0.10,
+  "comment": "Born-in-Germany share for foreign population by citizenship (Central Register of Foreigners, 31 Dec 2024).",
+  "source": "https://www.destatis.de/EN/Themes/Society-Environment/Population/Migration-Integration/Tables/foreigner-place-of-birth.html?view=main[Print]"
+},
     "citizenship_distribution": {
       "distribution_type": "categorical",
       "categories": {
@@ -996,5 +1068,8 @@
       "high_risk_min": 20,
       "description": "Aggregate risk score thresholds calibrated to produce conservative risk classes consistent with German credit risk patterns. These are model calibration parameters, not published official cutoffs."
     }
-  }
+  },
+  "names": {
+  "style_from": "citizenship"
+}
 }

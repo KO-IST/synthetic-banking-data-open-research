@@ -6,3 +6,6 @@ pyyaml
 openpyxl
 matplotlib
 OSMPythonTools
+Babel
+Unidecode
+pypinyin

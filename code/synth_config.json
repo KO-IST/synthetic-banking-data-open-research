@@ -258,9 +258,7 @@
 
 },
 
-  "faker": {
-    "locale": "de_DE"
-  },
+  
   "paths": {
     "data_path": "data/synthetic/",
     "stats_file": "german_banking_statistics.json",
@@ -498,16 +496,138 @@
 },
 
   "names": {
-  "special_pools": {
-    "muslim": {
-      "file": "../data/name_pools_lang/names.json",
-      "iso2": ["AE","SA","QA","OM","BH","KW","YE","IQ","SY","JO","LB","PS","EG","SD","LY","TN","DZ","MA","MR","PK","BD","AF","IR"]
+  "pool_dir": "../data/name_pools_lang",
+  "min_given": 1,
+  "min_last": 80
+},
+
+
+  "country_aliases_de_to_iso2": {
+    "türkei": "TR",
+    "österreich": "AT",
+    "tschechische republik": "CZ",
+    "republik korea": "KR",
+    "kap verde": "CV",
+    "swasiland": "SZ",
+    "französisch-guayana": "GF",
+    "französisch polynesien": "PF",
+    "grönland": "GL",
+    "sonderverwaltungszone macao": "MO",
+    "ägypten": "EG",
+    "palästinensische gebiete": "PS",
+    "vereinigtes königreich": "GB",
+    "rumänien": "RO",
+    "nördliche marianen": "MP",
+    "demokratische volksrepublik korea": "KP",
+    "äquatorialguinea": "GQ",
+    "russische föderation": "RU",
+    "palastinensische gebiete": "PS",
+    "vereinigtes koenigreich": "GB",
+    "russische foederation": "RU",
+    "faroer": "FO",
+    "faeroeer": "FO",
+    "färöer": "FO",
+    "svalbard und jan mayen": "SJ",
+    "suedgeorgien und die suedlichen sandwichinseln": "GS",
+    "südgeorgien und die südlichen sandwichinseln": "GS",
+    "heard- und mcdonald-inseln": "HM",
+    "são tomé und príncipe": "ST",
+    "sao tome und principe": "ST",
+    "kongo": "CG",
+    "demokratische republik kongo": "CD",
+    "kongo (demokratische republik)": "CD",
+    "republik kongo": "CG",
+    "amerikanisch-ozeanien": "UM",
+    "turkei": "TR",
+    "osterreich": "AT",
+    "aegypten": "EG",
+    "groenland": "GL",
+    "rumaenien": "RO",
+    "noerdliche marianen": "MP",
+    "aquatorialguinea": "GQ",
+    "vereinigte staaten": "US",
+    "vereinigte staaten von amerika": "US",
+    "usa": "US",
+    "russland": "RU",
+    "iran (islamische republik)": "IR",
+    "syrische arabische republik": "SY",
+    "tansania (vereinigte republik)": "TZ",
+    "lao, demokratische volksrepublik": "LA",
+    "moldau (republik)": "MD",
+    "bolivien (plurinationaler staat)": "BO",
+    "venezuela (bolivarische republik)": "VE",
+    "dr kongo": "CD",
+    "d. r. kongo": "CD",
+    "kongo-kinshasa": "CD",
+    "kongo-brazzaville": "CG",
+    "hongkong": "HK",
+    "sonderverwaltungszone hongkong": "HK",
+    "taiwan": "TW",
+    "taiwan (provinz von china)": "TW",
+    "volksrepublik china": "CN",
+    "vatikanstadt": "VA",
+    "heiliger stuhl": "VA",
+    "kosovo": "XK",
+    "myanmar (burma)": "MM",
+    "brunei darussalam": "BN",
+    "kapverden": "CV",
+      "india": "IN",
+  "indien": "IN",
+  "croatia": "HR",
+  "kroatien": "HR",
+  "china": "CN",
+  "afghanistan": "AF",
+  "syria": "SY",
+  "italy": "IT",
+  "italien": "IT",
+  "poland": "PL",
+  "polen": "PL",
+   "russian federation": "RU",
+  "russia": "RU",
+  "turkey": "TR",
+  "serbia": "RS",
+  "austria": "AT",
+  "romania": "RO"
+  },
+
+  "faker": {
+    "locale": "de_DE",
+    "citizenship": {
+      "special_name_to_code": {
+        "russian federation": "RU",
+        "russia": "RU",
+        "russland": "RU",
+        "russische föderation": "RU",
+
+        "united states": "US",
+        "usa": "US",
+        "u.s.": "US",
+
+        "syrian arab republic": "SY",
+        "syria": "SY",
+
+        "iran, islamic republic of": "IR",
+        "iran": "IR",
+
+        "korea, republic of": "KR",
+        "south korea": "KR",
+
+        "viet nam": "VN",
+        "czechia": "CZ"
+      },
+      "regional_fallback_locales": {
+        "IN": ["en_IN", "hi_IN"],
+        "BD": ["bn_BD"],
+        "PK": ["ur_PK"],
+        "BH": ["ar_SA", "ar_EG"],
+        "AE": ["ar_SA", "ar_EG"],
+        "QA": ["ar_SA", "ar_EG"],
+        "OM": ["ar_SA", "ar_EG"],
+        "RU": ["ru_RU"],
+        "AF": ["fa_IR", "ar_SA", "ur_PK"],
+        "IQ": ["ar_SA", "ar_EG"]
+      }
     }
   }
-}
-
-
-
-
 
 }

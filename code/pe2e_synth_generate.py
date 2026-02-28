@@ -49,7 +49,7 @@ class BatchedCSVWriter:
 
 
 def load_config(config_file: str) -> Dict[str, Any]:
-    with open(config_file, "r", encoding="utf-8") as f:
+    with open(config_file, "r", encoding="utf-8-sig") as f:
         return json.load(f)
 
 
@@ -139,7 +139,7 @@ def main(
 
     car_data_file = str(cfg_get(cfg, "paths.car_data_file", None) or car_cfg.get("data_file", "car_data_de.json"))
     car_data_path = Path(car_data_file)
-    with open(car_data_path, "r", encoding="utf-8") as f:
+    with open(car_data_path, "r", encoding="utf-8-sig") as f:
         car_data = json.load(f)
 
     print(f"\nGenerating {n_samples:,} synthetic German bank records...")
@@ -200,7 +200,7 @@ def main(
             
             row["citizenship"] = generator.gen_citizenship()
             row["birthplace"] = generator.gen_place_of_birth(row["citizenship"])
-
+           
             first_name, surname, birth_name = generator.gen_names(row["gender"], marital_status,row["citizenship"],row["birthplace"],)
             row["name"] = first_name
             row["surname"] = surname
