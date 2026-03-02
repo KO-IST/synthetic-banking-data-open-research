@@ -1,1 +1,0 @@
-# synthetic-banking-data-open-research
