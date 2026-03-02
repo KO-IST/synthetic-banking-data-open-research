@@ -101,6 +101,56 @@ The generated dataset is suitable for open research, benchmarking, and reproduci
 - An open-source framework that can be used to reproduce the banking dataset or generate similar datasets for different applications. 
 - The primary contribution is the dataset itself, which is designed to be flexible in size and to provide a rich set of realistic attributes. 
 
+## Repository Structure
+```
+synthetic-banking-data-open-research/
+│
+├── code/
+│   ├── pe2e_synth_generate.py        # Main dataset generation script
+│   ├── pe2e_synth_evaluate.py        # Evaluation pipeline
+│   ├── pe2e_synth_preprocess.py      # Preprocessing module
+│   ├── pe2e_synth_utils.py           # Core utilities
+│   ├── pe2e_synth_utils_car.py       # Vehicle modeling logic
+│   ├── pe2e_synth_utils_house.py     # Real estate modeling logic
+│   ├── osm_address_pool.py           # Address generation (OSM-based)
+│   ├── wikidata_all_name_pools.py    # Multinational name pools
+│   ├── wikidata_country_list.py      # Country mapping utilities
+│   │
+│   ├── synth_config.json             # Main configuration file
+│   ├── german_banking_statistics.json
+│   ├── city_population_weights_destatis.json
+│   ├── car_data_de.json
+│   ├── requirements.txt
+│   │
+│   ├── data/
+│   │   ├── models/
+│   │   │   ├── csv/                  # Model feature definitions (CSV)
+│   │   │   ├── xlsx/                 # Model feature definitions (Excel)
+│   │   │   └── validation/           # Validation artifacts
+│   │   │
+│   │   ├── synthetic/                # Generated synthetic datasets
+│   │   ├── evaluation/               # Evaluation outputs
+│   │   └── processed/                # Processed intermediate data
+│   │
+│   └── statistics_code/
+│       ├── csv/                      # Official statistical reference data
+│       ├── plots/                    # Statistical visualization scripts
+│       ├── income_employee.py
+│       ├── income_self_employed.py
+│       ├── monthly_income.py
+│       ├── yearly_gross_income.py
+│       ├── employment_status.py
+│       ├── age_gender.py
+│       ├── marital_status_distribution.py
+│       └── ...
+│
+├── data/ (not version controlled)
+│   ├── name_pools_lang/
+│   ├── wikidata_countries_iso2.json
+│   └── osm_address_pool_de.json
+│
+├── cache/                            # OSM API cache (not version controlled)
+```
 
 
 
