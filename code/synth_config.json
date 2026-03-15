@@ -178,6 +178,7 @@
   "house": {
   "fieldnames": [
     "applicant_id",
+    "property_id",
     "risk_score",
     "house_owner",
     "house_address",

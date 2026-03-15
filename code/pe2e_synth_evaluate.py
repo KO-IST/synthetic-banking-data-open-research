@@ -1139,11 +1139,9 @@ class SyntheticDataEvaluator:
         scored_re = scored_re.dropna(subset=["relative_error_pct"])
 
         if len(scored_re):
-            avg = float(scored_re["relative_error_pct"].mean())
             med = float(scored_re["relative_error_pct"].median())
             mx = float(scored_re["relative_error_pct"].max())
             print("----------- Overall Quality (relative error metrics only) -----------")
-            print(f"Average Relative Error : {_fmt_pct(avg)} %")
             print(f"Median  Relative Error : {_fmt_pct(med)} %")
             print(f"Maximum Relative Error : {_fmt_pct(mx)} %")
             print()
@@ -1305,7 +1303,7 @@ class SyntheticDataEvaluator:
         if len(buckets):
             pct = (buckets.value_counts(normalize=True) * 100.0).reindex(["18-29", "30-44", "45-65"]).fillna(0)
             plt.figure(figsize=(10, 6))
-            plt.bar(pct.index.astype(str), pct.values, edgecolor="black")
+            plt.bar(pct.index.astype(str), pct.values, color="gray", edgecolor="black")
             plt.xlabel("Age group")
             plt.ylabel("Percentage (%)")
             plt.title("Age group distribution (generated) [18–65]")
@@ -1359,7 +1357,7 @@ class SyntheticDataEvaluator:
                 yerr_low = (stats["median"] - stats["q1"]).values
                 yerr_high = (stats["q3"] - stats["median"]).values
                 plt.figure(figsize=(10, 6))
-                plt.bar(x, y, edgecolor="black")
+                plt.bar(x, y,  color="gray", edgecolor="black")
                 plt.errorbar(x, y, yerr=[yerr_low, yerr_high], fmt="none", capsize=4)
                 plt.xticks(x, [f"{k}\n(n={int(n)})" for k, n in zip(stats.index, stats["n"])])
                 plt.xlabel("Risk label")
@@ -1373,7 +1371,7 @@ class SyntheticDataEvaluator:
         scored = scored[scored["statistic"] != "TVD"].dropna(subset=["relative_error_pct"])
         if len(scored):
             plt.figure(figsize=(10, 6))
-            plt.hist(scored["relative_error_pct"], bins=30, edgecolor="black", alpha=0.7)
+            plt.hist(scored["relative_error_pct"], bins=30, color="gray", edgecolor="black", alpha=1)
             plt.xlabel("Relative Error (%)")
             plt.ylabel("Frequency")
             plt.title("Distribution of relative errors (targets vs generated) [excluding TVD]")

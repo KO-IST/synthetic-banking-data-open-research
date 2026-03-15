@@ -1,0 +1,2588 @@
+{
+  "ok": {
+    "AD": {
+      "label": "Andorra",
+      "qid": "Q228",
+      "counts": {
+        "male_first": 394,
+        "female_first": 248,
+        "last": 500
+      },
+      "languages_used": [
+        "Q7026"
+      ]
+    },
+    "AE": {
+      "label": "United Arab Emirates",
+      "qid": "Q878",
+      "counts": {
+        "male_first": 493,
+        "female_first": 495,
+        "last": 498
+      },
+      "languages_used": [
+        "Q13955"
+      ]
+    },
+    "AF": {
+      "label": "Afghanistan",
+      "qid": "Q889",
+      "counts": {
+        "male_first": 494,
+        "female_first": 495,
+        "last": 499
+      },
+      "languages_used": [
+        "Q13955",
+        "Q161804",
+        "Q1772864"
+      ]
+    },
+    "AG": {
+      "label": "Antigua and Barbuda",
+      "qid": "Q781",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860"
+      ]
+    },
+    "AL": {
+      "label": "Albania",
+      "qid": "Q222",
+      "counts": {
+        "male_first": 112,
+        "female_first": 53,
+        "last": 124
+      },
+      "languages_used": [
+        "Q8748"
+      ]
+    },
+    "AM": {
+      "label": "Armenia",
+      "qid": "Q399",
+      "counts": {
+        "male_first": 411,
+        "female_first": 259,
+        "last": 390
+      },
+      "languages_used": [
+        "Q8785"
+      ]
+    },
+    "AO": {
+      "label": "Angola",
+      "qid": "Q916",
+      "counts": {
+        "male_first": 499,
+        "female_first": 289,
+        "last": 500
+      },
+      "languages_used": [
+        "Q5146"
+      ]
+    },
+    "AR": {
+      "label": "Argentina",
+      "qid": "Q414",
+      "counts": {
+        "male_first": 498,
+        "female_first": 498,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1321"
+      ]
+    },
+    "AT": {
+      "label": "Austria",
+      "qid": "Q40",
+      "counts": {
+        "male_first": 500,
+        "female_first": 459,
+        "last": 500
+      },
+      "languages_used": [
+        "Q188",
+        "Q36668"
+      ]
+    },
+    "AW": {
+      "label": "Aruba",
+      "qid": "Q21203",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q33856",
+        "Q7411"
+      ]
+    },
+    "AZ": {
+      "label": "Azerbaijan",
+      "qid": "Q227",
+      "counts": {
+        "male_first": 41,
+        "female_first": 22,
+        "last": 104
+      },
+      "languages_used": [
+        "Q55698568",
+        "Q9292"
+      ]
+    },
+    "BA": {
+      "label": "Bosnia and Herzegovina",
+      "qid": "Q225",
+      "counts": {
+        "male_first": 148,
+        "female_first": 461,
+        "last": 637
+      },
+      "languages_used": [
+        "Q6654",
+        "Q9299",
+        "Q9303"
+      ]
+    },
+    "BB": {
+      "label": "Barbados",
+      "qid": "Q244",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860",
+        "Q2524014"
+      ]
+    },
+    "BE": {
+      "label": "Belgium",
+      "qid": "Q31",
+      "counts": {
+        "male_first": 1371,
+        "female_first": 1310,
+        "last": 1473
+      },
+      "languages_used": [
+        "Q150",
+        "Q188",
+        "Q7411"
+      ]
+    },
+    "BG": {
+      "label": "Bulgaria",
+      "qid": "Q219",
+      "counts": {
+        "male_first": 274,
+        "female_first": 118,
+        "last": 495
+      },
+      "languages_used": [
+        "Q7918"
+      ]
+    },
+    "BH": {
+      "label": "Bahrain",
+      "qid": "Q398",
+      "counts": {
+        "male_first": 494,
+        "female_first": 495,
+        "last": 498
+      },
+      "languages_used": [
+        "Q13955"
+      ]
+    },
+    "BI": {
+      "label": "Burundi",
+      "qid": "Q967",
+      "counts": {
+        "male_first": 951,
+        "female_first": 942,
+        "last": 972
+      },
+      "languages_used": [
+        "Q150",
+        "Q1860",
+        "Q33583"
+      ]
+    },
+    "BJ": {
+      "label": "Benin",
+      "qid": "Q962",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q150"
+      ]
+    },
+    "BO": {
+      "label": "Bolivia",
+      "qid": "Q750",
+      "counts": {
+        "male_first": 497,
+        "female_first": 500,
+        "last": 501
+      },
+      "languages_used": [
+        "Q1321",
+        "Q35876",
+        "Q4627"
+      ]
+    },
+    "BR": {
+      "label": "Brazil",
+      "qid": "Q155",
+      "counts": {
+        "male_first": 499,
+        "female_first": 289,
+        "last": 500
+      },
+      "languages_used": [
+        "Q5146"
+      ]
+    },
+    "BS": {
+      "label": "The Bahamas",
+      "qid": "Q778",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860"
+      ]
+    },
+    "BW": {
+      "label": "Botswana",
+      "qid": "Q963",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860"
+      ]
+    },
+    "BY": {
+      "label": "Belarus",
+      "qid": "Q184",
+      "counts": {
+        "male_first": 353,
+        "female_first": 197,
+        "last": 998
+      },
+      "languages_used": [
+        "Q7737",
+        "Q9091"
+      ]
+    },
+    "BZ": {
+      "label": "Belize",
+      "qid": "Q242",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860"
+      ]
+    },
+    "CA": {
+      "label": "Canada",
+      "qid": "Q16",
+      "counts": {
+        "male_first": 951,
+        "female_first": 942,
+        "last": 972
+      },
+      "languages_used": [
+        "Q150",
+        "Q1860"
+      ]
+    },
+    "CD": {
+      "label": "Democratic Republic of the Congo",
+      "qid": "Q974",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q150"
+      ]
+    },
+    "CF": {
+      "label": "Central African Republic",
+      "qid": "Q929",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 501
+      },
+      "languages_used": [
+        "Q150",
+        "Q33954"
+      ]
+    },
+    "CG": {
+      "label": "Republic of the Congo",
+      "qid": "Q971",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q150"
+      ]
+    },
+    "CH": {
+      "label": "Switzerland",
+      "qid": "Q39",
+      "counts": {
+        "male_first": 985,
+        "female_first": 928,
+        "last": 979
+      },
+      "languages_used": [
+        "Q13199",
+        "Q150",
+        "Q188"
+      ]
+    },
+    "CI": {
+      "label": "Ivory Coast",
+      "qid": "Q1008",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q150"
+      ]
+    },
+    "CK": {
+      "label": "Cook Islands",
+      "qid": "Q26988",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 501
+      },
+      "languages_used": [
+        "Q1860",
+        "Q36745"
+      ]
+    },
+    "CL": {
+      "label": "Chile",
+      "qid": "Q298",
+      "counts": {
+        "male_first": 498,
+        "female_first": 498,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1321"
+      ]
+    },
+    "CM": {
+      "label": "Cameroon",
+      "qid": "Q1009",
+      "counts": {
+        "male_first": 952,
+        "female_first": 942,
+        "last": 975
+      },
+      "languages_used": [
+        "Q150",
+        "Q1860"
+      ]
+    },
+    "CO": {
+      "label": "Colombia",
+      "qid": "Q739",
+      "counts": {
+        "male_first": 498,
+        "female_first": 498,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1321"
+      ]
+    },
+    "CR": {
+      "label": "Costa Rica",
+      "qid": "Q800",
+      "counts": {
+        "male_first": 498,
+        "female_first": 498,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1321"
+      ]
+    },
+    "CU": {
+      "label": "Cuba",
+      "qid": "Q241",
+      "counts": {
+        "male_first": 498,
+        "female_first": 498,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1321"
+      ]
+    },
+    "CV": {
+      "label": "Cape Verde",
+      "qid": "Q1011",
+      "counts": {
+        "male_first": 499,
+        "female_first": 290,
+        "last": 500
+      },
+      "languages_used": [
+        "Q35963",
+        "Q5146"
+      ]
+    },
+    "CW": {
+      "label": "Curaçao",
+      "qid": "Q25279",
+      "counts": {
+        "male_first": 880,
+        "female_first": 898,
+        "last": 986
+      },
+      "languages_used": [
+        "Q1860",
+        "Q33856",
+        "Q7411"
+      ]
+    },
+    "CY": {
+      "label": "Cyprus",
+      "qid": "Q229",
+      "counts": {
+        "male_first": 965,
+        "female_first": 807,
+        "last": 1310
+      },
+      "languages_used": [
+        "Q256",
+        "Q36510",
+        "Q9129"
+      ]
+    },
+    "CZ": {
+      "label": "Czech Republic",
+      "qid": "Q213",
+      "counts": {
+        "male_first": 226,
+        "female_first": 219,
+        "last": 500
+      },
+      "languages_used": [
+        "Q9056"
+      ]
+    },
+    "DE": {
+      "label": "Germany",
+      "qid": "Q183",
+      "counts": {
+        "male_first": 500,
+        "female_first": 459,
+        "last": 500
+      },
+      "languages_used": [
+        "Q188"
+      ]
+    },
+    "DJ": {
+      "label": "Djibouti",
+      "qid": "Q977",
+      "counts": {
+        "male_first": 990,
+        "female_first": 984,
+        "last": 997
+      },
+      "languages_used": [
+        "Q13955",
+        "Q150"
+      ]
+    },
+    "DK": {
+      "label": "Denmark",
+      "qid": "Q35",
+      "counts": {
+        "male_first": 159,
+        "female_first": 96,
+        "last": 499
+      },
+      "languages_used": [
+        "Q9035"
+      ]
+    },
+    "DM": {
+      "label": "Dominica",
+      "qid": "Q784",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860"
+      ]
+    },
+    "DO": {
+      "label": "Dominican Republic",
+      "qid": "Q786",
+      "counts": {
+        "male_first": 498,
+        "female_first": 498,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1321"
+      ]
+    },
+    "DZ": {
+      "label": "Algeria",
+      "qid": "Q262",
+      "counts": {
+        "male_first": 494,
+        "female_first": 494,
+        "last": 498
+      },
+      "languages_used": [
+        "Q13955",
+        "Q61053330"
+      ]
+    },
+    "EC": {
+      "label": "Ecuador",
+      "qid": "Q736",
+      "counts": {
+        "male_first": 498,
+        "female_first": 498,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1321",
+        "Q1740805",
+        "Q617291"
+      ]
+    },
+    "EE": {
+      "label": "Estonia",
+      "qid": "Q191",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q9072"
+      ]
+    },
+    "EG": {
+      "label": "Egypt",
+      "qid": "Q79",
+      "counts": {
+        "male_first": 494,
+        "female_first": 494,
+        "last": 498
+      },
+      "languages_used": [
+        "Q13955"
+      ]
+    },
+    "ER": {
+      "label": "Eritrea",
+      "qid": "Q986",
+      "counts": {
+        "male_first": 994,
+        "female_first": 990,
+        "last": 998
+      },
+      "languages_used": [
+        "Q13955",
+        "Q1860",
+        "Q34124"
+      ]
+    },
+    "ES": {
+      "label": "Spain",
+      "qid": "Q29",
+      "counts": {
+        "male_first": 498,
+        "female_first": 498,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1321"
+      ]
+    },
+    "FI": {
+      "label": "Finland",
+      "qid": "Q33",
+      "counts": {
+        "male_first": 762,
+        "female_first": 733,
+        "last": 997
+      },
+      "languages_used": [
+        "Q1412",
+        "Q9027"
+      ]
+    },
+    "FJ": {
+      "label": "Fiji",
+      "qid": "Q712",
+      "counts": {
+        "male_first": 505,
+        "female_first": 503,
+        "last": 503
+      },
+      "languages_used": [
+        "Q1860",
+        "Q33295",
+        "Q46728"
+      ]
+    },
+    "FM": {
+      "label": "Federated States of Micronesia",
+      "qid": "Q702",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860"
+      ]
+    },
+    "FR": {
+      "label": "France",
+      "qid": "Q142",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q150"
+      ]
+    },
+    "GA": {
+      "label": "Gabon",
+      "qid": "Q1000",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q150"
+      ]
+    },
+    "GB": {
+      "label": "United Kingdom",
+      "qid": "Q145",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860"
+      ]
+    },
+    "GD": {
+      "label": "Grenada",
+      "qid": "Q769",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860",
+        "Q4252500"
+      ]
+    },
+    "GH": {
+      "label": "Ghana",
+      "qid": "Q117",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860"
+      ]
+    },
+    "GM": {
+      "label": "The Gambia",
+      "qid": "Q1005",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860"
+      ]
+    },
+    "GN": {
+      "label": "Guinea",
+      "qid": "Q1006",
+      "counts": {
+        "male_first": 500,
+        "female_first": 501,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1339026",
+        "Q150"
+      ]
+    },
+    "GQ": {
+      "label": "Equatorial Guinea",
+      "qid": "Q983",
+      "counts": {
+        "male_first": 1376,
+        "female_first": 1214,
+        "last": 1434
+      },
+      "languages_used": [
+        "Q1321",
+        "Q150",
+        "Q5146"
+      ]
+    },
+    "GR": {
+      "label": "Greece",
+      "qid": "Q41",
+      "counts": {
+        "male_first": 467,
+        "female_first": 307,
+        "last": 810
+      },
+      "languages_used": [
+        "Q35392",
+        "Q36510",
+        "Q9129"
+      ]
+    },
+    "GT": {
+      "label": "Guatemala",
+      "qid": "Q774",
+      "counts": {
+        "male_first": 498,
+        "female_first": 499,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1321"
+      ]
+    },
+    "GW": {
+      "label": "Guinea-Bissau",
+      "qid": "Q1007",
+      "counts": {
+        "male_first": 499,
+        "female_first": 289,
+        "last": 500
+      },
+      "languages_used": [
+        "Q5146"
+      ]
+    },
+    "GY": {
+      "label": "Guyana",
+      "qid": "Q734",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860"
+      ]
+    },
+    "HN": {
+      "label": "Honduras",
+      "qid": "Q783",
+      "counts": {
+        "male_first": 498,
+        "female_first": 499,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1321"
+      ]
+    },
+    "HR": {
+      "label": "Croatia",
+      "qid": "Q224",
+      "counts": {
+        "male_first": 61,
+        "female_first": 35,
+        "last": 500
+      },
+      "languages_used": [
+        "Q6654"
+      ]
+    },
+    "HT": {
+      "label": "Haiti",
+      "qid": "Q790",
+      "counts": {
+        "male_first": 500,
+        "female_first": 501,
+        "last": 501
+      },
+      "languages_used": [
+        "Q150",
+        "Q33491"
+      ]
+    },
+    "HU": {
+      "label": "Hungary",
+      "qid": "Q28",
+      "counts": {
+        "male_first": 399,
+        "female_first": 286,
+        "last": 500
+      },
+      "languages_used": [
+        "Q9067"
+      ]
+    },
+    "IE": {
+      "label": "Ireland",
+      "qid": "Q27",
+      "counts": {
+        "male_first": 567,
+        "female_first": 546,
+        "last": 585
+      },
+      "languages_used": [
+        "Q1860",
+        "Q9142"
+      ]
+    },
+    "IL": {
+      "label": "Israel",
+      "qid": "Q801",
+      "counts": {
+        "male_first": 146,
+        "female_first": 102,
+        "last": 282
+      },
+      "languages_used": [
+        "Q9288"
+      ]
+    },
+    "IN": {
+      "label": "India",
+      "qid": "Q668",
+      "counts": {
+        "male_first": 528,
+        "female_first": 722,
+        "last": 524
+      },
+      "languages_used": [
+        "Q1568",
+        "Q1860"
+      ]
+    },
+    "IQ": {
+      "label": "Iraq",
+      "qid": "Q796",
+      "counts": {
+        "male_first": 500,
+        "female_first": 499,
+        "last": 505
+      },
+      "languages_used": [
+        "Q13955",
+        "Q36368"
+      ]
+    },
+    "IR": {
+      "label": "Iran",
+      "qid": "Q794",
+      "counts": {
+        "male_first": 88,
+        "female_first": 82,
+        "last": 173
+      },
+      "languages_used": [
+        "Q9168"
+      ]
+    },
+    "IS": {
+      "label": "Iceland",
+      "qid": "Q189",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 81
+      },
+      "languages_used": [
+        "Q294"
+      ]
+    },
+    "IT": {
+      "label": "Italy",
+      "qid": "Q38",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q652"
+      ]
+    },
+    "JM": {
+      "label": "Jamaica",
+      "qid": "Q766",
+      "counts": {
+        "male_first": 500,
+        "female_first": 501,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860",
+        "Q35939"
+      ]
+    },
+    "JO": {
+      "label": "Jordan",
+      "qid": "Q810",
+      "counts": {
+        "male_first": 493,
+        "female_first": 494,
+        "last": 499
+      },
+      "languages_used": [
+        "Q13955"
+      ]
+    },
+    "JP": {
+      "label": "Japan",
+      "qid": "Q17",
+      "counts": {
+        "male_first": 500,
+        "female_first": 415,
+        "last": 499
+      },
+      "languages_used": [
+        "Q5287"
+      ]
+    },
+    "KE": {
+      "label": "Kenya",
+      "qid": "Q114",
+      "counts": {
+        "male_first": 505,
+        "female_first": 503,
+        "last": 507
+      },
+      "languages_used": [
+        "Q1860",
+        "Q7838"
+      ]
+    },
+    "KI": {
+      "label": "Kiribati",
+      "qid": "Q710",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 501
+      },
+      "languages_used": [
+        "Q1860",
+        "Q30898"
+      ]
+    },
+    "KM": {
+      "label": "Comoros",
+      "qid": "Q970",
+      "counts": {
+        "male_first": 989,
+        "female_first": 984,
+        "last": 999
+      },
+      "languages_used": [
+        "Q13955",
+        "Q150",
+        "Q33077"
+      ]
+    },
+    "KN": {
+      "label": "Saint Kitts and Nevis",
+      "qid": "Q763",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860"
+      ]
+    },
+    "KP": {
+      "label": "North Korea",
+      "qid": "Q423",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 145
+      },
+      "languages_used": [
+        "Q18784",
+        "Q9176"
+      ]
+    },
+    "KR": {
+      "label": "South Korea",
+      "qid": "Q884",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 145
+      },
+      "languages_used": [
+        "Q3073428",
+        "Q9176"
+      ]
+    },
+    "KW": {
+      "label": "Kuwait",
+      "qid": "Q817",
+      "counts": {
+        "male_first": 493,
+        "female_first": 494,
+        "last": 499
+      },
+      "languages_used": [
+        "Q13955"
+      ]
+    },
+    "KZ": {
+      "label": "Kazakhstan",
+      "qid": "Q232",
+      "counts": {
+        "male_first": 289,
+        "female_first": 160,
+        "last": 587
+      },
+      "languages_used": [
+        "Q7737",
+        "Q9252"
+      ]
+    },
+    "LB": {
+      "label": "Lebanon",
+      "qid": "Q822",
+      "counts": {
+        "male_first": 493,
+        "female_first": 494,
+        "last": 499
+      },
+      "languages_used": [
+        "Q13955"
+      ]
+    },
+    "LC": {
+      "label": "Saint Lucia",
+      "qid": "Q760",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860"
+      ]
+    },
+    "LI": {
+      "label": "Liechtenstein",
+      "qid": "Q347",
+      "counts": {
+        "male_first": 500,
+        "female_first": 459,
+        "last": 500
+      },
+      "languages_used": [
+        "Q188"
+      ]
+    },
+    "LR": {
+      "label": "Liberia",
+      "qid": "Q1014",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860"
+      ]
+    },
+    "LS": {
+      "label": "Lesotho",
+      "qid": "Q1013",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 502
+      },
+      "languages_used": [
+        "Q1860",
+        "Q34340"
+      ]
+    },
+    "LT": {
+      "label": "Lithuania",
+      "qid": "Q37",
+      "counts": {
+        "male_first": 291,
+        "female_first": 124,
+        "last": 500
+      },
+      "languages_used": [
+        "Q9083"
+      ]
+    },
+    "LU": {
+      "label": "Luxembourg",
+      "qid": "Q32",
+      "counts": {
+        "male_first": 984,
+        "female_first": 926,
+        "last": 1000
+      },
+      "languages_used": [
+        "Q150",
+        "Q188",
+        "Q9051"
+      ]
+    },
+    "LV": {
+      "label": "Latvia",
+      "qid": "Q211",
+      "counts": {
+        "male_first": 450,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q9078"
+      ]
+    },
+    "LY": {
+      "label": "Libya",
+      "qid": "Q1016",
+      "counts": {
+        "male_first": 493,
+        "female_first": 495,
+        "last": 500
+      },
+      "languages_used": [
+        "Q13955"
+      ]
+    },
+    "MA": {
+      "label": "Morocco",
+      "qid": "Q1028",
+      "counts": {
+        "male_first": 493,
+        "female_first": 495,
+        "last": 500
+      },
+      "languages_used": [
+        "Q13955",
+        "Q7598268"
+      ]
+    },
+    "MC": {
+      "label": "Monaco",
+      "qid": "Q235",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q150"
+      ]
+    },
+    "MD": {
+      "label": "Moldova",
+      "qid": "Q217",
+      "counts": {
+        "male_first": 245,
+        "female_first": 136,
+        "last": 500
+      },
+      "languages_used": [
+        "Q7913"
+      ]
+    },
+    "MG": {
+      "label": "Madagascar",
+      "qid": "Q1019",
+      "counts": {
+        "male_first": 501,
+        "female_first": 501,
+        "last": 507
+      },
+      "languages_used": [
+        "Q150",
+        "Q7930"
+      ]
+    },
+    "MH": {
+      "label": "Marshall Islands",
+      "qid": "Q709",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860",
+        "Q36280"
+      ]
+    },
+    "MK": {
+      "label": "North Macedonia",
+      "qid": "Q221",
+      "counts": {
+        "male_first": 161,
+        "female_first": 63,
+        "last": 164
+      },
+      "languages_used": [
+        "Q8748",
+        "Q9296"
+      ]
+    },
+    "MR": {
+      "label": "Mauritania",
+      "qid": "Q1025",
+      "counts": {
+        "male_first": 493,
+        "female_first": 495,
+        "last": 500
+      },
+      "languages_used": [
+        "Q13955"
+      ]
+    },
+    "MT": {
+      "label": "Malta",
+      "qid": "Q233",
+      "counts": {
+        "male_first": 504,
+        "female_first": 500,
+        "last": 533
+      },
+      "languages_used": [
+        "Q1860",
+        "Q9166"
+      ]
+    },
+    "MU": {
+      "label": "Mauritius",
+      "qid": "Q1027",
+      "counts": {
+        "male_first": 952,
+        "female_first": 941,
+        "last": 978
+      },
+      "languages_used": [
+        "Q150",
+        "Q1860"
+      ]
+    },
+    "MW": {
+      "label": "Malawi",
+      "qid": "Q1020",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860",
+        "Q33273",
+        "Q34138"
+      ]
+    },
+    "MX": {
+      "label": "Mexico",
+      "qid": "Q96",
+      "counts": {
+        "male_first": 502,
+        "female_first": 503,
+        "last": 502
+      },
+      "languages_used": [
+        "Q1321",
+        "Q13300",
+        "Q13354"
+      ]
+    },
+    "MZ": {
+      "label": "Mozambique",
+      "qid": "Q1029",
+      "counts": {
+        "male_first": 499,
+        "female_first": 289,
+        "last": 500
+      },
+      "languages_used": [
+        "Q5146"
+      ]
+    },
+    "NA": {
+      "label": "Namibia",
+      "qid": "Q1030",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860"
+      ]
+    },
+    "NG": {
+      "label": "Nigeria",
+      "qid": "Q1033",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860"
+      ]
+    },
+    "NI": {
+      "label": "Nicaragua",
+      "qid": "Q811",
+      "counts": {
+        "male_first": 498,
+        "female_first": 498,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1321"
+      ]
+    },
+    "NL": {
+      "label": "Kingdom of the Netherlands",
+      "qid": "Q29999",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q7411"
+      ]
+    },
+    "NR": {
+      "label": "Nauru",
+      "qid": "Q697",
+      "counts": {
+        "male_first": 501,
+        "female_first": 500,
+        "last": 501
+      },
+      "languages_used": [
+        "Q13307",
+        "Q1860"
+      ]
+    },
+    "NU": {
+      "label": "Niue",
+      "qid": "Q34020",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 501
+      },
+      "languages_used": [
+        "Q1860",
+        "Q33790"
+      ]
+    },
+    "NZ": {
+      "label": "New Zealand",
+      "qid": "Q664",
+      "counts": {
+        "male_first": 505,
+        "female_first": 510,
+        "last": 532
+      },
+      "languages_used": [
+        "Q1860",
+        "Q36239",
+        "Q36451"
+      ]
+    },
+    "OM": {
+      "label": "Oman",
+      "qid": "Q842",
+      "counts": {
+        "male_first": 494,
+        "female_first": 495,
+        "last": 500
+      },
+      "languages_used": [
+        "Q13955"
+      ]
+    },
+    "PA": {
+      "label": "Panama",
+      "qid": "Q804",
+      "counts": {
+        "male_first": 498,
+        "female_first": 498,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1321"
+      ]
+    },
+    "PE": {
+      "label": "Peru",
+      "qid": "Q419",
+      "counts": {
+        "male_first": 501,
+        "female_first": 499,
+        "last": 510
+      },
+      "languages_used": [
+        "Q1321",
+        "Q4627",
+        "Q5218"
+      ]
+    },
+    "PG": {
+      "label": "Papua New Guinea",
+      "qid": "Q691",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860",
+        "Q25044405",
+        "Q33617"
+      ]
+    },
+    "PH": {
+      "label": "Philippines",
+      "qid": "Q928",
+      "counts": {
+        "male_first": 502,
+        "female_first": 502,
+        "last": 509
+      },
+      "languages_used": [
+        "Q1860",
+        "Q2530387",
+        "Q33298"
+      ]
+    },
+    "PK": {
+      "label": "Pakistan",
+      "qid": "Q843",
+      "counts": {
+        "male_first": 514,
+        "female_first": 505,
+        "last": 503
+      },
+      "languages_used": [
+        "Q1617",
+        "Q1860"
+      ]
+    },
+    "PL": {
+      "label": "Poland",
+      "qid": "Q36",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q809"
+      ]
+    },
+    "PS": {
+      "label": "Palestine",
+      "qid": "Q219060",
+      "counts": {
+        "male_first": 494,
+        "female_first": 495,
+        "last": 500
+      },
+      "languages_used": [
+        "Q13955"
+      ]
+    },
+    "PT": {
+      "label": "Portugal",
+      "qid": "Q45",
+      "counts": {
+        "male_first": 499,
+        "female_first": 289,
+        "last": 500
+      },
+      "languages_used": [
+        "Q13330",
+        "Q5146"
+      ]
+    },
+    "PW": {
+      "label": "Palau",
+      "qid": "Q695",
+      "counts": {
+        "male_first": 1000,
+        "female_first": 928,
+        "last": 995
+      },
+      "languages_used": [
+        "Q1860",
+        "Q33776",
+        "Q5287"
+      ]
+    },
+    "PY": {
+      "label": "Paraguay",
+      "qid": "Q733",
+      "counts": {
+        "male_first": 498,
+        "female_first": 499,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1321",
+        "Q35876"
+      ]
+    },
+    "QA": {
+      "label": "Qatar",
+      "qid": "Q846",
+      "counts": {
+        "male_first": 494,
+        "female_first": 495,
+        "last": 500
+      },
+      "languages_used": [
+        "Q13955"
+      ]
+    },
+    "RO": {
+      "label": "Romania",
+      "qid": "Q218",
+      "counts": {
+        "male_first": 245,
+        "female_first": 136,
+        "last": 500
+      },
+      "languages_used": [
+        "Q7913"
+      ]
+    },
+    "RS": {
+      "label": "Serbia",
+      "qid": "Q403",
+      "counts": {
+        "male_first": 93,
+        "female_first": 430,
+        "last": 146
+      },
+      "languages_used": [
+        "Q9299"
+      ]
+    },
+    "RU": {
+      "label": "Russia",
+      "qid": "Q159",
+      "counts": {
+        "male_first": 262,
+        "female_first": 154,
+        "last": 500
+      },
+      "languages_used": [
+        "Q7737"
+      ]
+    },
+    "RW": {
+      "label": "Rwanda",
+      "qid": "Q1037",
+      "counts": {
+        "male_first": 952,
+        "female_first": 939,
+        "last": 974
+      },
+      "languages_used": [
+        "Q150",
+        "Q1860",
+        "Q33573"
+      ]
+    },
+    "SA": {
+      "label": "Saudi Arabia",
+      "qid": "Q851",
+      "counts": {
+        "male_first": 494,
+        "female_first": 495,
+        "last": 500
+      },
+      "languages_used": [
+        "Q13955"
+      ]
+    },
+    "SB": {
+      "label": "Solomon Islands",
+      "qid": "Q685",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860"
+      ]
+    },
+    "SC": {
+      "label": "Seychelles",
+      "qid": "Q1042",
+      "counts": {
+        "male_first": 953,
+        "female_first": 939,
+        "last": 974
+      },
+      "languages_used": [
+        "Q150",
+        "Q1860",
+        "Q34015"
+      ]
+    },
+    "SD": {
+      "label": "Sudan",
+      "qid": "Q1049",
+      "counts": {
+        "male_first": 993,
+        "female_first": 991,
+        "last": 1000
+      },
+      "languages_used": [
+        "Q13955",
+        "Q1860"
+      ]
+    },
+    "SE": {
+      "label": "Sweden",
+      "qid": "Q34",
+      "counts": {
+        "male_first": 358,
+        "female_first": 335,
+        "last": 500
+      },
+      "languages_used": [
+        "Q9027"
+      ]
+    },
+    "SG": {
+      "label": "Singapore",
+      "qid": "Q334",
+      "counts": {
+        "male_first": 505,
+        "female_first": 501,
+        "last": 506
+      },
+      "languages_used": [
+        "Q1860",
+        "Q5885",
+        "Q727694"
+      ]
+    },
+    "SI": {
+      "label": "Slovenia",
+      "qid": "Q215",
+      "counts": {
+        "male_first": 418,
+        "female_first": 306,
+        "last": 500
+      },
+      "languages_used": [
+        "Q9063"
+      ]
+    },
+    "SK": {
+      "label": "Slovakia",
+      "qid": "Q214",
+      "counts": {
+        "male_first": 49,
+        "female_first": 41,
+        "last": 500
+      },
+      "languages_used": [
+        "Q9058"
+      ]
+    },
+    "SL": {
+      "label": "Sierra Leone",
+      "qid": "Q1044",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860",
+        "Q35744"
+      ]
+    },
+    "SM": {
+      "label": "San Marino",
+      "qid": "Q238",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q652"
+      ]
+    },
+    "SN": {
+      "label": "Senegal",
+      "qid": "Q1041",
+      "counts": {
+        "male_first": 503,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q150",
+        "Q34257",
+        "Q35006"
+      ]
+    },
+    "SO": {
+      "label": "Somalia",
+      "qid": "Q1045",
+      "counts": {
+        "male_first": 492,
+        "female_first": 495,
+        "last": 498
+      },
+      "languages_used": [
+        "Q13275",
+        "Q13955"
+      ]
+    },
+    "SR": {
+      "label": "Suriname",
+      "qid": "Q730",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q7411"
+      ]
+    },
+    "SS": {
+      "label": "South Sudan",
+      "qid": "Q958",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860"
+      ]
+    },
+    "ST": {
+      "label": "São Tomé and Príncipe",
+      "qid": "Q1039",
+      "counts": {
+        "male_first": 499,
+        "female_first": 289,
+        "last": 500
+      },
+      "languages_used": [
+        "Q5146"
+      ]
+    },
+    "SV": {
+      "label": "El Salvador",
+      "qid": "Q792",
+      "counts": {
+        "male_first": 498,
+        "female_first": 498,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1321"
+      ]
+    },
+    "SX": {
+      "label": "Sint Maarten",
+      "qid": "Q26273",
+      "counts": {
+        "male_first": 883,
+        "female_first": 895,
+        "last": 1000
+      },
+      "languages_used": [
+        "Q1860",
+        "Q7411"
+      ]
+    },
+    "SY": {
+      "label": "Syria",
+      "qid": "Q858",
+      "counts": {
+        "male_first": 492,
+        "female_first": 495,
+        "last": 498
+      },
+      "languages_used": [
+        "Q13955"
+      ]
+    },
+    "SZ": {
+      "label": "Eswatini",
+      "qid": "Q1050",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860",
+        "Q34014"
+      ]
+    },
+    "TD": {
+      "label": "Chad",
+      "qid": "Q657",
+      "counts": {
+        "male_first": 987,
+        "female_first": 985,
+        "last": 997
+      },
+      "languages_used": [
+        "Q13955",
+        "Q150"
+      ]
+    },
+    "TG": {
+      "label": "Togo",
+      "qid": "Q945",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q150"
+      ]
+    },
+    "TL": {
+      "label": "Timor-Leste",
+      "qid": "Q574",
+      "counts": {
+        "male_first": 499,
+        "female_first": 289,
+        "last": 500
+      },
+      "languages_used": [
+        "Q34125",
+        "Q5146"
+      ]
+    },
+    "TN": {
+      "label": "Tunisia",
+      "qid": "Q948",
+      "counts": {
+        "male_first": 492,
+        "female_first": 495,
+        "last": 498
+      },
+      "languages_used": [
+        "Q13955"
+      ]
+    },
+    "TO": {
+      "label": "Tonga",
+      "qid": "Q678",
+      "counts": {
+        "male_first": 501,
+        "female_first": 500,
+        "last": 505
+      },
+      "languages_used": [
+        "Q1860",
+        "Q34094"
+      ]
+    },
+    "TR": {
+      "label": "Turkey",
+      "qid": "Q43",
+      "counts": {
+        "male_first": 499,
+        "female_first": 500,
+        "last": 499
+      },
+      "languages_used": [
+        "Q256"
+      ]
+    },
+    "TT": {
+      "label": "Trinidad and Tobago",
+      "qid": "Q754",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860"
+      ]
+    },
+    "TV": {
+      "label": "Tuvalu",
+      "qid": "Q672",
+      "counts": {
+        "male_first": 501,
+        "female_first": 500,
+        "last": 501
+      },
+      "languages_used": [
+        "Q1860",
+        "Q34055"
+      ]
+    },
+    "TZ": {
+      "label": "Tanzania",
+      "qid": "Q924",
+      "counts": {
+        "male_first": 505,
+        "female_first": 503,
+        "last": 507
+      },
+      "languages_used": [
+        "Q1860",
+        "Q7838"
+      ]
+    },
+    "UA": {
+      "label": "Ukraine",
+      "qid": "Q212",
+      "counts": {
+        "male_first": 264,
+        "female_first": 146,
+        "last": 500
+      },
+      "languages_used": [
+        "Q8798"
+      ]
+    },
+    "UG": {
+      "label": "Uganda",
+      "qid": "Q1036",
+      "counts": {
+        "male_first": 505,
+        "female_first": 503,
+        "last": 507
+      },
+      "languages_used": [
+        "Q1860",
+        "Q7838"
+      ]
+    },
+    "US": {
+      "label": "United States",
+      "qid": "Q30",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860"
+      ]
+    },
+    "VA": {
+      "label": "Vatican City",
+      "qid": "Q237",
+      "counts": {
+        "male_first": 740,
+        "female_first": 590,
+        "last": 530
+      },
+      "languages_used": [
+        "Q397",
+        "Q652"
+      ]
+    },
+    "VC": {
+      "label": "Saint Vincent and the Grenadines",
+      "qid": "Q757",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860"
+      ]
+    },
+    "VE": {
+      "label": "Venezuela",
+      "qid": "Q717",
+      "counts": {
+        "male_first": 497,
+        "female_first": 499,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1321",
+        "Q3322064"
+      ]
+    },
+    "VU": {
+      "label": "Vanuatu",
+      "qid": "Q686",
+      "counts": {
+        "male_first": 952,
+        "female_first": 941,
+        "last": 973
+      },
+      "languages_used": [
+        "Q150",
+        "Q1860",
+        "Q35452"
+      ]
+    },
+    "WS": {
+      "label": "Samoa",
+      "qid": "Q683",
+      "counts": {
+        "male_first": 502,
+        "female_first": 501,
+        "last": 503
+      },
+      "languages_used": [
+        "Q1860",
+        "Q34011"
+      ]
+    },
+    "XK": {
+      "label": "Kosovo",
+      "qid": "Q1246",
+      "counts": {
+        "male_first": 205,
+        "female_first": 483,
+        "last": 270
+      },
+      "languages_used": [
+        "Q8748",
+        "Q9299"
+      ]
+    },
+    "YE": {
+      "label": "Yemen",
+      "qid": "Q805",
+      "counts": {
+        "male_first": 494,
+        "female_first": 495,
+        "last": 498
+      },
+      "languages_used": [
+        "Q13955"
+      ]
+    },
+    "ZM": {
+      "label": "Zambia",
+      "qid": "Q953",
+      "counts": {
+        "male_first": 500,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q1860"
+      ]
+    },
+    "ZW": {
+      "label": "Zimbabwe",
+      "qid": "Q954",
+      "counts": {
+        "male_first": 501,
+        "female_first": 500,
+        "last": 500
+      },
+      "languages_used": [
+        "Q13218",
+        "Q13311",
+        "Q1860"
+      ]
+    }
+  },
+  "skipped_small": {
+    "AU": {
+      "label": "Australia",
+      "qid": "Q408",
+      "counts": {
+        "male_first": 2,
+        "female_first": 0,
+        "last": 0
+      },
+      "languages_used": [
+        "Q29525",
+        "Q44679"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "BD": {
+      "label": "Bangladesh",
+      "qid": "Q902",
+      "counts": {
+        "male_first": 269,
+        "female_first": 287,
+        "last": 28
+      },
+      "languages_used": [
+        "Q9610"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "BF": {
+      "label": "Burkina Faso",
+      "qid": "Q965",
+      "counts": {
+        "male_first": 0,
+        "female_first": 0,
+        "last": 0
+      },
+      "languages_used": [
+        "Q32706",
+        "Q32934",
+        "Q36096"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "BN": {
+      "label": "Brunei",
+      "qid": "Q921",
+      "counts": {
+        "male_first": 19,
+        "female_first": 13,
+        "last": 18
+      },
+      "languages_used": [
+        "Q7979",
+        "Q9237"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "BT": {
+      "label": "Bhutan",
+      "qid": "Q917",
+      "counts": {
+        "male_first": 0,
+        "female_first": 0,
+        "last": 0
+      },
+      "languages_used": [
+        "Q33081"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "CN": {
+      "label": "People's Republic of China",
+      "qid": "Q148",
+      "counts": {
+        "male_first": 0,
+        "female_first": 0,
+        "last": 0
+      },
+      "languages_used": [
+        "Q24841726"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "ET": {
+      "label": "Ethiopia",
+      "qid": "Q115",
+      "counts": {
+        "male_first": 4,
+        "female_first": 1,
+        "last": 2
+      },
+      "languages_used": [
+        "Q28244"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "GE": {
+      "label": "Georgia",
+      "qid": "Q230",
+      "counts": {
+        "male_first": 61,
+        "female_first": 15,
+        "last": 223
+      },
+      "languages_used": [
+        "Q5111",
+        "Q8108"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "GL": {
+      "label": "Greenland",
+      "qid": "Q223",
+      "counts": {
+        "male_first": 2,
+        "female_first": 1,
+        "last": 0
+      },
+      "languages_used": [
+        "Q25355"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "ID": {
+      "label": "Indonesia",
+      "qid": "Q252",
+      "counts": {
+        "male_first": 21,
+        "female_first": 23,
+        "last": 59
+      },
+      "languages_used": [
+        "Q9240"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "KG": {
+      "label": "Kyrgyzstan",
+      "qid": "Q813",
+      "counts": {
+        "male_first": 14,
+        "female_first": 4,
+        "last": 33
+      },
+      "languages_used": [
+        "Q9255"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "KH": {
+      "label": "Cambodia",
+      "qid": "Q424",
+      "counts": {
+        "male_first": 1,
+        "female_first": 0,
+        "last": 1
+      },
+      "languages_used": [
+        "Q9205"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "LA": {
+      "label": "Laos",
+      "qid": "Q819",
+      "counts": {
+        "male_first": 2,
+        "female_first": 1,
+        "last": 2
+      },
+      "languages_used": [
+        "Q9211"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "LK": {
+      "label": "Sri Lanka",
+      "qid": "Q854",
+      "counts": {
+        "male_first": 14,
+        "female_first": 1,
+        "last": 10
+      },
+      "languages_used": [
+        "Q13267",
+        "Q5885"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "ME": {
+      "label": "Montenegro",
+      "qid": "Q236",
+      "counts": {
+        "male_first": 0,
+        "female_first": 1,
+        "last": 0
+      },
+      "languages_used": [
+        "Q8821"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "ML": {
+      "label": "Mali",
+      "qid": "Q912",
+      "counts": {
+        "male_first": 0,
+        "female_first": 0,
+        "last": 2
+      },
+      "languages_used": [
+        "Q1234776",
+        "Q12628055",
+        "Q33243"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "MM": {
+      "label": "Myanmar",
+      "qid": "Q836",
+      "counts": {
+        "male_first": 0,
+        "female_first": 0,
+        "last": 0
+      },
+      "languages_used": [
+        "Q9228"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "MN": {
+      "label": "Mongolia",
+      "qid": "Q711",
+      "counts": {
+        "male_first": 3,
+        "female_first": 1,
+        "last": 2
+      },
+      "languages_used": [
+        "Q9246"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "MV": {
+      "label": "Maldives",
+      "qid": "Q826",
+      "counts": {
+        "male_first": 0,
+        "female_first": 0,
+        "last": 1
+      },
+      "languages_used": [
+        "Q32656"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "MY": {
+      "label": "Malaysia",
+      "qid": "Q833",
+      "counts": {
+        "male_first": 19,
+        "female_first": 11,
+        "last": 9
+      },
+      "languages_used": [
+        "Q9237"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "NE": {
+      "label": "Niger",
+      "qid": "Q1032",
+      "counts": {
+        "male_first": 10,
+        "female_first": 6,
+        "last": 11
+      },
+      "languages_used": [
+        "Q56475"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "NO": {
+      "label": "Norway",
+      "qid": "Q20",
+      "counts": {
+        "male_first": 3,
+        "female_first": 7,
+        "last": 6
+      },
+      "languages_used": [
+        "Q25164",
+        "Q25167",
+        "Q56463"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "NP": {
+      "label": "Nepal",
+      "qid": "Q837",
+      "counts": {
+        "male_first": 3,
+        "female_first": 4,
+        "last": 12
+      },
+      "languages_used": [
+        "Q33823"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "TH": {
+      "label": "Thailand",
+      "qid": "Q869",
+      "counts": {
+        "male_first": 3,
+        "female_first": 3,
+        "last": 11
+      },
+      "languages_used": [
+        "Q9217"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "TJ": {
+      "label": "Tajikistan",
+      "qid": "Q863",
+      "counts": {
+        "male_first": 28,
+        "female_first": 8,
+        "last": 52
+      },
+      "languages_used": [
+        "Q9260"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "TM": {
+      "label": "Turkmenistan",
+      "qid": "Q874",
+      "counts": {
+        "male_first": 1,
+        "female_first": 0,
+        "last": 10
+      },
+      "languages_used": [
+        "Q9267"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "TW": {
+      "label": "Taiwan",
+      "qid": "Q865",
+      "counts": {
+        "male_first": 0,
+        "female_first": 0,
+        "last": 0
+      },
+      "languages_used": [
+        "Q11071864",
+        "Q172244",
+        "Q19599280"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "UY": {
+      "label": "Uruguay",
+      "qid": "Q77",
+      "reason": "no official languages"
+    },
+    "UZ": {
+      "label": "Uzbekistan",
+      "qid": "Q265",
+      "counts": {
+        "male_first": 42,
+        "female_first": 35,
+        "last": 45
+      },
+      "languages_used": [
+        "Q9264"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "VN": {
+      "label": "Vietnam",
+      "qid": "Q881",
+      "counts": {
+        "male_first": 14,
+        "female_first": 8,
+        "last": 71
+      },
+      "languages_used": [
+        "Q9199"
+      ],
+      "reason": "insufficient male/female/last names"
+    },
+    "ZA": {
+      "label": "South Africa",
+      "qid": "Q258",
+      "counts": {
+        "male_first": 14,
+        "female_first": 5,
+        "last": 48
+      },
+      "languages_used": [
+        "Q10179",
+        "Q13218",
+        "Q14196"
+      ],
+      "reason": "insufficient male/female/last names"
+    }
+  },
+  "errors": {}
+}

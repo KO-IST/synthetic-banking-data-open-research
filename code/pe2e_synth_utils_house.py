@@ -248,6 +248,7 @@ def gen_applicant_house_data(
     risk_score = max(1.0, min(5.0, risk_score))
     out = {
         "applicant_id": applicant_id,
+        "property_id": f"{applicant_id}-HOUSE01",
         "risk_score": risk_score,
         "house_owner": house_owner,
         "house_address": house_address,
