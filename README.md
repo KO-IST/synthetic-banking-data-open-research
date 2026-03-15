@@ -144,7 +144,7 @@ synthetic-banking-data-open-research/
 │       ├── marital_status_distribution.py
 │       └── ...
 │
-├── data/ (not version controlled)
+├── data
 │   ├── name_pools_lang/
 │   ├── wikidata_countries_iso2.json
 │   └── osm_address_pool_de.json
