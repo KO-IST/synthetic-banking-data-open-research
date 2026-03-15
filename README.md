@@ -5,9 +5,16 @@ Furthermore, current open-source data generation tools are often inaccurate and 
 
 This repository contains a Python framework for generating large-scale, privacy-preserving synthetic banking loan datasets using official aggregated statistics — without requiring any real banking microdata.
 
+
+### To run
+```bash python
+code/ python pe2e_synth_generate.py
+```
+
+
 The framework reconstructs realistic demographic, financial, and asset-related structures based entirely on publicly available statistical sources.
 
-The tool generates a synthetic dataset containing 100,000 applicants representing the German population, including:
+The tool generates a synthetic dataset containing 100,000 applicants (scalable) representing the German population, including:
 
 - Demographic attributes  
 - Income structure  
