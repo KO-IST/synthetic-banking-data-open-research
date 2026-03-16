@@ -56,6 +56,13 @@ The generated dataset follows a relational multi-table design:
 Referential integrity is preserved using synthetic identifiers.
 
 ---
+## Generated Dataset
+The dataset can be found in the results/ folder.
+These generated tables represent a multi-relational synthetic dataset containing demographic, financial, and asset-related information.
+
+The dataset size is scalable. By modifying the configuration parameters in synth_config.json, users can generate datasets with different numbers of applicants.
+
+The default configuration generates: n = 100000 applicants, but larger or smaller datasets can easily be produced by adjusting the generation parameters.
 
 ## Methodological Approach
 
@@ -151,12 +158,23 @@ synthetic-banking-data-open-research/
 │       ├── marital_status_distribution.py
 │       └── ...
 │
-├── data
+├── data/
 │   ├── name_pools_lang/
 │   ├── wikidata_countries_iso2.json
 │   └── osm_address_pool_de.json
 │
+├── results/                          # Final synthetic dataset (100k applicants)
+│   ├── banking_synth_100000.csv
+│   ├── cars_synth_100000.csv
+│   ├── house_synth_100000.csv
+│   ├── liabilities_synth_100000.csv
+│   ├── schufa_synth_100000.csv
+│   └── securities_synth_100000.csv
+│
 ├── cache/                            # OSM API cache (not version controlled)
+│
+├── README.md
+└── LICENSE
 ```
 
 
